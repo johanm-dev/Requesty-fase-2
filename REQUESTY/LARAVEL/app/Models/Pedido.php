@@ -295,27 +295,8 @@ class Pedido extends BasePgModel
         }
         $stmtFind->execute([':n' => $nombre]);
         $row = $stmtFind->fetch();
-        if ($row) {
-            return (int) $row['id_ingrediente'];
-        }
 
-        $created = $this->fetchOne(
-            "INSERT INTO ingrediente (nombre, unidad_medida, stock_actual, stock_minimo, costo)
-             VALUES (:n, 'unidad', 0, 5, 0)
-             ON CONFLICT (nombre) DO UPDATE SET nombre = EXCLUDED.nombre
-             RETURNING id_ingrediente",
-            [':n' => $nombre]
-        );
-        $idIng = (int) ($created['id_ingrediente'] ?? 0);
-        if ($idIng > 0) {
-            $this->execute(
-                "INSERT INTO inventario (id_ingrediente, tipo_movimiento, cantidad, motivo, id_usuario)
-                 VALUES (:ing, 'ENTRADA', 500, 'Alta automatica de ingrediente de personalizacion', :usr)",
-                [':ing' => $idIng, ':usr' => max(1, $idUsuario)]
-            );
-        }
-
-        return $idIng;
+        return $row ? (int) $row['id_ingrediente'] : 0;
     }
 
     private function deductInventoryForOrder(int $idPedido, int $idUsuario): void

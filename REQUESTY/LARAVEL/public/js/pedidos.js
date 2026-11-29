@@ -1,5 +1,5 @@
 // Gestión y Toma de Pedidos POS en 2 Pasos (1. Mesa/Cliente -> 2. Menú con Imágenes estilo POS + Cuadros de Pedidos Desplegables)
-// Conectado 100% a PostgreSQL (api/pedidos, api/mesas, api/productos, api/notificaciones) - Cero localStorage/sessionStorage
+// Conectado 100% a PostgreSQL (api/pedidos, api/mesas, api/productos, api/inventario, api/notificaciones) - Cero localStorage/sessionStorage
 (function () {
     const ordersTbody = document.getElementById("ordersTbody");
     const ordersCardsGrid = document.getElementById("ordersCardsGrid");
@@ -45,6 +45,7 @@
     let ordersData = [];
     let mesasCache = [];
     let productosCache = [];
+    let inventarioCache = [];
     let draftItems = [];
     let activeFilter = "all";
     let searchQuery = "";
@@ -60,13 +61,17 @@
         "img/tarjeta/jugo-de-mora.jpg"
     ];
 
-    const extrasSugeridosBase = [
-        { nombre: "Queso cheddar", costo_extra: 3000 },
-        { nombre: "Huevo extra", costo_extra: 2500 },
-        { nombre: "Tocineta", costo_extra: 4000 },
-        { nombre: "Aguacate", costo_extra: 3500 },
-        { nombre: "Carne de res", costo_extra: 6000 },
-        { nombre: "Cebolla caramelizada", costo_extra: 2000 }
+    const terminosDefinidos = [
+        { valor: "", etiqueta: "Estándar / No aplica" },
+        { valor: "Azul (Sellado)", etiqueta: "Azul (Sellado)" },
+        { valor: "Poco cocido (1/4)", etiqueta: "Poco cocido (1/4)" },
+        { valor: "Término medio (1/2)", etiqueta: "Término medio (1/2)" },
+        { valor: "Tres cuartos (3/4)", etiqueta: "Tres cuartos (3/4)" },
+        { valor: "Bien cocido", etiqueta: "Bien cocido" },
+        { valor: "En agua", etiqueta: "Base en agua" },
+        { valor: "En leche", etiqueta: "Base en leche" },
+        { valor: "Al clima", etiqueta: "Al clima" },
+        { valor: "Frío / Con hielo", etiqueta: "Frío / Con hielo" }
     ];
 
     function esc(v) {
@@ -115,16 +120,75 @@
                 if (ing && !lista.includes(ing)) lista.push(String(ing));
             });
         }
-        if (!lista.length && prod?.descripcion) {
-            String(prod.descripcion)
-                .split(/[, y]+/i)
-                .map((s) => s.trim())
-                .filter((s) => s.length >= 3 && s.length <= 40)
-                .forEach((s) => {
-                    if (!lista.includes(s)) lista.push(s);
-                });
-        }
         return lista;
+    }
+
+    function calcularPrecioExtraIngrediente(ing) {
+        const costoBase = Number(ing?.costo || 0);
+        if (costoBase >= 500) {
+            return Math.ceil(costoBase / 500) * 500;
+        }
+        if (costoBase > 0) {
+            return Math.max(1500, Math.ceil((costoBase * 50) / 500) * 500);
+        }
+        return 2500;
+    }
+
+    // Construye el catálogo único de extras permitidos exclusivamente desde el inventario del restaurante
+    function obtenerExtrasDeInventarioDisponibles() {
+        const mapa = new Map();
+
+        inventarioCache.forEach((ing) => {
+            if (!ing?.nombre) return;
+            const activo = String(ing.estado || "ACTIVO").toUpperCase() === "ACTIVO" && Number(ing.stock_actual ?? 1) > 0;
+            mapa.set(ing.nombre.toLocaleLowerCase("es"), {
+                id_ingrediente: Number(ing.id_ingrediente),
+                nombre: String(ing.nombre),
+                unidad_medida: ing.unidad_medida || "unidad",
+                stock_actual: Number(ing.stock_actual ?? 0),
+                disponible: activo,
+                costo_extra: calcularPrecioExtraIngrediente(ing)
+            });
+        });
+
+        productosCache.forEach((p) => {
+            (p.receta || []).forEach((r) => {
+                if (!r?.nombre) return;
+                const key = r.nombre.toLocaleLowerCase("es");
+                if (!mapa.has(key)) {
+                    const activo = String(r.estado || "ACTIVO").toUpperCase() === "ACTIVO" && Number(r.stock_actual ?? 1) > 0;
+                    mapa.set(key, {
+                        id_ingrediente: Number(r.id_ingrediente),
+                        nombre: String(r.nombre),
+                        unidad_medida: r.unidad_medida || "unidad",
+                        stock_actual: Number(r.stock_actual ?? 0),
+                        disponible: activo,
+                        costo_extra: 2500
+                    });
+                }
+            });
+        });
+
+        return [...mapa.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    }
+
+    function renderizarChipsExtrasFiltrados(idx, filtroTexto = "") {
+        const todosInventario = obtenerExtrasDeInventarioDisponibles();
+        const q = String(filtroTexto || "").trim().toLocaleLowerCase("es");
+        const filtrados = q
+            ? todosInventario.filter((ext) => ext.nombre.toLocaleLowerCase("es").includes(q))
+            : todosInventario;
+
+        if (!filtrados.length) {
+            return `<span class="pos-no-extras-match">No hay ingredientes en el inventario que coincidan con "${esc(filtroTexto)}".</span>`;
+        }
+
+        return filtrados.map((ext) => {
+            const disp = ext.disponible !== false;
+            return `<button type="button" class="btn-quick-extra ${disp ? "" : "is-out"}" data-quick-extra-add="${idx}" data-extra-nombre="${esc(ext.nombre)}" data-extra-costo="${Number(ext.costo_extra)}" data-extra-id="${Number(ext.id_ingrediente)}" ${disp ? "" : "disabled"}>
+                <i class="fa-solid fa-plus"></i> ${esc(ext.nombre)} <span>+${formatCurrency(ext.costo_extra)}</span>
+            </button>`;
+        }).join("");
     }
 
     function detectarCanal(order) {
@@ -180,7 +244,6 @@
         }).join(", ") || "—";
     }
 
-    // Renderizado de Pedidos en Forma de Cuadros Compactos (solo muestran detalle si se despliegan)
     function renderOrders() {
         const filtered = ordersData.filter((order) => {
             const canal = detectarCanal(order);
@@ -225,14 +288,14 @@
                 const itemsDetalleHtml = (order.items || []).map((it) => {
                     const nombre = it.producto_nombre || it.nombre || "Producto";
                     const mods = [];
-                    if (it.termino_coccion) mods.push(it.termino_coccion);
+                    if (it.termino_coccion) mods.push(`Término: ${it.termino_coccion}`);
                     if (Array.isArray(it.ingredientes_excluidos) && it.ingredientes_excluidos.length) {
                         mods.push(`Sin ${it.ingredientes_excluidos.join(", ")}`);
                     }
                     if (Array.isArray(it.extras) && it.extras.length) {
                         mods.push(it.extras.map((e) => `+${e.nombre} ×${Number(e.cantidad || 1)}`).join(", "));
                     }
-                    if (it.observaciones) mods.push(it.observaciones);
+                    if (it.observaciones) mods.push(`Indicación: ${it.observaciones}`);
                     return `<li class="order-box-item-line">
                         <div class="order-box-item-head">
                             <span><strong>${Number(it.cantidad)}x</strong> ${esc(nombre)}</span>
@@ -446,7 +509,6 @@
         }
     }
 
-    // Renderizado de la lista izquierda estilo imagen POS (filas limpias con foto cuadrada, nombre, precio, stock e ID)
     function renderizarCatalogoMenuPedido() {
         if (!menuCatalogGrid) return;
         renderizarCategoriasMenuPedido();
@@ -507,6 +569,7 @@
                 observaciones: "",
                 ingredientes_excluidos: [],
                 extras: [],
+                extraFilter: "",
                 optionsOpen: false
             });
         }
@@ -522,30 +585,6 @@
         return (Number(item.precio || 0) + subtotalExtrasItem(item)) * Number(item.cantidad || 1);
     }
 
-    function obtenerOpcionesExtrasParaItem(item) {
-        const mapa = new Map();
-        (item.receta || []).forEach((r) => {
-            if (r?.nombre) {
-                mapa.set(r.nombre.toLowerCase(), {
-                    id_ingrediente: r.id_ingrediente || null,
-                    nombre: r.nombre,
-                    costo_extra: 3000
-                });
-            }
-        });
-        extrasSugeridosBase.forEach((eb) => {
-            if (!mapa.has(eb.nombre.toLowerCase())) {
-                mapa.set(eb.nombre.toLowerCase(), {
-                    id_ingrediente: null,
-                    nombre: eb.nombre,
-                    costo_extra: eb.costo_extra
-                });
-            }
-        });
-        return [...mapa.values()];
-    }
-
-    // Renderizado del lado derecho estilo POS (filas limpias con miniatura, nombre, sub-línea de modificaciones, precio, [- qty +] y flecha > desplegable)
     function renderDraftItems() {
         const emptyEl = document.getElementById("emptyOrderCart");
         const countBadge = document.getElementById("cartCountBadge");
@@ -575,18 +614,22 @@
             const baseIngs = Array.isArray(item.ingredientes_base) && item.ingredientes_base.length
                 ? [...item.ingredientes_base]
                 : obtenerIngredientesBaseProducto(prod);
-            (item.ingredientes_excluidos || []).forEach((ex) => {
-                if (ex && !baseIngs.includes(ex)) baseIngs.push(ex);
-            });
 
-            const extrasSugeridos = obtenerOpcionesExtrasParaItem(item);
             const excluidosActivos = item.ingredientes_excluidos || [];
             const extrasActivos = item.extras || [];
+            const terminoActual = String(item.termino_coccion || "");
+
+            const opcionesTerminoHtml = [
+                ...terminosDefinidos.map((t) => `<option value="${esc(t.valor)}" ${t.valor === terminoActual ? "selected" : ""}>${esc(t.etiqueta)}</option>`),
+                ...(terminoActual && !terminosDefinidos.some((t) => t.valor === terminoActual)
+                    ? [`<option value="${esc(terminoActual)}" selected>${esc(terminoActual)}</option>`]
+                    : [])
+            ].join("");
 
             const resumenSublinea = [
                 ...excluidosActivos.map((ex) => `Sin ${ex}`),
                 ...extrasActivos.map((ext) => `+${ext.nombre} ×${Number(ext.cantidad || 1)}`),
-                ...(item.termino_coccion ? [item.termino_coccion] : []),
+                ...(terminoActual ? [terminoActual] : []),
                 ...(item.observaciones ? [item.observaciones] : [])
             ].join(", ");
 
@@ -607,13 +650,13 @@
                         <input type="number" min="1" max="99" value="${Number(item.cantidad)}" data-item-qty="${idx}" class="pos-qty-val" aria-label="Cantidad">
                         <button type="button" class="pos-qty-btn" data-item-step-plus="${idx}" aria-label="Más">&#43;</button>
                     </div>
-                    <button type="button" class="pos-cart-chevron ${item.optionsOpen ? "open" : ""}" data-item-opts="${idx}" title="Ajustar extras y cosas para remover">
+                    <button type="button" class="pos-cart-chevron ${item.optionsOpen ? "open" : ""}" data-item-opts="${idx}" title="Ajustar detalles del plato">
                         <i class="fa-solid fa-chevron-${item.optionsOpen ? "down" : "right"}"></i>
                     </button>
                 </div>
 
                 ${item.optionsOpen ? `<div class="pos-item-drawer">
-                    <!-- Cosas para remover -->
+                    <!-- 1. Remover ingredientes (Únicamente casillas de la receta del plato) -->
                     <div class="pos-drawer-group">
                         <div class="pos-drawer-title">
                             <span><i class="fa-solid fa-circle-minus"></i> Remover ingredientes</span>
@@ -622,55 +665,55 @@
                             </button>
                         </div>
                         <div class="remove-ingredients-chips">
-                            ${baseIngs.map((ingName) => {
+                            ${baseIngs.length ? baseIngs.map((ingName) => {
                                 const checked = excluidosActivos.includes(ingName);
                                 return `<label class="remove-chip-label ${checked ? "is-removed" : ""}">
                                     <input type="checkbox" data-item-exclude="${idx}" value="${esc(ingName)}" ${checked ? "checked" : ""}>
                                     <span>Sin ${esc(ingName)}</span>
                                 </label>`;
-                            }).join("")}
-                        </div>
-                        <div class="custom-remove-inline">
-                            <input type="text" maxlength="60" data-custom-remove-input="${idx}" placeholder="Otro ingrediente a remover...">
-                            <button type="button" class="btn-inline-remove" data-custom-remove-add="${idx}">Remover</button>
+                            }).join("") : '<span class="pos-no-extras-match">Este plato no tiene ingredientes base removibles.</span>'}
                         </div>
                     </div>
 
-                    <!-- Cosas extra -->
+                    <!-- 2. Agregar extras (Solo productos del inventario con buscador en tiempo real como filtro) -->
                     <div class="pos-drawer-group">
                         <div class="pos-drawer-title">
-                            <span><i class="fa-solid fa-circle-plus"></i> Agregar extras</span>
+                            <span><i class="fa-solid fa-circle-plus"></i> Agregar extras (Inventario disponible)</span>
                         </div>
-                        <div class="quick-extras-chips">
-                            ${extrasSugeridos.map((ext) => `<button type="button" class="btn-quick-extra" data-quick-extra-add="${idx}" data-extra-nombre="${esc(ext.nombre)}" data-extra-costo="${Number(ext.costo_extra)}" data-extra-id="${ext.id_ingrediente || ""}">
-                                + ${esc(ext.nombre)} <span>${formatCurrency(ext.costo_extra)}</span>
-                            </button>`).join("")}
+                        <div class="pos-extra-filter-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" class="pos-extra-filter-input" data-extra-filter="${idx}" value="${esc(item.extraFilter || "")}" placeholder="Escribe para filtrar y seleccionar un extra del inventario...">
                         </div>
-                        <div class="custom-extra-grid">
-                            <input type="text" maxlength="60" data-extra-custom-name="${idx}" placeholder="Extra personalizado">
-                            <input type="number" min="1" max="20" value="1" data-extra-custom-qty="${idx}" title="Cant.">
-                            <input type="number" min="0" step="500" value="3000" data-extra-custom-price="${idx}" title="Precio">
-                            <button type="button" class="btn-inline-extra" data-extra-custom-add="${idx}">+ Extra</button>
+                        <div class="quick-extras-chips" data-extra-chips-container="${idx}">
+                            ${renderizarChipsExtrasFiltrados(idx, item.extraFilter || "")}
                         </div>
                         ${extrasActivos.length ? `<ul class="active-extras-list">
                             ${extrasActivos.map((ext, eIdx) => {
                                 const unitCost = Number(ext.costo_extra ?? ext.precio ?? 0);
                                 const cant = Number(ext.cantidad || 1);
                                 return `<li class="active-extra-item">
-                                    <span><strong>${esc(ext.nombre)}</strong> × ${cant}</span>
+                                    <span><strong>${esc(ext.nombre)}</strong> × ${cant} (${formatCurrency(unitCost)} c/u)</span>
                                     <div class="active-extra-right">
                                         <strong>+${formatCurrency(unitCost * cant)}</strong>
-                                        <button type="button" class="btn-del-extra" data-extra-remove="${idx}" data-extra-index="${eIdx}">&times;</button>
+                                        <button type="button" class="btn-del-extra" data-extra-remove="${idx}" data-extra-index="${eIdx}" title="Quitar extra">&times;</button>
                                     </div>
                                 </li>`;
                             }).join("")}
                         </ul>` : ""}
                     </div>
 
-                    <!-- Término y Notas -->
+                    <!-- 3. Términos definidos e Indicaciones adicionales (Nota de cocina) -->
                     <div class="pos-drawer-group pos-drawer-notes">
-                        <input type="text" data-item-termino="${idx}" value="${esc(item.termino_coccion || "")}" placeholder="Término / Preparación (ej. 3/4, En leche)">
-                        <input type="text" data-item-obs="${idx}" value="${esc(item.observaciones || "")}" placeholder="Nota cocina (ej. Salsa aparte)">
+                        <label class="pos-drawer-field">
+                            <span>Término definido</span>
+                            <select data-item-termino="${idx}" class="pos-select-termino">
+                                ${opcionesTerminoHtml}
+                            </select>
+                        </label>
+                        <label class="pos-drawer-field">
+                            <span>Indicaciones adicionales (Nota de cocina)</span>
+                            <input type="text" data-item-obs="${idx}" value="${esc(item.observaciones || "")}" placeholder="Indicaciones adicionales para cocina...">
+                        </label>
                     </div>
                 </div>` : ""}
             </article>`;
@@ -736,6 +779,7 @@
                     observaciones: "",
                     ingredientes_excluidos: [],
                     extras: [],
+                    extraFilter: "",
                     optionsOpen: true
                 });
             }
@@ -780,6 +824,7 @@
                 observaciones: it.observaciones || "",
                 ingredientes_excluidos: Array.isArray(it.ingredientes_excluidos) ? [...it.ingredientes_excluidos] : [],
                 extras: Array.isArray(it.extras) ? it.extras.map((e) => ({ ...e })) : [],
+                extraFilter: "",
                 optionsOpen: false
             };
         });
@@ -911,14 +956,16 @@
     let initializedWizard = false;
     async function cargarTodo(allowResetWizard = true) {
         try {
-            const [resPed, resMesas, resProd] = await Promise.all([
+            const [resPed, resMesas, resProd, resInv] = await Promise.all([
                 window.RequestyAPI.get("api/pedidos"),
                 window.RequestyAPI.get("api/mesas"),
-                window.RequestyAPI.get("api/productos")
+                window.RequestyAPI.get("api/productos"),
+                window.RequestyAPI.get("api/inventario").catch(() => ({ ingredientes: [] }))
             ]);
             ordersData = Array.isArray(resPed?.pedidos) ? resPed.pedidos : [];
             mesasCache = Array.isArray(resMesas?.mesas) ? resMesas.mesas : [];
             productosCache = Array.isArray(resProd?.productos) ? resProd.productos : [];
+            inventarioCache = Array.isArray(resInv?.ingredientes) ? resInv.ingredientes : [];
             renderOrders();
 
             const urlParams = new URLSearchParams(window.location.search);
@@ -1007,7 +1054,7 @@
         }
     });
 
-    // Listeners Panel Derecho POS (Carrito, Extras y Remover)
+    // Listeners Panel Derecho POS (Carrito, Extras de Inventario y Casillas de Remover)
     orderCartItems.addEventListener("click", (e) => {
         const del = e.target.closest("[data-item-del]");
         if (del) {
@@ -1053,24 +1100,7 @@
             return;
         }
 
-        const btnCustomRemove = e.target.closest("[data-custom-remove-add]");
-        if (btnCustomRemove) {
-            const idx = Number(btnCustomRemove.dataset.customRemoveAdd);
-            const input = orderCartItems.querySelector(`[data-custom-remove-input="${idx}"]`);
-            const val = String(input?.value || "").trim().replace(/^sin\s+/i, "");
-            if (val && draftItems[idx]) {
-                if (!draftItems[idx].ingredientes_excluidos.includes(val)) {
-                    draftItems[idx].ingredientes_excluidos.push(val);
-                }
-                if (!draftItems[idx].ingredientes_base.includes(val)) {
-                    draftItems[idx].ingredientes_base.push(val);
-                }
-                input.value = "";
-                renderDraftItems();
-            }
-            return;
-        }
-
+        // Selección de extra del inventario filtrado
         const btnQuickExtra = e.target.closest("[data-quick-extra-add]");
         if (btnQuickExtra) {
             const idx = Number(btnQuickExtra.dataset.quickExtraAdd);
@@ -1087,37 +1117,6 @@
                         nombre,
                         cantidad: 1,
                         costo_extra: costo
-                    });
-                }
-                renderDraftItems();
-            }
-            return;
-        }
-
-        const btnCustomExtra = e.target.closest("[data-extra-custom-add]");
-        if (btnCustomExtra) {
-            const idx = Number(btnCustomExtra.dataset.extraCustomAdd);
-            const nameInput = orderCartItems.querySelector(`[data-extra-custom-name="${idx}"]`);
-            const qtyInput = orderCartItems.querySelector(`[data-extra-custom-qty="${idx}"]`);
-            const priceInput = orderCartItems.querySelector(`[data-extra-custom-price="${idx}"]`);
-            const nombre = String(nameInput?.value || "").trim();
-            const cantidad = Math.max(1, Math.min(20, Number(qtyInput?.value) || 1));
-            const costoExtra = Math.max(0, Number(priceInput?.value) || 0);
-            if (!nombre) {
-                nameInput?.focus();
-                return;
-            }
-            if (draftItems[idx]) {
-                const existente = draftItems[idx].extras.find((ex) => ex.nombre.toLowerCase() === nombre.toLowerCase());
-                if (existente) {
-                    existente.cantidad = Number(existente.cantidad || 1) + cantidad;
-                    existente.costo_extra = costoExtra;
-                } else {
-                    draftItems[idx].extras.push({
-                        id_ingrediente: null,
-                        nombre,
-                        cantidad,
-                        costo_extra: costoExtra
                     });
                 }
                 renderDraftItems();
@@ -1147,10 +1146,19 @@
                 recalcularTotalesBorrador();
                 renderizarCatalogoMenuPedido();
             }
+            return;
         }
-        if (t.matches("[data-item-termino]")) {
-            const idx = Number(t.dataset.itemTermino);
-            if (draftItems[idx]) draftItems[idx].termino_coccion = t.value;
+        // Filtro en vivo para seleccionar extras del inventario sin perder foco del input
+        if (t.matches("[data-extra-filter]")) {
+            const idx = Number(t.dataset.extraFilter);
+            if (draftItems[idx]) {
+                draftItems[idx].extraFilter = t.value;
+                const container = orderCartItems.querySelector(`[data-extra-chips-container="${idx}"]`);
+                if (container) {
+                    container.innerHTML = renderizarChipsExtrasFiltrados(idx, t.value);
+                }
+            }
+            return;
         }
         if (t.matches("[data-item-obs]")) {
             const idx = Number(t.dataset.itemObs);
@@ -1169,6 +1177,14 @@
             else set.delete(t.value);
             item.ingredientes_excluidos = [...set];
             renderDraftItems();
+            return;
+        }
+        if (t.matches("[data-item-termino]")) {
+            const idx = Number(t.dataset.itemTermino);
+            if (draftItems[idx]) {
+                draftItems[idx].termino_coccion = t.value;
+                renderDraftItems();
+            }
         }
     });
 
@@ -1184,7 +1200,6 @@
         renderOrders();
     });
 
-    // Listeners en los Cuadros de Pedidos Compactos y Desplegables
     ordersCardsGrid?.addEventListener("click", (e) => {
         const deliverBtn = e.target.closest("[data-order-deliver]");
         if (deliverBtn) {

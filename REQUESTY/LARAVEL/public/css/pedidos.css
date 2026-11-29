@@ -1591,3 +1591,77 @@
     max-height: 360px;
   }
 }
+
+
+/* Buscador / Filtro de Extras de Inventario, Selector de Término e Indicaciones Adicionales */
+.pos-extra-filter-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pos-extra-filter-box i {
+  position: absolute;
+  left: 10px;
+  color: var(--ped-text-secondary);
+  font-size: 0.74rem;
+  pointer-events: none;
+}
+
+.pos-extra-filter-input {
+  width: 100%;
+  padding: 6px 10px 6px 28px;
+  border-radius: 6px;
+  border: 1px solid var(--ped-border-strong);
+  background: var(--ped-surface);
+  color: var(--ped-text);
+  font-size: 0.75rem;
+  outline: none;
+}
+
+.pos-extra-filter-input:focus {
+  border-color: var(--ped-gold);
+  box-shadow: 0 0 0 2px rgba(201, 155, 69, 0.22);
+}
+
+.pos-no-extras-match {
+  font-size: 0.73rem;
+  color: var(--ped-text-secondary);
+  font-style: italic;
+  padding: 2px 0;
+}
+
+.btn-quick-extra.is-out {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.pos-drawer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pos-drawer-field > span {
+  font-size: 0.71rem;
+  font-weight: 800;
+  color: var(--ped-text-secondary);
+}
+
+.pos-select-termino {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--ped-border-strong);
+  background: var(--ped-surface);
+  color: var(--ped-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+}
+
+.pos-select-termino:focus {
+  border-color: var(--ped-gold);
+}
