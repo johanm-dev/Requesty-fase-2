@@ -83,7 +83,7 @@ class Pedido extends BasePgModel
                 ]
             );
             $idPedido = (int) $row['id_pedido'];
-            $this->insertItemsBatch($idPedido, $items);
+            $this->insertItemsBatch($idPedido, $items, $idMesero);
             $this->commit();
 
             return $this->getById($idPedido) ?? ['id_pedido' => $idPedido];
@@ -97,8 +97,10 @@ class Pedido extends BasePgModel
     {
         $this->beginTransaction();
         try {
+            $pedActual = $this->fetchOne('SELECT id_mesero FROM pedido WHERE id_pedido = :id', [':id' => $idPedido]);
+            $idActor = (int) ($pedActual['id_mesero'] ?? 1);
             $this->execute('DELETE FROM detalle_pedido WHERE id_pedido = :id', [':id' => $idPedido]);
-            $this->insertItemsBatch($idPedido, $items);
+            $this->insertItemsBatch($idPedido, $items, $idActor);
             $this->execute(
                 'UPDATE pedido
                     SET observaciones = COALESCE(:obs, observaciones),
@@ -193,7 +195,7 @@ class Pedido extends BasePgModel
         return $this->getById($idPedido) ?? ['id_pedido' => $idPedido];
     }
 
-    private function insertItemsBatch(int $idPedido, array $items): void
+    private function insertItemsBatch(int $idPedido, array $items, int $idUsuario = 1): void
     {
         $stmtProd = $this->db->prepare(
             'SELECT id_producto, precio, impuesto_porcentaje, disponible FROM producto WHERE id_producto = :id LIMIT 1'
@@ -253,7 +255,7 @@ class Pedido extends BasePgModel
                 $idPers = (int) $persRow['id_personalizacion'];
 
                 foreach ($excluidos as $excl) {
-                    $idIng = $this->resolveIngredienteId($excl, $stmtFindIng);
+                    $idIng = $this->resolveIngredienteId($excl, $stmtFindIng, $idUsuario);
                     if ($idIng > 0) {
                         $stmtPersIng->execute([
                             ':id_pers' => $idPers,
@@ -265,7 +267,7 @@ class Pedido extends BasePgModel
                     }
                 }
                 foreach ($extras as $ext) {
-                    $idIng = $this->resolveIngredienteId($ext['id_ingrediente'] ?? ($ext['nombre'] ?? ''), $stmtFindIng);
+                    $idIng = $this->resolveIngredienteId($ext['id_ingrediente'] ?? ($ext['nombre'] ?? ''), $stmtFindIng, $idUsuario);
                     $extCant = max(1, (float) ($ext['cantidad'] ?? 1));
                     $costoExtra = max(0, (float) ($ext['costo_extra'] ?? ($ext['precio'] ?? 0)));
                     if ($idIng > 0) {
@@ -282,19 +284,38 @@ class Pedido extends BasePgModel
         }
     }
 
-    private function resolveIngredienteId($val, PDOStatement $stmtFind): int
+    private function resolveIngredienteId($val, PDOStatement $stmtFind, int $idUsuario = 1): int
     {
         if (is_int($val) || (is_string($val) && ctype_digit($val))) {
             return (int) $val;
         }
-        $nombre = trim((string) $val);
+        $nombre = substr(trim((string) $val), 0, 140);
         if ($nombre === '') {
             return 0;
         }
         $stmtFind->execute([':n' => $nombre]);
         $row = $stmtFind->fetch();
+        if ($row) {
+            return (int) $row['id_ingrediente'];
+        }
 
-        return $row ? (int) $row['id_ingrediente'] : 0;
+        $created = $this->fetchOne(
+            "INSERT INTO ingrediente (nombre, unidad_medida, stock_actual, stock_minimo, costo)
+             VALUES (:n, 'unidad', 0, 5, 0)
+             ON CONFLICT (nombre) DO UPDATE SET nombre = EXCLUDED.nombre
+             RETURNING id_ingrediente",
+            [':n' => $nombre]
+        );
+        $idIng = (int) ($created['id_ingrediente'] ?? 0);
+        if ($idIng > 0) {
+            $this->execute(
+                "INSERT INTO inventario (id_ingrediente, tipo_movimiento, cantidad, motivo, id_usuario)
+                 VALUES (:ing, 'ENTRADA', 500, 'Alta automatica de ingrediente de personalizacion', :usr)",
+                [':ing' => $idIng, ':usr' => max(1, $idUsuario)]
+            );
+        }
+
+        return $idIng;
     }
 
     private function deductInventoryForOrder(int $idPedido, int $idUsuario): void
