@@ -151,10 +151,11 @@
   border-radius: 14px;
   box-shadow: 0 6px 22px rgba(38, 18, 20, 0.07);
   margin-bottom: 20px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .wizard-top-bar {
+  border-radius: 13px 13px 0 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -487,9 +488,11 @@
 
 .pos-split-layout {
   display: grid;
-  grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.15fr);
+  grid-template-columns: minmax(270px, 0.82fr) minmax(460px, 1.48fr);
   min-height: 510px;
-  max-height: 620px;
+  max-height: none;
+  height: auto;
+  align-items: stretch;
 }
 
 /* LADO IZQUIERDO: CATÁLOGO DE PRODUCTOS ESTILO POS */
@@ -734,6 +737,9 @@
   flex-direction: column;
   background: var(--ped-surface);
   min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .pos-order-header {
@@ -809,8 +815,10 @@
 }
 
 .pos-order-items-scroll {
-  flex: 1;
-  overflow-y: auto;
+  flex: 1 0 auto;
+  overflow: visible;
+  max-height: none;
+  height: auto;
   background: var(--ped-surface-alt);
 }
 
@@ -968,27 +976,34 @@
   color: var(--ped-primary);
 }
 
-/* Cajón desplegable compacto para Cosas para Remover y Cosas Extra */
+/* Cajón desplegable amplio y sin recorte para Especificaciones del Pedido */
 .pos-item-drawer {
-  padding: 10px 14px 12px;
+  padding: 16px 20px 18px;
   background: var(--ped-surface-alt);
   border-top: 1px dashed var(--ped-border-strong);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .pos-drawer-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  background: var(--ped-surface);
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--ped-border);
 }
 
 .pos-drawer-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 800;
   color: var(--ped-text);
 }
@@ -1013,19 +1028,19 @@
 .quick-extras-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 8px;
 }
 
 .remove-chip-label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
+  gap: 6px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--ped-border-strong);
-  background: var(--ped-surface);
+  background: var(--ped-surface-alt);
   color: var(--ped-text);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1045,12 +1060,12 @@
 .custom-remove-inline input,
 .custom-extra-grid input,
 .pos-drawer-notes input {
-  padding: 5px 8px;
-  border-radius: 6px;
+  padding: 8px 10px;
+  border-radius: 7px;
   border: 1px solid var(--ped-border-strong);
-  background: var(--ped-surface);
+  background: var(--ped-surface-alt);
   color: var(--ped-text);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   outline: none;
 }
 
@@ -1072,13 +1087,13 @@
 .btn-quick-extra {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
+  gap: 6px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid rgba(201, 155, 69, 0.55);
-  background: var(--ped-surface);
+  background: var(--ped-surface-alt);
   color: var(--ped-text);
-  font-size: 0.71rem;
+  font-size: 0.77rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1117,35 +1132,35 @@
 .active-extras-list {
   list-style: none;
   padding: 0;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .active-extra-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 7px 12px;
+  border-radius: 7px;
   background: rgba(201, 155, 69, 0.16);
-  font-size: 0.73rem;
+  font-size: 0.79rem;
   color: var(--ped-text);
 }
 
 .active-extra-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .btn-del-extra {
   border: none;
   background: #FEE2E2;
   color: #991B1B;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   font-weight: 800;
   cursor: pointer;
@@ -1155,7 +1170,7 @@
 .pos-drawer-notes {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 12px;
 }
 
 .order-cart-message:not(:empty) {
@@ -1354,7 +1369,9 @@
   background: var(--ped-surface);
   border: 1.5px solid var(--ped-border-strong);
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible;
+  height: auto;
+  max-height: none;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
 }

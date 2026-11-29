@@ -374,6 +374,16 @@
         }
     }
 
+    const regexSoloLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{2,100}$/;
+    const regexCorreoCertificado = /^[a-zA-Z0-9._%+-]+@(gmail|hotmail|outlook|yahoo|icloud|live|msn|protonmail|aol|zoho|[a-zA-Z0-9-]{2,})\.(com|co|net|org|edu|gov|mil|es|mx|ar|cl|pe|info|io|me|biz|us|uk)(\.[a-zA-Z]{2,3})?$/i;
+
+    customerNameInput?.addEventListener("input", () => {
+        const limpio = customerNameInput.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "");
+        if (customerNameInput.value !== limpio) {
+            customerNameInput.value = limpio;
+        }
+    });
+
     function validarCuestionarioPaso1() {
         if (step1ErrorMsg) step1ErrorMsg.textContent = "";
         const canal = channelSelect?.value || "Mesa";
@@ -393,13 +403,21 @@
         if (!customerNameInput?.value.trim()) {
             const opt = tableInput?.selectedOptions?.[0];
             if (opt?.dataset?.clienteNombre) {
-                customerNameInput.value = opt.dataset.clienteNombre;
+                customerNameInput.value = opt.dataset.clienteNombre.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "");
             }
         }
 
-        if (!customerNameInput?.value.trim()) {
-            if (step1ErrorMsg) step1ErrorMsg.textContent = "Escribe el nombre del cliente.";
+        const nombreVal = (customerNameInput?.value || "").trim();
+        if (!nombreVal || !regexSoloLetras.test(nombreVal)) {
+            if (step1ErrorMsg) step1ErrorMsg.textContent = "El nombre del cliente es obligatorio y solo debe contener letras.";
             customerNameInput?.focus();
+            return false;
+        }
+
+        const correoVal = (customerEmailInput?.value || "").trim();
+        if (!correoVal || !regexCorreoCertificado.test(correoVal)) {
+            if (step1ErrorMsg) step1ErrorMsg.textContent = "Ingresa un correo válido con @ y dominio certificado (.com, .co, etc., ej. usuario@gmail.com).";
+            customerEmailInput?.focus();
             return false;
         }
 
@@ -806,8 +824,8 @@
         actualizarDestino();
         cargarMesasSelect(order.id_mesa || "");
         cargarProductosSelect();
-        customerNameInput.value = order.cliente_nombre || "Cliente";
-        customerEmailInput.value = order.cliente_correo || "";
+        customerNameInput.value = (order.cliente_nombre || "Cliente").replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "").trim() || "Cliente";
+        customerEmailInput.value = order.cliente_correo || "cliente@gmail.com";
         destinationInput.value = String(order.observaciones || "").replace(/^Domicilio:\s*/i, "");
 
         draftItems = (order.items || []).map((it, idx) => {

@@ -6,28 +6,10 @@
     @include('layouts.topbar')
 
     <div class="content-wrapper">
-      <!-- Barra Superior Compacta -->
-      <header class="main-header">
-        <div class="header-title">
-          <h1>Pedidos</h1>
-        </div>
-        <div class="header-actions">
-          <p id="pedido-notificacion" class="pedido-notificacion" role="status" aria-live="polite"></p>
-          <button class="btn-primary" type="button" id="btnNewOrder">
-            <i class="fa-solid fa-plus"></i> Nuevo Pedido
-          </button>
-          <button class="icon-btn" id="btnNotifications" title="Notificaciones">
-            <i class="fa-regular fa-bell"></i>
-          </button>
-          <div class="server-status" id="serverStatus" title="Estado de servidor">
-            <span class="status-dot"></span>
-            <span id="serverStatusText">Activo</span>
-          </div>
-        </div>
-      </header>
+      <p id="pedido-notificacion" class="pedido-notificacion" role="status" aria-live="polite"></p>
 
-      <!-- MÓDULO POS DE TOMA DE PEDIDOS (PASO 1: MESA/CLIENTE -> PASO 2: MENÚ POS Y DETALLE) -->
-      <section class="order-wizard-shell" id="orderModal" aria-labelledby="modalTitle">
+      <!-- MÓDULO POS DE TOMA DE PEDIDOS (PASO 1: MESA/CLIENTE -> PASO 2: MENÚ POS Y ESPECIFICACIONES) -->
+      <section class="order-wizard-shell" id="orderModal" aria-label="Toma de pedido">
         <div class="wizard-top-bar">
           <div class="wizard-stepper" role="tablist" aria-label="Pasos del pedido">
             <button type="button" class="wizard-step-pill active" id="stepIndicator1" data-go-step="1">
@@ -40,19 +22,16 @@
               <strong>Menú y Pedido</strong>
             </button>
           </div>
-
-          <div class="wizard-top-meta">
-            <span class="wizard-order-code" id="modalTitle">Nuevo Pedido</span>
-            <button class="close-btn" type="button" id="btnCloseModal" title="Reiniciar">&times;</button>
-          </div>
+          <span id="modalTitle" hidden></span>
         </div>
 
         <form id="orderForm" novalidate>
           <input type="hidden" id="editOrderId">
           <input type="hidden" id="orderIdInput" value="AUTO">
+          <input type="hidden" id="statusSelect" value="PENDIENTE">
 
           <!-- ============================================================
-               PASO 1: CUESTIONARIO COMPACTO DE MESA Y CLIENTE (SIN ESPACIOS MUERTOS)
+               PASO 1: CUESTIONARIO DE MESA Y CLIENTE
                ============================================================ -->
           <div class="wizard-step-panel" id="orderStep1">
             <div class="q-compact-grid">
@@ -100,22 +79,12 @@
                 <div class="q-block q-client-block">
                   <span class="q-block-title">Datos del Cliente</span>
                   <div class="form-group">
-                    <label for="customerNameInput">Nombre del cliente *</label>
-                    <input type="text" id="customerNameInput" class="q-input" maxlength="100" placeholder="Nombre completo" required>
+                    <label for="customerNameInput">Nombre del cliente (solo letras) *</label>
+                    <input type="text" id="customerNameInput" class="q-input" maxlength="100" placeholder="Ej. María Fernanda Gómez" autocomplete="off" required>
                   </div>
                   <div class="form-group">
-                    <label for="customerEmailInput">Correo electrónico</label>
-                    <input type="email" id="customerEmailInput" class="q-input" maxlength="254" placeholder="cliente@correo.com">
-                  </div>
-                  <div class="form-group" id="statusGroupWrap">
-                    <label for="statusSelect">Estado</label>
-                    <select id="statusSelect" class="q-input" required>
-                      <option value="PENDIENTE">En cola</option>
-                      <option value="EN_PREPARACION">En preparación</option>
-                      <option value="LISTO">Listo para servir</option>
-                      <option value="ENTREGADO">Entregado</option>
-                      <option value="CANCELADO">Cancelado</option>
-                    </select>
+                    <label for="customerEmailInput">Correo electrónico *</label>
+                    <input type="email" id="customerEmailInput" class="q-input" maxlength="254" placeholder="ejemplo@gmail.com" autocomplete="off" required>
                   </div>
 
                   <p id="step1ErrorMsg" class="step1-error-msg" role="alert" aria-live="polite"></p>
@@ -130,7 +99,7 @@
           </div>
 
           <!-- ============================================================
-               PASO 2: INTERFAZ POS DIVIDIDA (IZQUIERDA: LISTA MENÚ CON FOTOS | DERECHA: NUEVO PEDIDO)
+               PASO 2: INTERFAZ POS DIVIDIDA (IZQUIERDA: MENÚ CON FOTOS | DERECHA: ESPECIFICACIONES DEL PEDIDO)
                ============================================================ -->
           <div class="wizard-step-panel pos-step-panel" id="orderStep2" hidden>
             <div class="pos-split-layout">
@@ -159,30 +128,26 @@
                 <div class="pos-products-list" id="menuCatalogGrid" aria-live="polite"></div>
               </div>
 
-              <!-- LADO DERECHO: DETALLE DEL PEDIDO ESTILO POS -->
-              <aside class="pos-order-pane" aria-labelledby="tituloProductosPedido">
+              <!-- LADO DERECHO: DETALLE Y ESPECIFICACIONES DEL PEDIDO (SE EXTIENDE COMPLETAMENTE) -->
+              <aside class="pos-order-pane" aria-label="Especificaciones del pedido">
                 <div class="pos-order-header">
-                  <div class="pos-order-title-group">
-                    <h3 id="tituloProductosPedido">Nuevo Pedido</h3>
-                    <div class="pos-context-badges">
-                      <span class="pos-ctx-tag" id="summaryChannelPill">
-                        <i class="fa-solid fa-chair"></i> <strong id="summaryTableText">Mesa —</strong>
-                      </span>
-                      <span class="pos-ctx-tag">
-                        <i class="fa-solid fa-user"></i> <strong id="summaryCustomerText">Cliente</strong>
-                      </span>
-                      <span class="pos-ctx-tag" id="summaryEmailPill" hidden>
-                        <span id="summaryEmailText"></span>
-                      </span>
-                      <button type="button" class="pos-edit-ctx-btn" id="btnBackToStep1" title="Cambiar mesa o cliente">
-                        <i class="fa-solid fa-pen"></i>
-                      </button>
-                    </div>
+                  <div class="pos-context-badges">
+                    <span class="pos-ctx-tag" id="summaryChannelPill">
+                      <i class="fa-solid fa-chair"></i> <strong id="summaryTableText">Mesa —</strong>
+                    </span>
+                    <span class="pos-ctx-tag">
+                      <i class="fa-solid fa-user"></i> <strong id="summaryCustomerText">Cliente</strong>
+                    </span>
+                    <span class="pos-ctx-tag" id="summaryEmailPill" hidden>
+                      <i class="fa-regular fa-envelope"></i> <span id="summaryEmailText"></span>
+                    </span>
                   </div>
-                  <span class="pos-order-status-lbl">En progreso</span>
+                  <button type="button" class="pos-edit-ctx-btn" id="btnBackToStep1" title="Editar mesa o cliente">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
                 </div>
 
-                <!-- Lista de Ítems del Pedido -->
+                <!-- Lista de Ítems del Pedido y Especificaciones (Sin recorte de altura) -->
                 <div class="pos-order-items-scroll">
                   <div id="orderCartItems" class="pos-order-items"></div>
 
