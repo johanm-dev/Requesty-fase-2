@@ -1,11 +1,11 @@
-// Gestión y Toma de Pedidos en 2 Pasos (1. Cuestionario Mesa/Cliente -> 2. Menú con Imágenes, Extras y Cosas para Remover)
+// Gestión y Toma de Pedidos POS en 2 Pasos (1. Mesa/Cliente -> 2. Menú con Imágenes estilo POS + Cuadros de Pedidos Desplegables)
 // Conectado 100% a PostgreSQL (api/pedidos, api/mesas, api/productos, api/notificaciones) - Cero localStorage/sessionStorage
 (function () {
     const ordersTbody = document.getElementById("ordersTbody");
+    const ordersCardsGrid = document.getElementById("ordersCardsGrid");
     const searchInput = document.getElementById("searchInput");
     const filterBtns = document.querySelectorAll(".tab-btn");
     const btnNewOrder = document.getElementById("btnNewOrder");
-    const btnScrollToHistory = document.getElementById("btnScrollToHistory");
     const orderModal = document.getElementById("orderModal");
     const btnCloseModal = document.getElementById("btnCloseModal");
     const btnCancelModal = document.getElementById("btnCancelModal");
@@ -37,9 +37,10 @@
 
     const menuCatalogGrid = document.getElementById("menuCatalogGrid");
     const menuCatalogCategories = document.getElementById("menuCatalogCategories");
+    const menuCategorySelect = document.getElementById("menuCategorySelect");
     const menuCatalogSearch = document.getElementById("menuCatalogSearch");
 
-    if (!ordersTbody) return;
+    if (!ordersTbody && !ordersCardsGrid) return;
 
     let ordersData = [];
     let mesasCache = [];
@@ -50,6 +51,7 @@
     let currentWizardStep = 1;
     let menuCategoryFilter = "Todas";
     let menuSearchQuery = "";
+    const expandedOrderIds = new Set();
 
     const imagenesFallback = [
         "img/tarjeta/bandeja-paisa.jpg",
@@ -136,7 +138,7 @@
         const map = {
             PENDIENTE: "En cola",
             EN_PREPARACION: "En preparación",
-            LISTO: "Listo para servir",
+            LISTO: "Listo",
             ENTREGADO: "Entregado",
             PAGADO: "Pagado",
             CANCELADO: "Cancelado"
@@ -178,6 +180,7 @@
         }).join(", ") || "—";
     }
 
+    // Renderizado de Pedidos en Forma de Cuadros Compactos (solo muestran detalle si se despliegan)
     function renderOrders() {
         const filtered = ordersData.filter((order) => {
             const canal = detectarCanal(order);
@@ -187,7 +190,12 @@
         });
 
         if (!filtered.length) {
-            ordersTbody.innerHTML = '<tr><td colspan="8" class="orders-empty">No se encontraron pedidos registrados.</td></tr>';
+            if (ordersCardsGrid) {
+                ordersCardsGrid.innerHTML = '<div class="orders-empty-box">No hay pedidos que coincidan con el filtro.</div>';
+            }
+            if (ordersTbody) {
+                ordersTbody.innerHTML = '<tr><td colspan="8" class="orders-empty">No se encontraron pedidos.</td></tr>';
+            }
             return;
         }
 
@@ -195,65 +203,106 @@
         const rol = String(sesion?.rol || "").toUpperCase();
         const puedeEntregar = ["MESERO", "ADMIN"].includes(rol);
 
-        ordersTbody.innerHTML = filtered.map((order) => {
-            const canal = detectarCanal(order);
-            const st = String(order.estado || "PENDIENTE").toUpperCase();
-            const destino = order.numero_mesa
-                ? `Mesa ${order.numero_mesa}${order.cliente_nombre ? ` · ${order.cliente_nombre}` : ""}`
-                : `${order.observaciones || "Para Llevar"}${order.cliente_nombre ? ` · ${order.cliente_nombre}` : ""}`;
-            const hora = new Date(order.fecha_hora).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
-            const btnEntregar = (puedeEntregar && st === "LISTO")
-                ? `<button class="action-btn deliver" type="button" data-order-deliver="${Number(order.id_pedido)}" title="Entregar pedido">Entregar</button>`
-                : "";
-            const editable = st === "PENDIENTE";
-            const cancelable = !["PAGADO", "CANCELADO"].includes(st);
-            return `<tr>
-                <td class="id-col">#${Number(order.id_pedido)}</td>
-                <td>${esc(destino)}</td>
-                <td><span class="badge-channel"><i class="fa-solid ${iconCanal(canal)}"></i> ${esc(canal)}</span></td>
-                <td>${esc(hora)}</td>
-                <td class="order-items-summary">${esc(formatOrderItems(order.items))}</td>
-                <td class="price-col">${formatCurrency(order.total)}</td>
-                <td><span class="badge-status ${claseEstado(st)}">${esc(etiquetaEstado(st))}</span></td>
-                <td class="text-right">
-                    ${btnEntregar}
-                    ${editable ? `<button class="action-btn edit" type="button" data-order-edit="${Number(order.id_pedido)}" title="Editar pedido"><i class="fa-regular fa-pen-to-square"></i></button>` : ""}
-                    ${cancelable ? `<button class="action-btn delete" type="button" data-order-delete="${Number(order.id_pedido)}" title="Cancelar pedido"><i class="fa-regular fa-trash-can"></i></button>` : ""}
-                </td>
-            </tr>`;
-        }).join("");
+        if (ordersCardsGrid) {
+            ordersCardsGrid.innerHTML = filtered.map((order) => {
+                const idPed = Number(order.id_pedido);
+                const isExpanded = expandedOrderIds.has(String(idPed));
+                const canal = detectarCanal(order);
+                const st = String(order.estado || "PENDIENTE").toUpperCase();
+                const tituloDestino = order.numero_mesa
+                    ? `Mesa ${order.numero_mesa}`
+                    : (canal === "Domicilio" ? "Domicilio" : "Para Llevar");
+                const subCliente = order.cliente_nombre || (order.observaciones ? String(order.observaciones).replace(/^Domicilio:\s*/i, "") : "Cliente");
+                const hora = new Date(order.fecha_hora).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+                const totalUnidades = (order.items || []).reduce((acc, it) => acc + Number(it.cantidad || 1), 0);
+
+                const editable = st === "PENDIENTE";
+                const cancelable = !["PAGADO", "CANCELADO"].includes(st);
+                const btnEntregar = (puedeEntregar && st === "LISTO")
+                    ? `<button class="order-box-action deliver" type="button" data-order-deliver="${idPed}"><i class="fa-solid fa-check"></i> Entregar</button>`
+                    : "";
+
+                const itemsDetalleHtml = (order.items || []).map((it) => {
+                    const nombre = it.producto_nombre || it.nombre || "Producto";
+                    const mods = [];
+                    if (it.termino_coccion) mods.push(it.termino_coccion);
+                    if (Array.isArray(it.ingredientes_excluidos) && it.ingredientes_excluidos.length) {
+                        mods.push(`Sin ${it.ingredientes_excluidos.join(", ")}`);
+                    }
+                    if (Array.isArray(it.extras) && it.extras.length) {
+                        mods.push(it.extras.map((e) => `+${e.nombre} ×${Number(e.cantidad || 1)}`).join(", "));
+                    }
+                    if (it.observaciones) mods.push(it.observaciones);
+                    return `<li class="order-box-item-line">
+                        <div class="order-box-item-head">
+                            <span><strong>${Number(it.cantidad)}x</strong> ${esc(nombre)}</span>
+                            <span>${formatCurrency(Number(it.precio_unitario || 0) * Number(it.cantidad || 1))}</span>
+                        </div>
+                        ${mods.length ? `<small class="order-box-item-mods">${esc(mods.join(" · "))}</small>` : ""}
+                    </li>`;
+                }).join("");
+
+                return `<article class="order-box-card ${isExpanded ? "expanded" : ""} ${claseEstado(st)}" data-order-card="${idPed}">
+                    <div class="order-box-summary" data-toggle-order="${idPed}" role="button" tabindex="0" aria-expanded="${isExpanded}">
+                        <div class="order-box-top">
+                            <span class="order-box-id">#${idPed}</span>
+                            <span class="badge-status ${claseEstado(st)}">${esc(etiquetaEstado(st))}</span>
+                        </div>
+                        <div class="order-box-mid">
+                            <strong class="order-box-dest"><i class="fa-solid ${iconCanal(canal)}"></i> ${esc(tituloDestino)}</strong>
+                            <span class="order-box-client">${esc(subCliente)}</span>
+                        </div>
+                        <div class="order-box-bottom">
+                            <strong class="order-box-total">${formatCurrency(order.total)}</strong>
+                            <span class="order-box-expand-lbl">
+                                ${totalUnidades} ${totalUnidades === 1 ? "ítem" : "ítems"}
+                                <i class="fa-solid fa-chevron-${isExpanded ? "up" : "down"}"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    ${isExpanded ? `<div class="order-box-details">
+                        <div class="order-box-meta-row">
+                            <span><i class="fa-regular fa-clock"></i> ${esc(hora)}</span>
+                            <span><i class="fa-solid ${iconCanal(canal)}"></i> ${esc(canal)}</span>
+                        </div>
+                        ${order.observaciones && canal === "Domicilio" ? `<p class="order-box-address"><i class="fa-solid fa-location-dot"></i> ${esc(order.observaciones)}</p>` : ""}
+                        <ul class="order-box-items-list">
+                            ${itemsDetalleHtml || "<li>Sin productos</li>"}
+                        </ul>
+                        <div class="order-box-actions">
+                            ${btnEntregar}
+                            ${editable ? `<button class="order-box-action edit" type="button" data-order-edit="${idPed}"><i class="fa-regular fa-pen-to-square"></i> Editar</button>` : ""}
+                            ${cancelable ? `<button class="order-box-action delete" type="button" data-order-delete="${idPed}"><i class="fa-regular fa-trash-can"></i> Cancelar</button>` : ""}
+                        </div>
+                    </div>` : ""}
+                </article>`;
+            }).join("");
+        }
     }
 
     function actualizarResumenContextoPaso2() {
         const canal = channelSelect?.value || "Mesa";
-        const summaryTableText = document.getElementById("summaryTableText");
         const summaryCustomerText = document.getElementById("summaryCustomerText");
         const summaryEmailPill = document.getElementById("summaryEmailPill");
         const summaryEmailText = document.getElementById("summaryEmailText");
         const summaryChannelPill = document.getElementById("summaryChannelPill");
 
-        if (summaryTableText) {
+        if (summaryChannelPill) {
             if (canal === "Mesa") {
                 const mesaObj = mesasCache.find((m) => String(m.id_mesa) === String(tableInput.value));
                 const numMesa = mesaObj ? mesaObj.numero_mesa : (tableInput.value || "—");
-                summaryTableText.textContent = `Mesa ${numMesa}`;
-                if (summaryChannelPill) {
-                    summaryChannelPill.innerHTML = `<i class="fa-solid fa-chair"></i> <strong id="summaryTableText">Mesa ${esc(numMesa)}</strong>`;
-                }
+                summaryChannelPill.innerHTML = `<i class="fa-solid fa-chair"></i> <strong id="summaryTableText">Mesa ${esc(numMesa)}</strong>`;
             } else if (canal === "Domicilio") {
                 const dir = destinationInput?.value.trim() || "Domicilio";
-                if (summaryChannelPill) {
-                    summaryChannelPill.innerHTML = `<i class="fa-solid fa-motorcycle"></i> <strong id="summaryTableText">Domicilio: ${esc(dir)}</strong>`;
-                }
+                summaryChannelPill.innerHTML = `<i class="fa-solid fa-motorcycle"></i> <strong id="summaryTableText">${esc(dir)}</strong>`;
             } else {
-                if (summaryChannelPill) {
-                    summaryChannelPill.innerHTML = `<i class="fa-solid fa-bag-shopping"></i> <strong id="summaryTableText">Para Llevar</strong>`;
-                }
+                summaryChannelPill.innerHTML = `<i class="fa-solid fa-bag-shopping"></i> <strong id="summaryTableText">Para Llevar</strong>`;
             }
         }
 
         if (summaryCustomerText) {
-            summaryCustomerText.textContent = customerNameInput?.value.trim() || "Cliente en sala";
+            summaryCustomerText.textContent = customerNameInput?.value.trim() || "Cliente";
         }
         const correo = customerEmailInput?.value.trim() || "";
         if (summaryEmailPill && summaryEmailText) {
@@ -267,13 +316,13 @@
         const canal = channelSelect?.value || "Mesa";
 
         if (canal === "Mesa" && !tableInput?.value) {
-            if (step1ErrorMsg) step1ErrorMsg.textContent = "Por favor selecciona una mesa en el cuestionario antes de continuar al menú.";
+            if (step1ErrorMsg) step1ErrorMsg.textContent = "Selecciona una mesa para continuar.";
             tableInput?.focus();
             return false;
         }
 
         if (canal === "Domicilio" && !destinationInput?.value.trim()) {
-            if (step1ErrorMsg) step1ErrorMsg.textContent = "Por favor ingresa la dirección de entrega del domicilio antes de continuar.";
+            if (step1ErrorMsg) step1ErrorMsg.textContent = "Ingresa la dirección de entrega.";
             destinationInput?.focus();
             return false;
         }
@@ -286,7 +335,7 @@
         }
 
         if (!customerNameInput?.value.trim()) {
-            if (step1ErrorMsg) step1ErrorMsg.textContent = "Por favor escribe el nombre del cliente para continuar al menú.";
+            if (step1ErrorMsg) step1ErrorMsg.textContent = "Escribe el nombre del cliente.";
             customerNameInput?.focus();
             return false;
         }
@@ -323,20 +372,20 @@
         const lista = mesasCache.filter((m) => !esMesero || m.estado === "OCUPADA");
 
         if (!lista.length) {
-            visualTablesPicker.innerHTML = `<p class="empty-tables-notice">No hay mesas ${esMesero ? "ocupadas" : "registradas"} disponibles.</p>`;
+            visualTablesPicker.innerHTML = `<p class="empty-tables-notice">Sin mesas ${esMesero ? "ocupadas" : ""} disponibles.</p>`;
             return;
         }
 
         visualTablesPicker.innerHTML = lista.map((m) => {
             const selected = String(tableInput.value) === String(m.id_mesa);
             const ocupada = String(m.estado).toUpperCase() === "OCUPADA";
-            const clienteLbl = m.cliente_nombre ? esc(m.cliente_nombre) : (ocupada ? "Ocupada" : "Disponible");
+            const clienteLbl = m.cliente_nombre ? esc(m.cliente_nombre) : (ocupada ? "Ocupada" : `Cap. ${Number(m.capacidad || 4)}`);
             return `<button type="button" class="visual-table-card ${selected ? "selected" : ""} ${ocupada ? "is-occupied" : "is-free"}" data-pick-table="${Number(m.id_mesa)}">
                 <div class="vtable-top">
-                    <span class="vtable-num"><i class="fa-solid fa-chair"></i> Mesa ${Number(m.numero_mesa)}</span>
+                    <span class="vtable-num">Mesa ${Number(m.numero_mesa)}</span>
                     <span class="vtable-dot"></span>
                 </div>
-                <small class="vtable-meta">${clienteLbl} · Cap. ${Number(m.capacidad || 4)}</small>
+                <small class="vtable-meta">${clienteLbl}</small>
             </button>`;
         }).join("");
     }
@@ -345,7 +394,7 @@
         const rol = String(window.RequestyAPI.leerSesion()?.rol || "").toUpperCase();
         const esMesero = rol === "MESERO";
         const lista = mesasCache.filter((m) => !esMesero || m.estado === "OCUPADA");
-        tableInput.innerHTML = `<option value="">${esMesero ? "Selecciona mesa ocupada..." : "Selecciona una mesa..."}</option>` +
+        tableInput.innerHTML = `<option value="">${esMesero ? "Mesa ocupada..." : "Seleccionar mesa..."}</option>` +
             lista.map((m) => `<option value="${Number(m.id_mesa)}" data-numero-mesa="${Number(m.numero_mesa)}" data-cliente-nombre="${esc(m.cliente_nombre || "")}" data-cliente-correo="${esc(m.cliente_correo || "")}">Mesa ${Number(m.numero_mesa)} · ${esc(m.estado)}${m.cliente_nombre ? ` · ${esc(m.cliente_nombre)}` : ""}</option>`).join("");
         if (idMesaPre) {
             tableInput.value = String(idMesaPre);
@@ -371,29 +420,33 @@
 
     function cargarProductosSelect() {
         if (!productSelect) return;
-        productSelect.innerHTML = '<option value="">Selecciona un producto...</option>' +
+        productSelect.innerHTML = '<option value="">Producto...</option>' +
             productosCache.map((p) => {
                 const ok = Boolean(p.disponible_stock);
-                return `<option value="${Number(p.id_producto)}" ${ok ? "" : "disabled"}>${esc(p.nombre)} · ${formatCurrency(p.precio)}${ok ? "" : " (Sin stock)"}</option>`;
+                return `<option value="${Number(p.id_producto)}" ${ok ? "" : "disabled"}>${esc(p.nombre)} · ${formatCurrency(p.precio)}</option>`;
             }).join("");
-        const btnAdd = document.getElementById("btnAddProduct");
-        if (btnAdd) btnAdd.disabled = !productSelect.value;
     }
 
     function renderizarCategoriasMenuPedido() {
-        if (!menuCatalogCategories) return;
         const categorias = [...new Set(productosCache.map((p) => p.categoria).filter(Boolean))];
         const todas = ["Todas", ...categorias];
         if (!todas.includes(menuCategoryFilter)) menuCategoryFilter = "Todas";
 
-        menuCatalogCategories.innerHTML = todas.map((cat) => {
-            const activa = cat === menuCategoryFilter;
-            return `<button type="button" class="menu-cat-pill ${activa ? "active" : ""}" data-menu-cat="${esc(cat)}">
-                ${esc(cat)}
-            </button>`;
-        }).join("");
+        if (menuCategorySelect) {
+            menuCategorySelect.innerHTML = todas.map((cat) =>
+                `<option value="${esc(cat)}" ${cat === menuCategoryFilter ? "selected" : ""}>${cat === "Todas" ? "Categoría: Todas" : esc(cat)}</option>`
+            ).join("");
+        }
+
+        if (menuCatalogCategories) {
+            menuCatalogCategories.innerHTML = todas.map((cat) => {
+                const activa = cat === menuCategoryFilter;
+                return `<button type="button" class="menu-cat-pill ${activa ? "active" : ""}" data-menu-cat="${esc(cat)}">${esc(cat)}</button>`;
+            }).join("");
+        }
     }
 
+    // Renderizado de la lista izquierda estilo imagen POS (filas limpias con foto cuadrada, nombre, precio, stock e ID)
     function renderizarCatalogoMenuPedido() {
         if (!menuCatalogGrid) return;
         renderizarCategoriasMenuPedido();
@@ -401,49 +454,33 @@
         const visibles = productosCache.filter((p) => {
             const catOk = menuCategoryFilter === "Todas" || p.categoria === menuCategoryFilter;
             const ingList = obtenerIngredientesBaseProducto(p).join(" ");
-            const texto = `${p.nombre || ""} ${p.categoria || ""} ${p.descripcion || ""} ${ingList}`.toLocaleLowerCase("es");
+            const texto = `${p.nombre || ""} ${p.categoria || ""} ${p.id_producto || ""} ${ingList}`.toLocaleLowerCase("es");
             return catOk && texto.includes(menuSearchQuery.toLocaleLowerCase("es"));
         });
 
         if (!visibles.length) {
-            menuCatalogGrid.innerHTML = `<div class="menu-catalog-empty">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <p>No se encontraron platos con ese filtro.</p>
-            </div>`;
+            menuCatalogGrid.innerHTML = `<div class="pos-catalog-empty">Sin productos encontrados</div>`;
             return;
         }
 
         menuCatalogGrid.innerHTML = visibles.map((prod, idx) => {
             const disponible = Boolean(prod.disponible_stock);
             const imgUrl = obtenerImagenProducto(prod, idx);
-            const ingredientes = obtenerIngredientesBaseProducto(prod);
-            const enCarritoIdx = draftItems.findIndex((i) => Number(i.id_producto) === Number(prod.id_producto));
-            const enCarritoItem = enCarritoIdx >= 0 ? draftItems[enCarritoIdx] : null;
-            const agotados = Array.isArray(prod.ingredientes_agotados) ? prod.ingredientes_agotados : [];
+            const enCarritoItem = draftItems.find((i) => Number(i.id_producto) === Number(prod.id_producto));
 
-            return `<article class="menu-order-card ${disponible ? "" : "is-out-of-stock"} ${enCarritoItem ? "in-order" : ""}">
-                <div class="menu-order-card-media">
-                    <img src="${esc(imgUrl)}" alt="${esc(prod.nombre)}" class="menu-order-card-img" loading="lazy">
-                    <span class="menu-order-cat-badge">${esc(prod.categoria || "Especialidad")}</span>
-                    ${enCarritoItem ? `<span class="menu-order-qty-badge"><i class="fa-solid fa-check"></i> ${Number(enCarritoItem.cantidad)} en pedido</span>` : ""}
+            return `<article class="pos-product-row ${disponible ? "" : "is-disabled"} ${enCarritoItem ? "in-cart" : ""}" data-menu-add="${Number(prod.id_producto)}" role="button" tabindex="0">
+                <div class="pos-product-thumb-wrap">
+                    <span class="pos-thumb-corner"><i class="fa-solid fa-table-cells-large"></i></span>
+                    <img src="${esc(imgUrl)}" alt="${esc(prod.nombre)}" class="pos-product-thumb" loading="lazy">
                 </div>
-                <div class="menu-order-card-body">
-                    <div class="menu-order-card-title-row">
-                        <h4>${esc(prod.nombre)}</h4>
-                        <strong class="menu-order-card-price">${formatCurrency(prod.precio)}</strong>
-                    </div>
-                    <p class="menu-order-card-ing">
-                        <strong>Ingredientes:</strong> ${esc(ingredientes.length ? ingredientes.join(", ") : (prod.descripcion || "Receta de la casa"))}
-                    </p>
-                    ${!disponible ? `<p class="menu-order-stock-alert"><i class="fa-solid fa-circle-exclamation"></i> Sin stock${agotados.length ? `: ${esc(agotados.join(", "))}` : ""}</p>` : ""}
-                    <div class="menu-order-card-actions">
-                        <button type="button" class="btn-add-from-menu ${disponible ? "" : "disabled"}" data-menu-add="${Number(prod.id_producto)}" ${disponible ? "" : "disabled"}>
-                            <i class="fa-solid fa-plus"></i> ${enCarritoItem ? "Agregar otra unidad" : "Agregar al pedido"}
-                        </button>
-                        ${enCarritoItem ? `<button type="button" class="btn-focus-customize" data-menu-customize="${enCarritoIdx}" title="Ajustar extras y cosas por remover">
-                            <i class="fa-solid fa-sliders"></i> Personalizar
-                        </button>` : ""}
-                    </div>
+                <div class="pos-product-meta">
+                    <strong class="pos-product-name">${esc(prod.nombre)}</strong>
+                    <span class="pos-product-price">${formatCurrency(prod.precio)}</span>
+                    <span class="pos-product-stock ${disponible ? "" : "out"}">${disponible ? "En stock" : "Sin stock"}</span>
+                    <span class="pos-product-id">ID: ${Number(prod.id_producto)}</span>
+                </div>
+                <div class="pos-product-right">
+                    ${enCarritoItem ? `<span class="pos-in-cart-pill">${Number(enCarritoItem.cantidad)}</span>` : `<span class="pos-add-icon"><i class="fa-solid fa-plus"></i></span>`}
                 </div>
             </article>`;
         }).join("");
@@ -456,7 +493,6 @@
         const existente = draftItems.find((i) => Number(i.id_producto) === Number(idProducto));
         if (existente) {
             existente.cantidad = Math.min(99, Number(existente.cantidad || 1) + Number(cantidad || 1));
-            existente.optionsOpen = true;
         } else {
             const baseIng = obtenerIngredientesBaseProducto(prod);
             draftItems.push({
@@ -471,7 +507,7 @@
                 observaciones: "",
                 ingredientes_excluidos: [],
                 extras: [],
-                optionsOpen: true
+                optionsOpen: false
             });
         }
         renderizarCatalogoMenuPedido();
@@ -509,6 +545,7 @@
         return [...mapa.values()];
     }
 
+    // Renderizado del lado derecho estilo POS (filas limpias con miniatura, nombre, sub-línea de modificaciones, precio, [- qty +] y flecha > desplegable)
     function renderDraftItems() {
         const emptyEl = document.getElementById("emptyOrderCart");
         const countBadge = document.getElementById("cartCountBadge");
@@ -546,112 +583,94 @@
             const excluidosActivos = item.ingredientes_excluidos || [];
             const extrasActivos = item.extras || [];
 
-            const badgesResumen = [
-                ...excluidosActivos.map((ex) => `<span class="adj-chip adj-remove"><i class="fa-solid fa-minus"></i> Sin ${esc(ex)}</span>`),
-                ...extrasActivos.map((ext) => `<span class="adj-chip adj-extra"><i class="fa-solid fa-plus"></i> ${esc(ext.nombre)} ×${Number(ext.cantidad || 1)} (${formatCurrency(Number(ext.costo_extra ?? ext.precio ?? 0) * Number(ext.cantidad || 1))})</span>`),
-                ...(item.termino_coccion ? [`<span class="adj-chip adj-note"><i class="fa-solid fa-fire-burner"></i> ${esc(item.termino_coccion)}</span>`] : []),
-                ...(item.observaciones ? [`<span class="adj-chip adj-note"><i class="fa-regular fa-comment-dots"></i> ${esc(item.observaciones)}</span>`] : [])
-            ].join("");
+            const resumenSublinea = [
+                ...excluidosActivos.map((ex) => `Sin ${ex}`),
+                ...extrasActivos.map((ext) => `+${ext.nombre} ×${Number(ext.cantidad || 1)}`),
+                ...(item.termino_coccion ? [item.termino_coccion] : []),
+                ...(item.observaciones ? [item.observaciones] : [])
+            ].join(", ");
 
-            return `<article class="cart-item-card" id="cart-item-row-${idx}">
-                <div class="cart-item-main">
-                    <img src="${esc(imgUrl)}" alt="${esc(item.nombre)}" class="cart-item-thumb">
-                    <div class="cart-item-info">
-                        <div class="cart-item-title-row">
-                            <h4>${esc(item.nombre)}</h4>
-                            <button type="button" class="cart-item-remove-btn" data-item-del="${idx}" title="Quitar producto del pedido">
-                                <i class="fa-regular fa-trash-can"></i>
-                            </button>
-                        </div>
-                        <span class="cart-item-unit-price">${formatCurrency(item.precio)} c/u</span>
-                        ${badgesResumen ? `<div class="cart-item-adjustments-summary">${badgesResumen}</div>` : ""}
-                        <div class="cart-item-controls-row">
-                            <div class="qty-stepper">
-                                <button type="button" class="qty-step-btn" data-item-step-minus="${idx}" aria-label="Disminuir">-</button>
-                                <input type="number" min="1" max="99" value="${Number(item.cantidad)}" data-item-qty="${idx}" aria-label="Cantidad">
-                                <button type="button" class="qty-step-btn" data-item-step-plus="${idx}" aria-label="Aumentar">+</button>
-                            </div>
-                            <button type="button" class="btn-toggle-details ${item.optionsOpen ? "open" : ""}" data-item-opts="${idx}">
-                                <i class="fa-solid fa-sliders"></i>
-                                <span>${item.optionsOpen ? "Ocultar detalles" : "Ajustar detalles"}</span>
-                            </button>
-                            <strong class="cart-item-line-total" data-line-total="${idx}">${formatCurrency(totalItem(item))}</strong>
-                        </div>
+            return `<article class="pos-cart-item ${item.optionsOpen ? "is-open" : ""}" id="cart-item-row-${idx}">
+                <div class="pos-cart-row">
+                    <img src="${esc(imgUrl)}" alt="${esc(item.nombre)}" class="pos-cart-thumb" data-item-opts="${idx}">
+                    <div class="pos-cart-info" data-item-opts="${idx}">
+                        <strong class="pos-cart-name">${esc(item.nombre)}</strong>
+                        ${resumenSublinea ? `<span class="pos-cart-mods">${esc(resumenSublinea)}</span>` : ""}
+                        <span class="pos-cart-unit-price">
+                            ${formatCurrency(item.precio)}
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </span>
                     </div>
+                    <strong class="pos-cart-line-total" data-line-total="${idx}">${formatCurrency(totalItem(item))}</strong>
+                    <div class="pos-cart-qty-controls">
+                        <button type="button" class="pos-qty-btn" data-item-step-minus="${idx}" aria-label="Menos">&minus;</button>
+                        <input type="number" min="1" max="99" value="${Number(item.cantidad)}" data-item-qty="${idx}" class="pos-qty-val" aria-label="Cantidad">
+                        <button type="button" class="pos-qty-btn" data-item-step-plus="${idx}" aria-label="Más">&#43;</button>
+                    </div>
+                    <button type="button" class="pos-cart-chevron ${item.optionsOpen ? "open" : ""}" data-item-opts="${idx}" title="Ajustar extras y cosas para remover">
+                        <i class="fa-solid fa-chevron-${item.optionsOpen ? "down" : "right"}"></i>
+                    </button>
                 </div>
 
-                ${item.optionsOpen ? `<div class="cart-item-details-drawer">
-                    <!-- 1. COSAS PARA REMOVER (QUITAR INGREDIENTES) -->
-                    <div class="detail-box detail-box-remove">
-                        <div class="detail-box-header">
-                            <strong><i class="fa-solid fa-circle-minus"></i> Cosas para remover (Quitar del plato)</strong>
-                            <small>Marca lo que el cliente NO desea</small>
+                ${item.optionsOpen ? `<div class="pos-item-drawer">
+                    <!-- Cosas para remover -->
+                    <div class="pos-drawer-group">
+                        <div class="pos-drawer-title">
+                            <span><i class="fa-solid fa-circle-minus"></i> Remover ingredientes</span>
+                            <button type="button" class="pos-remove-line-btn" data-item-del="${idx}">
+                                <i class="fa-regular fa-trash-can"></i> Quitar plato
+                            </button>
                         </div>
                         <div class="remove-ingredients-chips">
-                            ${baseIngs.length ? baseIngs.map((ingName) => {
+                            ${baseIngs.map((ingName) => {
                                 const checked = excluidosActivos.includes(ingName);
                                 return `<label class="remove-chip-label ${checked ? "is-removed" : ""}">
                                     <input type="checkbox" data-item-exclude="${idx}" value="${esc(ingName)}" ${checked ? "checked" : ""}>
                                     <span>Sin ${esc(ingName)}</span>
                                 </label>`;
-                            }).join("") : '<span class="muted-hint">Escribe abajo cualquier ingrediente que desees remover.</span>'}
+                            }).join("")}
                         </div>
                         <div class="custom-remove-inline">
-                            <input type="text" maxlength="60" data-custom-remove-input="${idx}" placeholder="Quitar otro ingrediente (ej. Cebolla, Salsa, Sal...)">
-                            <button type="button" class="btn-inline-remove" data-custom-remove-add="${idx}">
-                                <i class="fa-solid fa-minus"></i> Remover
-                            </button>
+                            <input type="text" maxlength="60" data-custom-remove-input="${idx}" placeholder="Otro ingrediente a remover...">
+                            <button type="button" class="btn-inline-remove" data-custom-remove-add="${idx}">Remover</button>
                         </div>
                     </div>
 
-                    <!-- 2. COSAS EXTRA (ADICIONALES / PORCIONES EXTRA) -->
-                    <div class="detail-box detail-box-extra">
-                        <div class="detail-box-header">
-                            <strong><i class="fa-solid fa-circle-plus"></i> Cosas extra (Agregar adicionales)</strong>
-                            <small>Toca un extra rápido o agrega uno personalizado</small>
+                    <!-- Cosas extra -->
+                    <div class="pos-drawer-group">
+                        <div class="pos-drawer-title">
+                            <span><i class="fa-solid fa-circle-plus"></i> Agregar extras</span>
                         </div>
                         <div class="quick-extras-chips">
                             ${extrasSugeridos.map((ext) => `<button type="button" class="btn-quick-extra" data-quick-extra-add="${idx}" data-extra-nombre="${esc(ext.nombre)}" data-extra-costo="${Number(ext.costo_extra)}" data-extra-id="${ext.id_ingrediente || ""}">
-                                <i class="fa-solid fa-plus"></i> ${esc(ext.nombre)} <span>+${formatCurrency(ext.costo_extra)}</span>
+                                + ${esc(ext.nombre)} <span>${formatCurrency(ext.costo_extra)}</span>
                             </button>`).join("")}
                         </div>
-
                         <div class="custom-extra-grid">
-                            <input type="text" maxlength="60" data-extra-custom-name="${idx}" placeholder="Otro extra (ej. Queso extra)">
-                            <input type="number" min="1" max="20" value="1" data-extra-custom-qty="${idx}" title="Cantidad" aria-label="Cantidad extra">
-                            <input type="number" min="0" step="500" value="3000" data-extra-custom-price="${idx}" title="Precio unitario" aria-label="Precio extra">
-                            <button type="button" class="btn-inline-extra" data-extra-custom-add="${idx}">
-                                <i class="fa-solid fa-plus"></i> Agregar
-                            </button>
+                            <input type="text" maxlength="60" data-extra-custom-name="${idx}" placeholder="Extra personalizado">
+                            <input type="number" min="1" max="20" value="1" data-extra-custom-qty="${idx}" title="Cant.">
+                            <input type="number" min="0" step="500" value="3000" data-extra-custom-price="${idx}" title="Precio">
+                            <button type="button" class="btn-inline-extra" data-extra-custom-add="${idx}">+ Extra</button>
                         </div>
-
                         ${extrasActivos.length ? `<ul class="active-extras-list">
                             ${extrasActivos.map((ext, eIdx) => {
                                 const unitCost = Number(ext.costo_extra ?? ext.precio ?? 0);
                                 const cant = Number(ext.cantidad || 1);
                                 return `<li class="active-extra-item">
-                                    <span><i class="fa-solid fa-check"></i> <strong>${esc(ext.nombre)}</strong> × ${cant} (${formatCurrency(unitCost)} c/u)</span>
+                                    <span><strong>${esc(ext.nombre)}</strong> × ${cant}</span>
                                     <div class="active-extra-right">
                                         <strong>+${formatCurrency(unitCost * cant)}</strong>
-                                        <button type="button" class="btn-del-extra" data-extra-remove="${idx}" data-extra-index="${eIdx}" title="Quitar extra">&times;</button>
+                                        <button type="button" class="btn-del-extra" data-extra-remove="${idx}" data-extra-index="${eIdx}">&times;</button>
                                     </div>
                                 </li>`;
                             }).join("")}
                         </ul>` : ""}
                     </div>
 
-                    <!-- 3. TÉRMINO / PREPARACIÓN Y NOTAS DE COCINA -->
-                    <div class="detail-box detail-box-notes">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>Término / Preparación</label>
-                                <input type="text" data-item-termino="${idx}" value="${esc(item.termino_coccion || "")}" placeholder="Ej. Término medio, 3/4, En leche...">
-                            </div>
-                            <div class="form-group">
-                                <label>Notas especiales para cocina</label>
-                                <input type="text" data-item-obs="${idx}" value="${esc(item.observaciones || "")}" placeholder="Ej. Salsa aparte, bien caliente...">
-                            </div>
-                        </div>
+                    <!-- Término y Notas -->
+                    <div class="pos-drawer-group pos-drawer-notes">
+                        <input type="text" data-item-termino="${idx}" value="${esc(item.termino_coccion || "")}" placeholder="Término / Preparación (ej. 3/4, En leche)">
+                        <input type="text" data-item-obs="${idx}" value="${esc(item.observaciones || "")}" placeholder="Nota cocina (ej. Salsa aparte)">
                     </div>
                 </div>` : ""}
             </article>`;
@@ -690,7 +709,7 @@
         orderForm.reset();
         editOrderId.value = "";
         modalTitle.textContent = "Nuevo Pedido";
-        orderIdInput.value = "Automático (PostgreSQL)";
+        orderIdInput.value = "AUTO";
         statusSelect.value = "PENDIENTE";
         statusSelect.disabled = true;
         channelSelect.value = "Mesa";
@@ -724,11 +743,7 @@
         renderDraftItems();
         renderizarCatalogoMenuPedido();
         document.getElementById("orderCartMessage").textContent = "";
-        if (step1ErrorMsg) {
-            step1ErrorMsg.textContent = preselectProdId
-                ? "Plato preseleccionado listo. Completa primero la mesa y los datos del cliente para pasar al menú y ajustar detalles."
-                : "";
-        }
+        if (step1ErrorMsg) step1ErrorMsg.textContent = "";
         irAPaso(1);
         orderModal.classList.add("active");
     }
@@ -738,7 +753,7 @@
         if (!order) return;
         orderForm.reset();
         editOrderId.value = String(order.id_pedido);
-        modalTitle.textContent = `Editar Pedido #${order.id_pedido}`;
+        modalTitle.textContent = `Pedido #${order.id_pedido}`;
         orderIdInput.value = `#${order.id_pedido}`;
         statusSelect.value = order.estado;
         statusSelect.disabled = false;
@@ -747,7 +762,7 @@
         actualizarDestino();
         cargarMesasSelect(order.id_mesa || "");
         cargarProductosSelect();
-        customerNameInput.value = order.cliente_nombre || "Cliente en mesa";
+        customerNameInput.value = order.cliente_nombre || "Cliente";
         customerEmailInput.value = order.cliente_correo || "";
         destinationInput.value = String(order.observaciones || "").replace(/^Domicilio:\s*/i, "");
 
@@ -765,7 +780,7 @@
                 observaciones: it.observaciones || "",
                 ingredientes_excluidos: Array.isArray(it.ingredientes_excluidos) ? [...it.ingredientes_excluidos] : [],
                 extras: Array.isArray(it.extras) ? it.extras.map((e) => ({ ...e })) : [],
-                optionsOpen: true
+                optionsOpen: false
             };
         });
         renderDraftItems();
@@ -795,14 +810,14 @@
         }
 
         if (!draftItems.length) {
-            msgEl.textContent = "Selecciona al menos un producto del menú con imágenes antes de confirmar el pedido.";
+            msgEl.textContent = "Selecciona al menos un producto del menú.";
             return;
         }
 
         const canal = channelSelect.value;
         const idMesa = canal === "Mesa" && tableInput.value ? Number(tableInput.value) : null;
         if (canal === "Mesa" && !idMesa) {
-            msgEl.textContent = "Selecciona una mesa para el pedido.";
+            msgEl.textContent = "Selecciona una mesa.";
             irAPaso(1);
             return;
         }
@@ -837,7 +852,7 @@
                 if (orig && statusSelect.value !== orig.estado && statusSelect.value !== "PENDIENTE") {
                     await window.RequestyAPI.post("api/pedidos", { id_pedido: idPed, estado: statusSelect.value });
                 }
-                document.getElementById("pedido-notificacion").textContent = `Pedido #${idPed} actualizado correctamente.`;
+                document.getElementById("pedido-notificacion").textContent = `Pedido #${idPed} actualizado.`;
             } else {
                 const resCreated = await window.RequestyAPI.post("api/pedidos", {
                     id_mesa: idMesa,
@@ -847,11 +862,10 @@
                     items: itemsPayload
                 });
                 const nuevoId = resCreated?.pedido?.id_pedido || "";
-                document.getElementById("pedido-notificacion").textContent = `Pedido ${nuevoId ? `#${nuevoId}` : ""} registrado y enviado a cocina.`;
+                document.getElementById("pedido-notificacion").textContent = `Pedido ${nuevoId ? `#${nuevoId}` : ""} registrado.`;
             }
             abrirNuevoPedido();
             await cargarTodo(false);
-            document.getElementById("ordersHistorySection")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         } catch (err) {
             msgEl.textContent = err.message || "No se pudo guardar el pedido.";
         }
@@ -860,7 +874,7 @@
     async function entregarPedido(idPedido) {
         try {
             await window.RequestyAPI.post("api/pedidos", { id_pedido: Number(idPedido), estado: "ENTREGADO" });
-            document.getElementById("pedido-notificacion").textContent = `Pedido #${idPedido} entregado al cliente.`;
+            document.getElementById("pedido-notificacion").textContent = `Pedido #${idPedido} entregado.`;
             await cargarTodo(false);
         } catch (err) {
             document.getElementById("pedido-notificacion").textContent = err.message || "No se pudo entregar el pedido.";
@@ -868,7 +882,7 @@
     }
 
     async function cancelarPedido(idPedido) {
-        if (!window.confirm(`¿Cancelar lógicamente el pedido #${idPedido}?`)) return;
+        if (!window.confirm(`¿Cancelar el pedido #${idPedido}?`)) return;
         try {
             await window.RequestyAPI.del("api/pedidos", null, { id: idPedido });
             document.getElementById("pedido-notificacion").textContent = `Pedido #${idPedido} cancelado.`;
@@ -884,13 +898,13 @@
             const res = await window.RequestyAPI.get("api/notificaciones", { no_leidas: 1 });
             const lista = res?.notificaciones || [];
             if (!lista.length) {
-                notifEl.textContent = "Sin notificaciones nuevas pendientes.";
+                notifEl.textContent = "Sin notificaciones nuevas.";
                 return;
             }
             notifEl.textContent = lista.map((n) => `• ${n.mensaje}`).slice(0, 3).join(" | ");
             await window.RequestyAPI.put("api/notificaciones", { todas: true });
         } catch {
-            notifEl.textContent = "Los cambios de estado de tus pedidos aparecerán aquí.";
+            notifEl.textContent = "Sin notificaciones pendientes.";
         }
     }
 
@@ -930,14 +944,10 @@
         }
     }
 
-    // Listeners Paso 1 y Navegación del Wizard
+    // Listeners Paso 1 y Navegación
     btnNewOrder?.addEventListener("click", () => {
         abrirNuevoPedido();
         orderModal?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-
-    btnScrollToHistory?.addEventListener("click", () => {
-        document.getElementById("ordersHistorySection")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     btnCloseModal?.addEventListener("click", cerrarModalPedido);
@@ -972,11 +982,16 @@
         renderizarTarjetasMesas();
     });
 
-    // Listeners Catálogo Visual del Menú en Paso 2
+    // Listeners Catálogo POS Izquierdo
     menuCatalogCategories?.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-menu-cat]");
         if (!btn) return;
         menuCategoryFilter = btn.dataset.menuCat || "Todas";
+        renderizarCatalogoMenuPedido();
+    });
+
+    menuCategorySelect?.addEventListener("change", () => {
+        menuCategoryFilter = menuCategorySelect.value || "Todas";
         renderizarCatalogoMenuPedido();
     });
 
@@ -986,36 +1001,13 @@
     });
 
     menuCatalogGrid?.addEventListener("click", (e) => {
-        const btnAdd = e.target.closest("[data-menu-add]");
-        if (btnAdd) {
-            agregarProductoAlBorrador(Number(btnAdd.dataset.menuAdd), 1);
-            return;
-        }
-        const btnCust = e.target.closest("[data-menu-customize]");
-        if (btnCust) {
-            const idx = Number(btnCust.dataset.menuCustomize);
-            if (draftItems[idx]) {
-                draftItems[idx].optionsOpen = true;
-                renderDraftItems();
-                document.getElementById(`cart-item-row-${idx}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            }
+        const row = e.target.closest("[data-menu-add]");
+        if (row && !row.classList.contains("is-disabled")) {
+            agregarProductoAlBorrador(Number(row.dataset.menuAdd), 1);
         }
     });
 
-    // Selector auxiliar compatible
-    productSelect?.addEventListener("change", () => {
-        const btnAdd = document.getElementById("btnAddProduct");
-        if (btnAdd) btnAdd.disabled = !productSelect.value;
-    });
-
-    document.getElementById("btnAddProduct")?.addEventListener("click", () => {
-        const idProd = Number(productSelect.value);
-        if (!idProd) return;
-        agregarProductoAlBorrador(idProd, 1);
-        productSelect.value = "";
-    });
-
-    // Listeners Carrito y Personalización (Extras y Cosas para Remover)
+    // Listeners Panel Derecho POS (Carrito, Extras y Remover)
     orderCartItems.addEventListener("click", (e) => {
         const del = e.target.closest("[data-item-del]");
         if (del) {
@@ -1038,8 +1030,12 @@
         const stepMinus = e.target.closest("[data-item-step-minus]");
         if (stepMinus) {
             const idx = Number(stepMinus.dataset.itemStepMinus);
-            if (draftItems[idx] && draftItems[idx].cantidad > 1) {
-                draftItems[idx].cantidad -= 1;
+            if (draftItems[idx]) {
+                if (draftItems[idx].cantidad > 1) {
+                    draftItems[idx].cantidad -= 1;
+                } else {
+                    draftItems.splice(idx, 1);
+                }
                 renderizarCatalogoMenuPedido();
                 renderDraftItems();
             }
@@ -1057,7 +1053,6 @@
             return;
         }
 
-        // Agregar cosa personalizada para remover
         const btnCustomRemove = e.target.closest("[data-custom-remove-add]");
         if (btnCustomRemove) {
             const idx = Number(btnCustomRemove.dataset.customRemoveAdd);
@@ -1076,7 +1071,6 @@
             return;
         }
 
-        // Agregar extra sugerido con 1 clic
         const btnQuickExtra = e.target.closest("[data-quick-extra-add]");
         if (btnQuickExtra) {
             const idx = Number(btnQuickExtra.dataset.quickExtraAdd);
@@ -1100,7 +1094,6 @@
             return;
         }
 
-        // Agregar extra personalizado
         const btnCustomExtra = e.target.closest("[data-extra-custom-add]");
         if (btnCustomExtra) {
             const idx = Number(btnCustomExtra.dataset.extraCustomAdd);
@@ -1111,7 +1104,6 @@
             const cantidad = Math.max(1, Math.min(20, Number(qtyInput?.value) || 1));
             const costoExtra = Math.max(0, Number(priceInput?.value) || 0);
             if (!nombre) {
-                document.getElementById("orderCartMessage").textContent = "Escribe el nombre del adicional o extra antes de agregarlo.";
                 nameInput?.focus();
                 return;
             }
@@ -1128,13 +1120,11 @@
                         costo_extra: costoExtra
                     });
                 }
-                document.getElementById("orderCartMessage").textContent = "";
                 renderDraftItems();
             }
             return;
         }
 
-        // Quitar un extra
         const btnDelExtra = e.target.closest("[data-extra-remove]");
         if (btnDelExtra) {
             const idx = Number(btnDelExtra.dataset.extraRemove);
@@ -1194,13 +1184,33 @@
         renderOrders();
     });
 
-    ordersTbody.addEventListener("click", (e) => {
+    // Listeners en los Cuadros de Pedidos Compactos y Desplegables
+    ordersCardsGrid?.addEventListener("click", (e) => {
         const deliverBtn = e.target.closest("[data-order-deliver]");
-        if (deliverBtn) return entregarPedido(deliverBtn.dataset.orderDeliver);
+        if (deliverBtn) {
+            e.stopPropagation();
+            return entregarPedido(deliverBtn.dataset.orderDeliver);
+        }
         const editBtn = e.target.closest("[data-order-edit]");
-        if (editBtn) return editarPedido(editBtn.dataset.orderEdit);
+        if (editBtn) {
+            e.stopPropagation();
+            return editarPedido(editBtn.dataset.orderEdit);
+        }
         const delBtn = e.target.closest("[data-order-delete]");
-        if (delBtn) return cancelarPedido(delBtn.dataset.orderDelete);
+        if (delBtn) {
+            e.stopPropagation();
+            return cancelarPedido(delBtn.dataset.orderDelete);
+        }
+        const toggleEl = e.target.closest("[data-toggle-order]");
+        if (toggleEl) {
+            const idStr = String(toggleEl.dataset.toggleOrder);
+            if (expandedOrderIds.has(idStr)) {
+                expandedOrderIds.delete(idStr);
+            } else {
+                expandedOrderIds.add(idStr);
+            }
+            renderOrders();
+        }
     });
 
     document.getElementById("btnNotifications")?.addEventListener("click", verNotificaciones);
