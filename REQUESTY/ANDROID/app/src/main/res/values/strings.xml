@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Requesty</string>
+    <string name="error_title">Sin conexión con Requesty</string>
+    <string name="error_message">No fue posible conectar con el servidor de Requesty. Verifica tu red o que el servidor esté en ejecución.</string>
+    <string name="error_ssl_message">La conexión segura (HTTPS) no pudo verificarse. Por seguridad, se bloqueó el acceso.</string>
+    <string name="btn_retry">Reintentar</string>
+    <string name="logo_desc">Logo de Requesty</string>
+</resources>

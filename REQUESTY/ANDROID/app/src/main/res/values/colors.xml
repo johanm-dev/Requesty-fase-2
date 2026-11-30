@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rq_dark">#1F1116</color>
+    <color name="rq_red">#8A3539</color>
+    <color name="rq_gold">#C99B45</color>
+    <color name="rq_light">#F7F3F1</color>
+    <color name="rq_white">#FFFFFF</color>
+    <color name="rq_muted">#6B5B60</color>
+</resources>

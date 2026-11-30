@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Requesty" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/rq_red</item>
+        <item name="colorSecondary">@color/rq_gold</item>
+        <item name="android:statusBarColor">@color/rq_dark</item>
+        <item name="android:navigationBarColor">@color/rq_dark</item>
+        <item name="android:windowBackground">@color/rq_light</item>
+    </style>
+</resources>
