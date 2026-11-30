@@ -22,9 +22,9 @@ SET search_path TO restaurante, public;
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_restaurante_rw') THEN
-        CREATE ROLE app_restaurante_rw LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+        CREATE ROLE app_restaurante_rw LOGIN PASSWORD 'RequestyAppRw_2026_SecurePassword!' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
     ELSE
-        ALTER ROLE app_restaurante_rw WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+        ALTER ROLE app_restaurante_rw WITH LOGIN PASSWORD 'RequestyAppRw_2026_SecurePassword!' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
     END IF;
 END $$;
 

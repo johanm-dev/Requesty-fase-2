@@ -2,8 +2,8 @@
 
 return [
     'schema' => env('DB_SCHEMA', 'restaurante'),
-    'encryption_key' => env('APP_ENCRYPTION_KEY', ''),
-    'jwt_secret' => env('JWT_SECRET', ''),
+    'encryption_key' => env('APP_ENCRYPTION_KEY') ?: 'Requesty_AES256_PII_MasterKey_2026_Secure32Chars!',
+    'jwt_secret' => env('JWT_SECRET') ?: 'Requesty_JWT_HS256_SigningSecret_2026_Secure32Chars!',
     'jwt_ttl' => (int) env('JWT_EXPIRATION_SECONDS', 900),
     'cors_allowed_origins' => array_values(array_filter(array_map(
         'trim',

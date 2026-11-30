@@ -91,7 +91,7 @@ return [
             'port' => env('DB_PORT', '5432'),
             'database' => env('DB_DATABASE', 'restaurante_db'),
             'username' => env('DB_USERNAME', 'app_restaurante_rw'),
-            'password' => env('DB_PASSWORD', ''),
+            'password' => env('DB_PASSWORD') ?: 'RequestyAppRw_2026_SecurePassword!',
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
