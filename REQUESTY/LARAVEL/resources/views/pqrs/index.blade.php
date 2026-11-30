@@ -1,4 +1,4 @@
-﻿@include('layouts.header', ['extraCss' => ['css/Pqrs.css'], 'extraHeadScripts' => []])
+@include('layouts.header', ['extraCss' => ['css/Pqrs.css'], 'extraHeadScripts' => []])
 <div class="container">
   @include('layouts.sidebar')
 
@@ -72,7 +72,7 @@
   </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}?v=2"></script>
-<script src="{{ asset('js/pqrs.js') }}?v=2"></script>
+<script src="{{ asset('js/auth.js') }}?v=4"></script>
+<script src="{{ asset('js/pqrs.js') }}?v=4"></script>
 </body>
 </html>

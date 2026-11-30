@@ -15,16 +15,21 @@
         mensaje.style.color = esError ? "#b91c1c" : "#15803d";
     }
 
+    let inicializadoBootPqrs = false;
+
     async function cargarDatos() {
         try {
             const sesion = window.RequestyAPI.leerSesion() || await window.RequestyAPI.cargarSesion();
             const rol = String(sesion?.rol || "").toUpperCase();
+            const boot = !inicializadoBootPqrs ? window.RequestyAPI?.leerBootPayload?.() : null;
+            inicializadoBootPqrs = true;
 
             if (rol === "CLIENTE") {
                 if (inputNombreCliente) inputNombreCliente.value = String(sesion?.nombre || "");
             } else {
-                const resCli = await window.RequestyAPI.get("api/clientes");
-                const clientes = resCli?.clientes || [];
+                const clientes = Array.isArray(boot?.clientes)
+                    ? boot.clientes
+                    : ((await window.RequestyAPI.get("api/clientes", null, { silent: true }))?.clientes || []);
                 if (selectCliente) {
                     selectCliente.innerHTML = '<option value="" disabled selected>Selecciona un cliente</option>' +
                         clientes.map((c) => `<option value="${Number(c.id_cliente)}">${window.RequestyAPI.escaparHTML(c.nombre)}${c.correo ? ` (${window.RequestyAPI.escaparHTML(c.correo)})` : ""}</option>`).join("");
@@ -32,8 +37,9 @@
             }
 
             try {
-                const resPed = await window.RequestyAPI.get("api/pedidos");
-                const pedidos = resPed?.pedidos || [];
+                const pedidos = Array.isArray(boot?.pedidos)
+                    ? boot.pedidos
+                    : ((await window.RequestyAPI.get("api/pedidos", null, { silent: true }))?.pedidos || []);
                 if (selectPedido) {
                     selectPedido.innerHTML = '<option value="">Ninguno</option>' +
                         pedidos.map((p) => `<option value="${Number(p.id_pedido)}">Pedido #${Number(p.id_pedido)} · $${Number(p.total || 0).toLocaleString("es-CO")} (${window.RequestyAPI.escaparHTML(p.estado)})</option>`).join("");
@@ -42,17 +48,18 @@
                 // Opcional si el usuario aún no tiene pedidos
             }
 
-            await cargarListaPqrs();
+            await cargarListaPqrs(Array.isArray(boot?.pqrs) ? boot.pqrs : null);
         } catch (err) {
             mostrarMensaje(err.message || "No se pudieron cargar los datos de PQRS.", true);
         }
     }
 
-    async function cargarListaPqrs() {
+    async function cargarListaPqrs(listaPrecargada = null) {
         if (!listaContenedor) return;
         try {
-            const res = await window.RequestyAPI.get("api/pqrs");
-            const lista = res?.pqrs || [];
+            const lista = Array.isArray(listaPrecargada)
+                ? listaPrecargada
+                : ((await window.RequestyAPI.get("api/pqrs", null, { silent: true }))?.pqrs || []);
             if (!lista.length) {
                 listaContenedor.innerHTML = "<p>Todavía no hay solicitudes PQRS registradas.</p>";
                 return;

@@ -48,9 +48,19 @@
         });
     }
 
-    async function cargarCuentas() {
+    let inicializadoBootCuentas = false;
+
+    async function cargarCuentas(forzarRed = false) {
         try {
-            const res = await window.RequestyAPI.get("api/usuarios");
+            const boot = (!forzarRed && !inicializadoBootCuentas) ? window.RequestyAPI?.leerBootPayload?.() : null;
+            if (boot && Array.isArray(boot.usuarios)) {
+                inicializadoBootCuentas = true;
+                usuariosCache = boot.usuarios;
+                renderizarCuentas();
+                return;
+            }
+            inicializadoBootCuentas = true;
+            const res = await window.RequestyAPI.get("api/usuarios", null, { silent: true });
             usuariosCache = Array.isArray(res?.usuarios) ? res.usuarios : [];
             renderizarCuentas();
         } catch (err) {
@@ -129,7 +139,7 @@
         const nuevoEstado = u.estado === "ACTIVO" ? "INACTIVO" : "ACTIVO";
         try {
             await window.RequestyAPI.put("api/usuarios", { id_usuario: Number(idUsuario), estado: nuevoEstado });
-            await cargarCuentas();
+            await cargarCuentas(true);
         } catch (err) {
             window.alert(err.message || "No se pudo cambiar el estado.");
         }
@@ -174,7 +184,7 @@
                 await window.RequestyAPI.post("api/usuarios", payload);
             }
             modal.close();
-            await cargarCuentas();
+            await cargarCuentas(true);
         } catch (err) {
             mensaje.textContent = err.message || "No se pudo guardar la cuenta.";
         }

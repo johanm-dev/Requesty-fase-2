@@ -1,4 +1,4 @@
-﻿@include('layouts.header', ['extraCss' => ['css/menu.css'], 'extraHeadScripts' => []])
+@include('layouts.header', ['extraCss' => ['css/menu.css'], 'extraHeadScripts' => []])
 <div class="container">
     @include('layouts.sidebar')
 
@@ -108,8 +108,8 @@
     </div>
 </dialog>
 
-<script src="{{ asset('js/auth.js') }}?v=2"></script>
-<script src="{{ asset('js/inventario.js') }}?v=2"></script>
-<script src="{{ asset('js/catalogo-cliente.js') }}?v=2"></script>
+<script src="{{ asset('js/auth.js') }}?v=4"></script>
+<script src="{{ asset('js/inventario.js') }}?v=4"></script>
+<script src="{{ asset('js/catalogo-cliente.js') }}?v=4"></script>
 </body>
 </html>

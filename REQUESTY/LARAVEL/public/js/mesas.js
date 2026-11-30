@@ -117,7 +117,9 @@
         agregarEventos();
         renderizarMesas();
         actualizarStats();
-        cargarMesasServidor();
+        if (!mesas.length) {
+            cargarMesasServidor();
+        }
     }
 
     function agregarEventos() {

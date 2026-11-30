@@ -257,6 +257,8 @@
         }
     }
 
+    let inicializadoBootMenu = false;
+
     async function cargarTodo() {
         const sesion = window.RequestyAPI.leerSesion() || await window.RequestyAPI.cargarSesion();
         const rol = String(sesion?.rol || "").toUpperCase();
@@ -264,12 +266,27 @@
         puedeCrearPedido = ["MESERO", "ADMIN", "CAJERO"].includes(rol);
 
         try {
-            const [resProd, resMesas] = await Promise.all([
-                window.RequestyAPI.get("api/productos"),
-                window.RequestyAPI.get("api/mesas")
-            ]);
-            productosCache = Array.isArray(resProd?.productos) ? resProd.productos : [];
-            const mesas = Array.isArray(resMesas?.mesas) ? resMesas.mesas : [];
+            let mesas = [];
+            let pedidosCliente = [];
+            const boot = !inicializadoBootMenu ? window.RequestyAPI?.leerBootPayload?.() : null;
+            if (boot && Array.isArray(boot.productos) && Array.isArray(boot.mesas)) {
+                inicializadoBootMenu = true;
+                productosCache = boot.productos;
+                mesas = boot.mesas;
+                pedidosCliente = Array.isArray(boot.pedidos) ? boot.pedidos : [];
+            } else {
+                inicializadoBootMenu = true;
+                const [resProd, resMesas] = await Promise.all([
+                    window.RequestyAPI.get("api/productos", null, { silent: true }),
+                    window.RequestyAPI.get("api/mesas", null, { silent: true })
+                ]);
+                productosCache = Array.isArray(resProd?.productos) ? resProd.productos : [];
+                mesas = Array.isArray(resMesas?.mesas) ? resMesas.mesas : [];
+                if (esCliente) {
+                    const resPed = await window.RequestyAPI.get("api/pedidos", null, { silent: true });
+                    pedidosCliente = Array.isArray(resPed?.pedidos) ? resPed.pedidos : [];
+                }
+            }
             mesaClienteActual = esCliente ? (mesas[0] || null) : null;
 
             const asignada = !esCliente || Boolean(mesaClienteActual);
@@ -294,10 +311,8 @@
             if (segSection) {
                 if (esCliente) {
                     segSection.hidden = false;
-                    const resPed = await window.RequestyAPI.get("api/pedidos");
-                    const pedidos = Array.isArray(resPed?.pedidos) ? resPed.pedidos : [];
-                    document.getElementById("lista-seguimiento-pedidos").innerHTML = pedidos.length
-                        ? pedidos.map((ped) => {
+                    document.getElementById("lista-seguimiento-pedidos").innerHTML = pedidosCliente.length
+                        ? pedidosCliente.map((ped) => {
                             const est = normalizarEstadoSeguimiento(ped.estado);
                             const pendientePago = ped.estado === "ENTREGADO" && Number(ped.saldo_pendiente || 0) > 0;
                             const irCaja = pendientePago

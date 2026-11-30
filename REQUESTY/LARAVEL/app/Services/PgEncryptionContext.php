@@ -75,8 +75,9 @@ class PgEncryptionContext
             ':key' => $encKey,
         ]);
 
-        // Verificar si el esquema actual completo existe; si falta o esta desactualizado, aprovisionar esquema y semilla
-        if (!self::$attemptedProvision) {
+        // Verificar si el esquema actual completo existe una sola vez usando bandera en disco
+        $flagPath = storage_path('framework/cache/pg_schema_provisioned.flag');
+        if (!self::$attemptedProvision && !is_file($flagPath)) {
             $check = $pdo->query(
                 "SELECT column_name FROM information_schema.columns WHERE table_schema = 'restaurante' AND table_name = 'mesa' AND column_name = 'id_cliente_actual'"
             )->fetch();
@@ -84,6 +85,8 @@ class PgEncryptionContext
                 self::$attemptedProvision = true;
                 self::tryAutoProvisionDatabase();
             }
+            @file_put_contents($flagPath, (string) time());
+            self::$attemptedProvision = true;
         }
 
         self::$configuredPdo = $pdo;

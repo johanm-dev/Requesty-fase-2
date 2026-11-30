@@ -332,7 +332,22 @@
         };
     }
 
-    async function sincronizarDesdeServidor() {
+    let inicializadoBootCocina = false;
+
+    async function sincronizarDesdeServidor(usarBoot = false) {
+        if (usarBoot && !inicializadoBootCocina) {
+            const boot = window.RequestyAPI?.leerBootPayload?.();
+            if (boot && Array.isArray(boot.pedidos)) {
+                inicializadoBootCocina = true;
+                pedidosMemoria = boot.pedidos
+                    .filter(p => !comandasDesechadas.has(String(p.id_pedido ?? p.id)))
+                    .filter(p => !["PAGADO", "CANCELADO"].includes(String(p.estado || "").toUpperCase()))
+                    .map(normalizarPedidoApi);
+                mostrarError("");
+                mostrarPedidos();
+                return;
+            }
+        }
         if (syncingCocina) return;
         if (!window.RequestyAPI || typeof window.RequestyAPI.get !== "function") {
             mostrarPedidos();
@@ -469,8 +484,8 @@
         if (!document.hidden) sincronizarDesdeServidor();
     });
 
-    sincronizarDesdeServidor();
+    sincronizarDesdeServidor(true);
     window.setInterval(() => {
-        if (!document.hidden) sincronizarDesdeServidor();
+        if (!document.hidden) sincronizarDesdeServidor(false);
     }, 6000);
 })();

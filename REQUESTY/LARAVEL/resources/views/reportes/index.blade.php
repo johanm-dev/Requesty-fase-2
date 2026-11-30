@@ -384,9 +384,9 @@
     </form>
 </dialog>
 
-<script src="{{ asset('js/auth.js') }}?v=2"></script>
-<script src="{{ asset('js/inventario.js') }}?v=2"></script>
-<script src="{{ asset('js/reportes.js') }}?v=2"></script>
-<script src="{{ asset('js/cuentas.js') }}?v=2"></script>
+<script src="{{ asset('js/auth.js') }}?v=4"></script>
+<script src="{{ asset('js/inventario.js') }}?v=4"></script>
+<script src="{{ asset('js/reportes.js') }}?v=4"></script>
+<script src="{{ asset('js/cuentas.js') }}?v=4"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿@include('layouts.header', ['extraCss' => ['css/caja.css'], 'extraHeadScripts' => []])
+@include('layouts.header', ['extraCss' => ['css/caja.css'], 'extraHeadScripts' => []])
 <div class="container">
     @include('layouts.sidebar')
 
@@ -308,7 +308,7 @@
     </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}?v=2"></script>
-<script src="{{ asset('js/caja.js') }}?v=2"></script>
+<script src="{{ asset('js/auth.js') }}?v=4"></script>
+<script src="{{ asset('js/caja.js') }}?v=4"></script>
 </body>
 </html>

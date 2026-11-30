@@ -29,11 +29,24 @@
         return producto?.disponible !== false && obtenerIngredientesAgotados(producto).length === 0;
     }
 
+    let inicializadoBootInv = false;
+
     async function cargar(forzar = true) {
+        if (!inicializadoBootInv) {
+            const boot = window.RequestyAPI?.leerBootPayload?.();
+            if (boot && Array.isArray(boot.ingredientes)) {
+                inicializadoBootInv = true;
+                ingredientesCache = boot.ingredientes;
+                movimientosCache = Array.isArray(boot.movimientos) ? boot.movimientos : [];
+                window.dispatchEvent(new CustomEvent(eventoInventario, { detail: ingredientesCache }));
+                return { ingredientes: ingredientesCache, movimientos: movimientosCache };
+            }
+        }
         if (!window.RequestyAPI?.leerSesion() && forzar) {
             return { ingredientes: ingredientesCache, movimientos: movimientosCache };
         }
-        const res = await window.RequestyAPI.get("api/inventario");
+        inicializadoBootInv = true;
+        const res = await window.RequestyAPI.get("api/inventario", null, { silent: true });
         ingredientesCache = Array.isArray(res?.ingredientes) ? res.ingredientes : [];
         movimientosCache = Array.isArray(res?.movimientos) ? res.movimientos : [];
         window.dispatchEvent(new CustomEvent(eventoInventario, { detail: ingredientesCache }));

@@ -976,7 +976,45 @@
     let initializedWizard = false;
     let syncingPedidos = false;
 
+    function aplicarDatosCargados(pedidosList, mesasList, productosList, inventarioList, allowResetWizard = true) {
+        ordersData = Array.isArray(pedidosList) ? pedidosList : [];
+        mesasCache = Array.isArray(mesasList) ? mesasList : [];
+        if (Array.isArray(productosList) && productosList.length) {
+            productosCache = productosList;
+        }
+        if (Array.isArray(inventarioList) && inventarioList.length) {
+            inventarioCache = inventarioList;
+        }
+        renderOrders();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const agregarId = urlParams.get("agregar");
+        const agregarQty = urlParams.get("cantidad") || 1;
+        if (agregarId) {
+            initializedWizard = true;
+            abrirNuevoPedido(Number(agregarId), Number(agregarQty));
+            window.history.replaceState(null, "", "/pedidos");
+        } else if (!initializedWizard && allowResetWizard) {
+            initializedWizard = true;
+            abrirNuevoPedido();
+        } else {
+            const prevTable = tableInput.value;
+            cargarMesasSelect(prevTable);
+            cargarProductosSelect();
+            if (currentWizardStep === 2) {
+                renderizarCatalogoMenuPedido();
+            }
+        }
+    }
+
     async function cargarTodo(allowResetWizard = true) {
+        if (allowResetWizard && !initializedWizard) {
+            const boot = window.RequestyAPI?.leerBootPayload?.();
+            if (boot && Array.isArray(boot.pedidos) && Array.isArray(boot.mesas) && Array.isArray(boot.productos)) {
+                aplicarDatosCargados(boot.pedidos, boot.mesas, boot.productos, boot.ingredientes || [], true);
+                return;
+            }
+        }
         if (syncingPedidos) return;
         syncingPedidos = true;
         try {
@@ -987,34 +1025,13 @@
                 needCatalog ? window.RequestyAPI.get("api/productos", null, { silent: !allowResetWizard }) : Promise.resolve({ productos: productosCache }),
                 needCatalog ? window.RequestyAPI.get("api/inventario", null, { silent: true }).catch(() => ({ ingredientes: inventarioCache })) : Promise.resolve({ ingredientes: inventarioCache })
             ]);
-            ordersData = Array.isArray(resPed?.pedidos) ? resPed.pedidos : [];
-            mesasCache = Array.isArray(resMesas?.mesas) ? resMesas.mesas : [];
-            if (needCatalog) {
-                productosCache = Array.isArray(resProd?.productos) ? resProd.productos : [];
-                inventarioCache = Array.isArray(resInv?.ingredientes) ? resInv.ingredientes : [];
-            }
-            renderOrders();
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const agregarId = urlParams.get("agregar");
-            const agregarQty = urlParams.get("cantidad") || 1;
-            if (agregarId) {
-                initializedWizard = true;
-                abrirNuevoPedido(Number(agregarId), Number(agregarQty));
-                window.history.replaceState(null, "", "/pedidos");
-            } else if (!initializedWizard && allowResetWizard) {
-                initializedWizard = true;
-                abrirNuevoPedido();
-            } else {
-                const prevTable = tableInput.value;
-                cargarMesasSelect(prevTable);
-                if (needCatalog) {
-                    cargarProductosSelect();
-                    if (currentWizardStep === 2) {
-                        renderizarCatalogoMenuPedido();
-                    }
-                }
-            }
+            aplicarDatosCargados(
+                resPed?.pedidos,
+                resMesas?.mesas,
+                needCatalog ? resProd?.productos : productosCache,
+                needCatalog ? resInv?.ingredientes : inventarioCache,
+                allowResetWizard
+            );
         } catch (err) {
             if (allowResetWizard) {
                 document.getElementById("pedido-notificacion").textContent = err.message || "Error al consultar pedidos.";

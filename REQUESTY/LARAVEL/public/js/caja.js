@@ -449,6 +449,35 @@
         actualizarBotonCobro();
     }
 
+    let inicializadoBootCaja = false;
+
+    function aplicarDatosCaja(cajasList, pedidosList, mesasList, facturasList, descuentosList, keyPrevia, pedidoPrevio, opciones = {}) {
+        cajasCache = Array.isArray(cajasList) ? cajasList : [];
+        cajaAbierta = cajasCache.find((c) => c.estado === "ABIERTA") || null;
+        pedidosCache = Array.isArray(pedidosList) ? pedidosList : [];
+        mesasCache = Array.isArray(mesasList) ? mesasList : [];
+        facturasCache = Array.isArray(facturasList) ? facturasList : [];
+        descuentosCache = (descuentosList || []).filter((d) => d.activo !== false);
+
+        renderizarDescuentos();
+        renderizarFacturas();
+        actualizarEstadisticas();
+        actualizarPanelTurnoCaja();
+        renderizarMesasCobro();
+
+        if (keyPrevia) {
+            const grupo = gruposCobro().find((g) => g.key === keyPrevia);
+            if (grupo) {
+                seleccionarMesa(grupo.key, { pedidoId: pedidoPrevio, scroll: false });
+            } else {
+                limpiarSeleccionMesa();
+                if (opciones.avisarMesaPerdida !== false) {
+                    mostrarMensaje("La mesa seleccionada ya no tiene pedidos pendientes de cobro.");
+                }
+            }
+        }
+    }
+
     async function cargarDatos(opciones = {}) {
         const sesion = window.RequestyAPI.leerSesion() || await window.RequestyAPI.cargarSesion();
         const rol = String(sesion?.rol || "").toUpperCase();
@@ -465,46 +494,33 @@
                 const panel = $(id);
                 if (panel) panel.hidden = true;
             });
-            await renderizarPedidosClienteCaja();
+            await renderizarPedidosClienteCaja(!inicializadoBootCaja);
+            inicializadoBootCaja = true;
             return;
         }
 
         const keyPrevia = mesaSeleccionada?.key ?? null;
         const pedidoPrevio = pedidoSeleccionado?.id_pedido ?? null;
 
+        if (!inicializadoBootCaja && opciones.forzarRed !== true) {
+            const boot = window.RequestyAPI?.leerBootPayload?.();
+            if (boot && Array.isArray(boot.cajas) && Array.isArray(boot.pedidos)) {
+                inicializadoBootCaja = true;
+                aplicarDatosCaja(boot.cajas, boot.pedidos, boot.mesas, boot.facturas, boot.descuentos, keyPrevia, pedidoPrevio, opciones);
+                return;
+            }
+        }
+        inicializadoBootCaja = true;
+
         try {
             const [resCaja, resPed, resMesas, resFac, resDesc] = await Promise.all([
-                window.RequestyAPI.get("api/caja"),
-                window.RequestyAPI.get("api/pedidos"),
-                window.RequestyAPI.get("api/mesas"),
-                window.RequestyAPI.get("api/facturas"),
-                window.RequestyAPI.get("api/descuentos")
+                window.RequestyAPI.get("api/caja", null, { silent: true }),
+                window.RequestyAPI.get("api/pedidos", null, { silent: true }),
+                window.RequestyAPI.get("api/mesas", null, { silent: true }),
+                window.RequestyAPI.get("api/facturas", null, { silent: true }),
+                window.RequestyAPI.get("api/descuentos", null, { silent: true })
             ]);
-
-            cajasCache = Array.isArray(resCaja?.cajas) ? resCaja.cajas : [];
-            cajaAbierta = cajasCache.find((c) => c.estado === "ABIERTA") || null;
-            pedidosCache = Array.isArray(resPed?.pedidos) ? resPed.pedidos : [];
-            mesasCache = Array.isArray(resMesas?.mesas) ? resMesas.mesas : [];
-            facturasCache = Array.isArray(resFac?.facturas) ? resFac.facturas : [];
-            descuentosCache = (resDesc?.descuentos || []).filter((d) => d.activo !== false);
-
-            renderizarDescuentos();
-            renderizarFacturas();
-            actualizarEstadisticas();
-            actualizarPanelTurnoCaja();
-            renderizarMesasCobro();
-
-            if (keyPrevia) {
-                const grupo = gruposCobro().find((g) => g.key === keyPrevia);
-                if (grupo) {
-                    seleccionarMesa(grupo.key, { pedidoId: pedidoPrevio, scroll: false });
-                } else {
-                    limpiarSeleccionMesa();
-                    if (opciones.avisarMesaPerdida !== false) {
-                        mostrarMensaje("La mesa seleccionada ya no tiene pedidos pendientes de cobro.");
-                    }
-                }
-            }
+            aplicarDatosCaja(resCaja?.cajas, resPed?.pedidos, resMesas?.mesas, resFac?.facturas, resDesc?.descuentos, keyPrevia, pedidoPrevio, opciones);
         } catch (err) {
             mostrarMensaje(err.message || "Error al cargar los datos de caja.", "error");
         }
@@ -647,13 +663,23 @@
         }
     }
 
-    async function renderizarPedidosClienteCaja() {
+    async function renderizarPedidosClienteCaja(usarBoot = false) {
         const contenedor = $("pedidos-cliente-caja");
         if (!contenedor) return;
 
         try {
-            const res = await window.RequestyAPI.get("api/pedidos");
-            const pendientes = (res?.pedidos || []).filter(
+            let listaPedidos = null;
+            if (usarBoot) {
+                const boot = window.RequestyAPI?.leerBootPayload?.();
+                if (boot && Array.isArray(boot.pedidos)) {
+                    listaPedidos = boot.pedidos;
+                }
+            }
+            if (!listaPedidos) {
+                const res = await window.RequestyAPI.get("api/pedidos", null, { silent: true });
+                listaPedidos = res?.pedidos || [];
+            }
+            const pendientes = listaPedidos.filter(
                 (p) => p.estado === "ENTREGADO" && Number(p.saldo_pendiente || p.total || 0) > 0
             );
 

@@ -4,6 +4,7 @@ cd /d "%~dp0REQUESTY\LARAVEL"
 if not exist ".env" (
     copy /Y ".env.example" ".env" >nul
 )
+set PHP_CLI_SERVER_WORKERS=6
 echo Iniciando Requesty en http://127.0.0.1:8000 ...
 start "" "http://127.0.0.1:8000/login"
 if exist "C:\xampp\php\php.exe" (

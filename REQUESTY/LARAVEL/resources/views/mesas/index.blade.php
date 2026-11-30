@@ -1,4 +1,4 @@
-﻿@include('layouts.header', ['extraCss' => ['css/mesas.css'], 'extraHeadScripts' => []])
+@include('layouts.header', ['extraCss' => ['css/mesas.css'], 'extraHeadScripts' => []])
 <div class="container">
     @include('layouts.sidebar')
 
@@ -154,7 +154,7 @@
 <div id="mesasBootData" hidden
      data-mesas="{{ json_encode(array_values($mesas ?? []), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}"
      data-puede-crear="{{ !empty($puedeCrearMesas) ? '1' : '0' }}"></div>
-<script src="{{ asset('js/auth.js') }}?v=2"></script>
-<script src="{{ asset('js/mesas.js') }}?v=2"></script>
+<script src="{{ asset('js/auth.js') }}?v=4"></script>
+<script src="{{ asset('js/mesas.js') }}?v=4"></script>
 </body>
 </html>

@@ -113,6 +113,10 @@
         });
     }
 
+    let inicializadoBootReporte = false;
+    let inicializadoBootMenuAdmin = false;
+    let inicializadoBootPqrsAdmin = false;
+
     async function cargarReporte(registrarEnBd = false) {
         const startDate = document.getElementById("startDate")?.value;
         const endDate = document.getElementById("endDate")?.value;
@@ -125,10 +129,22 @@
         }
 
         try {
-            const res = registrarEnBd
-                ? await window.RequestyAPI.post("api/reportes", { fecha_inicio: startDate, fecha_fin: endDate, tipo: "VENTAS_PERIODO" })
-                : await window.RequestyAPI.get("api/reportes", { fecha_inicio: startDate, fecha_fin: endDate }, { silent: true });
-            reporteActual = res?.reporte || null;
+            let rep = null;
+            if (!registrarEnBd && !inicializadoBootReporte) {
+                const boot = window.RequestyAPI?.leerBootPayload?.();
+                if (boot && boot.reporte) {
+                    inicializadoBootReporte = true;
+                    rep = boot.reporte;
+                }
+            }
+            if (!rep) {
+                inicializadoBootReporte = true;
+                const res = registrarEnBd
+                    ? await window.RequestyAPI.post("api/reportes", { fecha_inicio: startDate, fecha_fin: endDate, tipo: "VENTAS_PERIODO" })
+                    : await window.RequestyAPI.get("api/reportes", { fecha_inicio: startDate, fecha_fin: endDate }, { silent: true });
+                rep = res?.reporte || null;
+            }
+            reporteActual = rep;
             if (!reporteActual) return;
 
             if (registrarEnBd && topMsg) {
@@ -199,11 +215,19 @@
     }
 
     // ---------- ADMINISTRAR MENÚ (productos + categorias + producto_ingrediente) ----------
-    async function cargarMenuAdmin() {
+    async function cargarMenuAdmin(forzarRed = false) {
         try {
-            const res = await window.RequestyAPI.get("api/productos", { todos: 1 });
-            productosCache = res?.productos || [];
-            categoriasCache = res?.categorias || [];
+            const boot = (!forzarRed && !inicializadoBootMenuAdmin) ? window.RequestyAPI?.leerBootPayload?.() : null;
+            if (boot && Array.isArray(boot.productos) && Array.isArray(boot.categorias)) {
+                inicializadoBootMenuAdmin = true;
+                productosCache = boot.productos;
+                categoriasCache = boot.categorias;
+            } else {
+                inicializadoBootMenuAdmin = true;
+                const res = await window.RequestyAPI.get("api/productos", { todos: 1 }, { silent: true });
+                productosCache = res?.productos || [];
+                categoriasCache = res?.categorias || [];
+            }
             const catSelect = document.getElementById("categoria");
             if (catSelect) {
                 catSelect.innerHTML = categoriasCache.map((c) => `<option value="${esc(c.nombre)}">${esc(c.nombre)}</option>`).join("");
@@ -304,7 +328,7 @@
             document.getElementById("formulario-producto").reset();
             document.getElementById("guardar-producto").innerHTML = '<i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar producto';
             document.getElementById("cancelar-edicion").classList.add("oculto");
-            await cargarMenuAdmin();
+            await cargarMenuAdmin(true);
         } catch (err) {
             msg.textContent = err.message || "Error guardando producto.";
         }
@@ -329,7 +353,7 @@
         }
         if (btn.dataset.accion === "estado") {
             await window.RequestyAPI.put("api/productos", { id_producto: id, disponible: !prod.disponible });
-            await cargarMenuAdmin();
+            await cargarMenuAdmin(true);
         }
     });
 
@@ -354,12 +378,19 @@
     });
 
     // ---------- PQRS ADMIN ----------
-    async function cargarPqrsAdmin() {
+    async function cargarPqrsAdmin(forzarRed = false) {
         const tbody = document.getElementById("tabla-pqrs");
         if (!tbody) return;
         try {
-            const res = await window.RequestyAPI.get("api/pqrs");
-            pqrsCache = res?.pqrs || [];
+            const boot = (!forzarRed && !inicializadoBootPqrsAdmin) ? window.RequestyAPI?.leerBootPayload?.() : null;
+            if (boot && Array.isArray(boot.pqrs)) {
+                inicializadoBootPqrsAdmin = true;
+                pqrsCache = boot.pqrs;
+            } else {
+                inicializadoBootPqrsAdmin = true;
+                const res = await window.RequestyAPI.get("api/pqrs", null, { silent: true });
+                pqrsCache = res?.pqrs || [];
+            }
             renderPqrsTabla();
         } catch {
             tbody.innerHTML = '<tr><td colspan="8">No se pudieron cargar los PQRS.</td></tr>';
@@ -424,7 +455,7 @@
             estado: document.getElementById("modal-estado").value
         });
         document.getElementById("modal-detalle").style.display = "none";
-        await cargarPqrsAdmin();
+        await cargarPqrsAdmin(true);
     });
     ["buscar", "filtro-tipo", "filtro-estado"].forEach((id) => {
         document.getElementById(id)?.addEventListener("input", renderPqrsTabla);

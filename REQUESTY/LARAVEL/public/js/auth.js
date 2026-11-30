@@ -116,12 +116,41 @@
     }
 
     function leerSesion() {
+        if (!sesionMemoria && document.body?.dataset?.session) {
+            try {
+                const parsed = JSON.parse(document.body.dataset.session);
+                if (parsed && parsed.rol) {
+                    sesionMemoria = {
+                        id: Number(parsed.id || 0),
+                        nombre: String(parsed.nombre || ""),
+                        correo: String(parsed.correo || ""),
+                        rol: String(parsed.rol || ""),
+                        permisos: Array.isArray(parsed.permisos) ? parsed.permisos : []
+                    };
+                }
+            } catch {}
+        }
         return sesionMemoria;
     }
 
-    async function cargarSesionServidor() {
+    function leerBootPayload() {
+        const el = document.getElementById("rqBootPayload");
+        if (!el || !el.dataset.payload) return null;
         try {
-            const data = await apiRequest("api/sesion");
+            return JSON.parse(el.dataset.payload);
+        } catch {
+            return null;
+        }
+    }
+
+    async function cargarSesionServidor(forzarRed = false) {
+        const local = leerSesion();
+        if (local && !forzarRed) {
+            window.dispatchEvent(new CustomEvent("requesty-sesion-lista", { detail: local }));
+            return local;
+        }
+        try {
+            const data = await apiRequest("api/sesion", { silent: true });
             if (data?.autenticado && data.usuario) {
                 sesionMemoria = {
                     id: Number(data.usuario.id || data.usuario.id_usuario || 0),
@@ -255,6 +284,7 @@
         },
         cargarSesion: cargarSesionServidor,
         leerSesion,
+        leerBootPayload,
         escaparHTML,
         obtenerCsrfToken,
         buildApiUrl,
