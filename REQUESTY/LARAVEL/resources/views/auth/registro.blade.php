@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -16,28 +16,6 @@
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v=2">
 </head>
 <body>
-  <div class="luciernagas-fondo" aria-hidden="true">
-    <canvas id="luciernagasCanvas"></canvas>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-    <span class="luciernaga"></span>
-  </div>
-
   <header class="registro-theme-header">
      <h1 class="logo">Requesty</h1>
      <div style="display: inline-flex; align-items: center; gap: 10px;">

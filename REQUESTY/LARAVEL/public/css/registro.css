@@ -25,93 +25,12 @@ body{
 }
 
 /* =========================================
-   FONDO ANIMADO DE LUCIÉRNAGAS
+   FONDO DE REGISTRO (SIN LUCIÉRNAGAS)
    ========================================= */
-.luciernagas-fondo {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-}
-
-#luciernagasCanvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
+.luciernagas-fondo,
+#luciernagasCanvas,
 .luciernaga {
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #FFF8D6 0%, #F5B942 45%, rgba(201, 155, 69, 0) 100%);
-    box-shadow:
-        0 0 8px 2px rgba(245, 185, 66, 0.85),
-        0 0 18px 6px rgba(228, 179, 83, 0.55),
-        0 0 30px 10px rgba(201, 155, 69, 0.28);
-    opacity: 0;
-    will-change: transform, opacity;
-}
-
-.luciernaga::after {
-    content: "";
-    position: absolute;
-    inset: 2px;
-    border-radius: 50%;
-    background-color: #FFFDF0;
-    box-shadow: 0 0 6px #FFD25A;
-}
-
-.luciernaga:nth-child(2)  { top: 14%; left: 10%; width: 9px;  height: 9px;  animation: flotarLuciernaga1 14s ease-in-out infinite, destelloLuciernaga 3.4s ease-in-out infinite 0.3s; }
-.luciernaga:nth-child(3)  { top: 26%; left: 22%; width: 7px;  height: 7px;  animation: flotarLuciernaga2 18s ease-in-out infinite, destelloLuciernaga 4.1s ease-in-out infinite 1.1s; }
-.luciernaga:nth-child(4)  { top: 68%; left: 12%; width: 10px; height: 10px; animation: flotarLuciernaga3 16s ease-in-out infinite, destelloLuciernaga 3.8s ease-in-out infinite 0.7s; }
-.luciernaga:nth-child(5)  { top: 82%; left: 28%; width: 8px;  height: 8px;  animation: flotarLuciernaga1 20s ease-in-out infinite, destelloLuciernaga 4.6s ease-in-out infinite 2.0s; }
-.luciernaga:nth-child(6)  { top: 45%; left: 36%; width: 11px; height: 11px; animation: flotarLuciernaga2 15s ease-in-out infinite, destelloLuciernaga 3.2s ease-in-out infinite 0.5s; }
-.luciernaga:nth-child(7)  { top: 18%; left: 48%; width: 7px;  height: 7px;  animation: flotarLuciernaga3 19s ease-in-out infinite, destelloLuciernaga 4.4s ease-in-out infinite 1.6s; }
-.luciernaga:nth-child(8)  { top: 74%; left: 46%; width: 9px;  height: 9px;  animation: flotarLuciernaga1 17s ease-in-out infinite, destelloLuciernaga 3.7s ease-in-out infinite 2.4s; }
-.luciernaga:nth-child(9)  { top: 32%; left: 62%; width: 8px;  height: 8px;  animation: flotarLuciernaga2 16s ease-in-out infinite, destelloLuciernaga 3.9s ease-in-out infinite 0.9s; }
-.luciernaga:nth-child(10) { top: 12%; left: 76%; width: 10px; height: 10px; animation: flotarLuciernaga3 21s ease-in-out infinite, destelloLuciernaga 4.8s ease-in-out infinite 1.3s; }
-.luciernaga:nth-child(11) { top: 55%; left: 84%; width: 9px;  height: 9px;  animation: flotarLuciernaga1 15s ease-in-out infinite, destelloLuciernaga 3.5s ease-in-out infinite 0.2s; }
-.luciernaga:nth-child(12) { top: 86%; left: 72%; width: 8px;  height: 8px;  animation: flotarLuciernaga2 18s ease-in-out infinite, destelloLuciernaga 4.2s ease-in-out infinite 1.8s; }
-.luciernaga:nth-child(13) { top: 40%; left: 16%; width: 7px;  height: 7px;  animation: flotarLuciernaga3 14s ease-in-out infinite, destelloLuciernaga 3.6s ease-in-out infinite 2.7s; }
-.luciernaga:nth-child(14) { top: 62%; left: 58%; width: 10px; height: 10px; animation: flotarLuciernaga1 19s ease-in-out infinite, destelloLuciernaga 4.0s ease-in-out infinite 0.6s; }
-.luciernaga:nth-child(15) { top: 22%; left: 88%; width: 8px;  height: 8px;  animation: flotarLuciernaga2 17s ease-in-out infinite, destelloLuciernaga 3.3s ease-in-out infinite 1.5s; }
-.luciernaga:nth-child(16) { top: 90%; left: 18%; width: 9px;  height: 9px;  animation: flotarLuciernaga3 16s ease-in-out infinite, destelloLuciernaga 4.5s ease-in-out infinite 2.2s; }
-.luciernaga:nth-child(17) { top: 52%; left: 6%;  width: 8px;  height: 8px;  animation: flotarLuciernaga1 18s ease-in-out infinite, destelloLuciernaga 3.8s ease-in-out infinite 1.0s; }
-.luciernaga:nth-child(18) { top: 10%; left: 34%; width: 9px;  height: 9px;  animation: flotarLuciernaga2 20s ease-in-out infinite, destelloLuciernaga 4.3s ease-in-out infinite 0.4s; }
-.luciernaga:nth-child(19) { top: 76%; left: 90%; width: 10px; height: 10px; animation: flotarLuciernaga3 15s ease-in-out infinite, destelloLuciernaga 3.5s ease-in-out infinite 1.9s; }
-
-@keyframes flotarLuciernaga1 {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    25% { transform: translate3d(45px, -35px, 0) scale(1.15); }
-    50% { transform: translate3d(-25px, -75px, 0) scale(0.95); }
-    75% { transform: translate3d(-55px, -25px, 0) scale(1.1); }
-}
-
-@keyframes flotarLuciernaga2 {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    30% { transform: translate3d(-50px, 40px, 0) scale(1.2); }
-    60% { transform: translate3d(35px, 65px, 0) scale(0.9); }
-    85% { transform: translate3d(55px, -20px, 0) scale(1.08); }
-}
-
-@keyframes flotarLuciernaga3 {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    35% { transform: translate3d(60px, 30px, 0) scale(1.12); }
-    70% { transform: translate3d(-40px, -50px, 0) scale(0.92); }
-}
-
-@keyframes destelloLuciernaga {
-    0%, 100% { opacity: 0.15; }
-    40% { opacity: 0.95; }
-    60% { opacity: 0.45; }
-    80% { opacity: 1; }
+    display: none !important;
 }
 
 @keyframes aparecerInicio {

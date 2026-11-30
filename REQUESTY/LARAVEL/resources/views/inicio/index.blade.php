@@ -1,4 +1,4 @@
-﻿{{-- Landing / Sobre Nosotros de Requesty (con soporte Modo Claro y Modo Oscuro) --}}
+{{-- Landing / Sobre Nosotros de Requesty (con soporte Modo Claro y Modo Oscuro) --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>

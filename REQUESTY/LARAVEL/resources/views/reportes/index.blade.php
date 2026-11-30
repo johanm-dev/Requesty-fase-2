@@ -1,4 +1,4 @@
-﻿@include('layouts.header', ['extraCss' => ['css/reportes.css', 'css/cuentas.css'], 'extraHeadScripts' => ['https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js']])
+@include('layouts.header', ['extraCss' => ['css/reportes.css', 'css/cuentas.css'], 'extraHeadScripts' => ['https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js']])
 <div class="container">
     @include('layouts.sidebar')
 

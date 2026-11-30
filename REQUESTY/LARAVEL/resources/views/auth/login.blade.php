@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -26,27 +26,6 @@
             <i class="fa-solid fa-moon theme-toggle-icon" aria-hidden="true"></i>
         </button>
     </header>
-    <div class="luciernagas-fondo" aria-hidden="true">
-        <canvas id="luciernagasCanvas"></canvas>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-        <span class="luciernaga"></span>
-    </div>
     <main>
         <div id="general">
             <section id="titulo">

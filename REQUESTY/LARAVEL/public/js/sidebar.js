@@ -296,177 +296,44 @@
     }
 
     function initModuleTransition() {
+        clearCookie(COOKIE_TRANSITION);
         const loader = document.getElementById("rqModuleLoader");
         const loaderText = document.getElementById("rqModuleLoaderText");
-        if (!loader) return;
 
-        const canvas = document.getElementById("rqLoaderLuciernagasCanvas");
-        const ctx = canvas ? canvas.getContext("2d") : null;
-        let ancho = window.innerWidth;
-        let alto = window.innerHeight;
-        let animFrameId = 0;
-
-        const luciernagas = Array.from({ length: 34 }, function () {
-            return {
-                x: Math.random() * ancho,
-                y: Math.random() * alto,
-                radio: 2.2 + Math.random() * 3.4,
-                angulo: Math.random() * Math.PI * 2,
-                velocidad: 0.35 + Math.random() * 0.65,
-                giro: (Math.random() - 0.5) * 0.025,
-                faseBrillo: Math.random() * Math.PI * 2,
-                velBrillo: 0.02 + Math.random() * 0.035
-            };
-        });
-
-        function redimensionarCanvas() {
-            if (!canvas) return;
-            ancho = canvas.width = window.innerWidth;
-            alto = canvas.height = window.innerHeight;
+        function mostrarPanda(mensaje) {
+            if (!loader) return;
+            if (loaderText && mensaje) loaderText.textContent = mensaje;
+            loader.style.display = "flex";
+            loader.classList.add("active");
+            loader.setAttribute("aria-hidden", "false");
         }
 
-        function animarLuciernagas() {
-            if (!ctx || !loader.classList.contains("active")) {
-                animFrameId = 0;
-                return;
-            }
-            ctx.clearRect(0, 0, ancho, alto);
-
-            for (let i = 0; i < luciernagas.length; i++) {
-                const l = luciernagas[i];
-                l.angulo += l.giro + (Math.random() - 0.5) * 0.015;
-                l.x += Math.cos(l.angulo) * l.velocidad;
-                l.y += Math.sin(l.angulo) * l.velocidad - 0.15;
-                l.faseBrillo += l.velBrillo;
-
-                if (l.x < -30) l.x = ancho + 30;
-                if (l.x > ancho + 30) l.x = -30;
-                if (l.y < -30) l.y = alto + 30;
-                if (l.y > alto + 30) l.y = -30;
-
-                const pulso = 0.25 + ((Math.sin(l.faseBrillo) + 1) / 2) * 0.75;
-                const haloRadio = l.radio * 5.2;
-
-                const gradiente = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, haloRadio);
-                gradiente.addColorStop(0, "rgba(255, 250, 215, " + (0.95 * pulso) + ")");
-                gradiente.addColorStop(0.3, "rgba(245, 185, 66, " + (0.75 * pulso) + ")");
-                gradiente.addColorStop(0.65, "rgba(201, 155, 69, " + (0.32 * pulso) + ")");
-                gradiente.addColorStop(1, "rgba(201, 155, 69, 0)");
-
-                ctx.beginPath();
-                ctx.fillStyle = gradiente;
-                ctx.arc(l.x, l.y, haloRadio, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.beginPath();
-                ctx.fillStyle = "rgba(255, 252, 230, " + Math.min(1, pulso + 0.15) + ")";
-                ctx.arc(l.x, l.y, l.radio * 0.65, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            animFrameId = window.requestAnimationFrame(animarLuciernagas);
-        }
-
-        function iniciarCanvasLuciernagas() {
-            if (!ctx) return;
-            redimensionarCanvas();
-            if (!animFrameId) {
-                animFrameId = window.requestAnimationFrame(animarLuciernagas);
-            }
-        }
-
-        window.addEventListener("resize", redimensionarCanvas);
-
-        let hideTimer = 0;
-
-        function ocultarLoader() {
-            loader.classList.remove("instant");
-            void loader.offsetWidth;
-            loader.classList.remove("active");
+        function ocultarPanda() {
+            if (!loader) return;
+            loader.classList.remove("instant", "active");
             loader.setAttribute("aria-hidden", "true");
         }
 
-        function mostrarPanda(mensaje) {
-            if (hideTimer) window.clearTimeout(hideTimer);
-            if (loaderText && mensaje) loaderText.textContent = mensaje;
-            loader.style.display = "flex";
-            loader.classList.remove("instant");
-            loader.classList.add("active");
-            loader.setAttribute("aria-hidden", "false");
-            iniciarCanvasLuciernagas();
-        }
-
-        function mostrarBrevemente(duracionMs) {
-            if (hideTimer) window.clearTimeout(hideTimer);
-            if (loaderText) loaderText.textContent = "Cargando...";
-            loader.style.display = "flex";
-            loader.classList.remove("instant");
-            loader.classList.add("active");
-            loader.setAttribute("aria-hidden", "false");
-            iniciarCanvasLuciernagas();
-            hideTimer = window.setTimeout(ocultarLoader, duracionMs || 520);
-        }
-
-        window.mostrarTransicionModulo = mostrarBrevemente;
+        // Desactivar por completo la animación al cambiar de módulo
+        window.mostrarTransicionModulo = function () {};
         window.mostrarPandaLoader = mostrarPanda;
-        window.ocultarPandaLoader = ocultarLoader;
+        window.ocultarPandaLoader = ocultarPanda;
 
-        if (getCookie(COOKIE_TRANSITION) === "1") {
+        // Asegurar que al cargar o volver con el botón atrás el loader esté oculto
+        ocultarPanda();
+        window.addEventListener("pageshow", function () {
             clearCookie(COOKIE_TRANSITION);
-            loader.classList.add("active");
-            loader.setAttribute("aria-hidden", "false");
-            iniciarCanvasLuciernagas();
-            hideTimer = window.setTimeout(ocultarLoader, 420);
-        }
-
-        window.addEventListener("pageshow", function (event) {
-            if (event.persisted) {
-                clearCookie(COOKIE_TRANSITION);
-                ocultarLoader();
+            if (navigator.onLine !== false) {
+                ocultarPanda();
             }
         });
 
+        // Mostrar panda cuando se cae la conexión o el sistema no responde
         window.addEventListener("offline", function () {
             mostrarPanda("Sin conexión con el sistema. Reintentando...");
         });
         window.addEventListener("online", function () {
-            ocultarLoader();
-        });
-
-        const enlacesModulo = document.querySelectorAll(
-            ".top-nav-menu .nav-btn, .sidebar-menu .sidebar-item, .top-nav-brand, .app-page-header-brand"
-        );
-
-        enlacesModulo.forEach(function (enlace) {
-            enlace.addEventListener("click", function (e) {
-                if (e.defaultPrevented) return;
-                if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                if (enlace.target && enlace.target !== "_self") return;
-                if (enlace.classList.contains("btn-cerrar-sesion-js") || enlace.id === "btnSidebarLogout") return;
-
-                const href = enlace.getAttribute("href");
-                if (!href || href === "#" || href.startsWith("javascript:")) return;
-
-                const destinoUrl = new URL(href, window.location.href);
-                if (destinoUrl.href === window.location.href) {
-                    e.preventDefault();
-                    mostrarBrevemente(520);
-                    return;
-                }
-
-                e.preventDefault();
-                setCookie(COOKIE_TRANSITION, "1", 30);
-
-                if (loaderText) loaderText.textContent = "Cargando...";
-                loader.classList.remove("instant");
-                loader.classList.add("active");
-                loader.setAttribute("aria-hidden", "false");
-                iniciarCanvasLuciernagas();
-
-                window.setTimeout(function () {
-                    window.location.href = destinoUrl.href;
-                }, 380);
-            });
+            ocultarPanda();
         });
     }
 

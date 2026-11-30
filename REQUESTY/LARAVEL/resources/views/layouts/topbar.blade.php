@@ -111,31 +111,10 @@
     </div>
 </div>
 
-<!-- Pantalla breve de transición al cambiar de módulo / estado del sistema -->
+<!-- Overlay de estado: solo carga o sistema no disponible -->
 <div id="rqModuleLoader" class="rq-module-loader" aria-hidden="true">
-    <div class="rq-loader-luciernagas" aria-hidden="true">
-        <canvas id="rqLoaderLuciernagasCanvas"></canvas>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-        <span class="rq-loader-luciernaga"></span>
-    </div>
     <div class="rq-module-loader-card">
-        <img src="{{ asset('img/mascota2.gif') }}" alt="Cambiando de módulo..." class="rq-module-loader-gif">
+        <img src="{{ asset('img/mascota2.gif') }}" alt="Estado del sistema" class="rq-module-loader-gif">
         <p id="rqModuleLoaderText" class="rq-module-loader-text">Cargando...</p>
     </div>
 </div>
