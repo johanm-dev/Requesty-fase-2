@@ -99,6 +99,57 @@
     background: transparent;
     display: flex;
     align-items: center;
+    gap: 10px;
+}
+
+.btn-about-us {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1.5px solid rgba(201, 155, 69, 0.45);
+    color: #321719;
+    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-about-us i {
+    color: var(--palette-gold, #C99B45);
+    font-size: 15px;
+}
+
+.btn-about-us:hover {
+    background: linear-gradient(135deg, #8A3539 0%, #6E262B 100%);
+    border-color: var(--palette-gold, #C99B45);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(138, 53, 57, 0.3);
+}
+
+.btn-about-us:hover i {
+    color: var(--palette-gold-light, #E4B353);
+}
+
+:root[data-theme="dark"] .btn-about-us {
+    background: rgba(52, 28, 37, 0.78);
+    border: 1.5px solid rgba(228, 179, 83, 0.38);
+    color: #F5EBEA;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .btn-about-us:hover {
+    background: linear-gradient(135deg, #8A3539 0%, #6E262B 100%);
+    border-color: var(--palette-gold, #E4B353);
+    color: #FFFFFF;
 }
 
 .auth-theme-toggle {
@@ -784,12 +835,11 @@
 .stat-card-disponibles .stat-label { color: #166534 !important; }
 .stat-card-ocupadas .stat-label { color: #8A3539 !important; }
 
-/* 2. BARRAS DE FILTROS EN PÍLDORAS (MESAS, PEDIDOS, CAJA, REPORTES) */
+/* 2. BARRAS DE FILTROS EN PÍLDORAS (MESAS, PEDIDOS, CAJA) */
 .mesas-filters,
 .filter-tabs,
 .catalogo-filtros,
-main > header nav,
-.filters-section {
+main > header nav {
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
@@ -799,6 +849,21 @@ main > header nav,
     border-radius: 14px !important;
     box-shadow: 0 4px 14px rgba(31, 17, 22, 0.05) !important;
     flex-wrap: wrap !important;
+}
+
+.filters-section {
+    display: flex !important;
+    width: 100% !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px 14px !important;
+    padding: 12px 16px !important;
+    background: var(--palette-card, #FFFFFF) !important;
+    border: 1.5px solid rgba(201, 155, 69, 0.32) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 14px rgba(31, 17, 22, 0.05) !important;
+    flex-wrap: wrap !important;
+    margin-bottom: 16px !important;
 }
 
 .filter-btn,

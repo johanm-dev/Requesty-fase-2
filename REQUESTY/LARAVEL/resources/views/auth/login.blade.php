@@ -17,6 +17,10 @@
 </head>
 <body>
     <header class="auth-theme-header">
+        <a href="{{ url('/inicio') }}" class="btn-about-us" title="Conoce más sobre Requesty">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <span>Sobre Nosotros...</span>
+        </a>
         <button type="button" class="btn-theme-toggle auth-theme-toggle" data-theme-toggle
                 title="Cambiar a modo oscuro" aria-label="Cambiar a modo oscuro" aria-pressed="false">
             <i class="fa-solid fa-moon theme-toggle-icon" aria-hidden="true"></i>

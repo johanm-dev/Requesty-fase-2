@@ -394,3 +394,107 @@
         padding: 16px;
     }
 }
+
+/* ========================================================
+   MODO OSCURO COMPLETO PARA CUENTAS DEL PERSONAL
+   ======================================================== */
+:root[data-theme="dark"] .resumen-cuentas span,
+:root[data-theme="dark"] .busqueda-cuentas,
+:root[data-theme="dark"] .permisos-cuenta > p {
+    color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] .resumen-cuentas strong,
+:root[data-theme="dark"] .tabla-header h2,
+:root[data-theme="dark"] .modal-cuenta .modal-header h2,
+:root[data-theme="dark"] .campos-cuenta label,
+:root[data-theme="dark"] .permisos-cuenta legend,
+:root[data-theme="dark"] .permiso-opcion {
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .tabla-seccion {
+    background: #341C25 !important;
+    border-color: rgba(228, 179, 83, 0.35) !important;
+}
+
+:root[data-theme="dark"] .tabla-header {
+    border-bottom-color: rgba(228, 179, 83, 0.32) !important;
+}
+
+:root[data-theme="dark"] .tabla-scroll th {
+    background: #1C0C14 !important;
+    color: #E4B353 !important;
+    border-bottom: 2px solid #E4B353 !important;
+}
+
+:root[data-theme="dark"] .tabla-scroll td {
+    background: transparent !important;
+    color: #F5EBEA !important;
+    border-bottom-color: rgba(228, 179, 83, 0.16) !important;
+}
+
+:root[data-theme="dark"] .tabla-scroll tbody tr:hover {
+    background: rgba(228, 179, 83, 0.08) !important;
+}
+
+:root[data-theme="dark"] .busqueda-cuentas input,
+:root[data-theme="dark"] .campos-cuenta input,
+:root[data-theme="dark"] .campos-cuenta select {
+    background: #27131B !important;
+    color: #F5EBEA !important;
+    border-color: rgba(228, 179, 83, 0.38) !important;
+}
+
+:root[data-theme="dark"] .busqueda-cuentas input:focus,
+:root[data-theme="dark"] .campos-cuenta input:focus,
+:root[data-theme="dark"] .campos-cuenta select:focus {
+    background: #301721 !important;
+    border-color: #E4B353 !important;
+    box-shadow: 0 0 0 3px rgba(228, 179, 83, 0.22) !important;
+}
+
+:root[data-theme="dark"] .btn-accion {
+    background: #2D1720 !important;
+    color: #F5EBEA !important;
+    border-color: rgba(228, 179, 83, 0.42) !important;
+}
+
+:root[data-theme="dark"] .btn-accion:hover {
+    background: rgba(228, 179, 83, 0.22) !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .btn-accion.peligro {
+    background: rgba(180, 35, 24, 0.24) !important;
+    color: #F8A4A8 !important;
+    border-color: rgba(241, 132, 136, 0.45) !important;
+}
+
+:root[data-theme="dark"] .btn-accion.peligro:hover {
+    background: #8A3539 !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .btn-accion.activar {
+    background: rgba(19, 128, 92, 0.24) !important;
+    color: #85E8A8 !important;
+    border-color: rgba(116, 193, 138, 0.45) !important;
+}
+
+:root[data-theme="dark"] .btn-accion.activar:hover {
+    background: #13805c !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .estado-cuenta::before {
+    background: #74C18A;
+}
+
+:root[data-theme="dark"] .estado-cuenta.inactivo::before {
+    background: #F18488;
+}
+
+:root[data-theme="dark"] .mensaje-cuenta {
+    color: #F8A4A8 !important;
+}

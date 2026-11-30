@@ -630,17 +630,17 @@ html.sidebar-is-collapsed .sidebar .sidebar-item:hover::after {
 .content {
     flex: 1;
     overflow-y: auto;
-    padding: var(--space-3xl);
+    padding: 16px 26px 26px;
 }
 
 .page-header {
-    margin-bottom: var(--space-2xl);
+    margin-bottom: 12px;
 }
 .page-title {
     font-size: var(--font-3xl);
     font-weight: bold;
     color: var(--color-sidebar);
-    margin-bottom: var(--space-lg);
+    margin-bottom: 8px;
 }
 
 

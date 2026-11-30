@@ -46,6 +46,11 @@
             data.push(porDia.get(key) || 0);
         }
 
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const legendColor = isDark ? "#F5EBEA" : "#1F1116";
+        const tickColor = isDark ? "#D8C8CB" : "#6B5B60";
+        const gridColor = isDark ? "rgba(228, 179, 83, 0.16)" : "rgba(201, 155, 69, 0.2)";
+
         if (chart) chart.destroy();
         chart = new Chart(ctx, {
             type: "line",
@@ -55,13 +60,13 @@
                     label: "Ventas ($)",
                     data,
                     borderColor: "#E4B353",
-                    backgroundColor: "rgba(228, 179, 83, 0.08)",
+                    backgroundColor: isDark ? "rgba(228, 179, 83, 0.14)" : "rgba(228, 179, 83, 0.08)",
                     borderWidth: 3,
                     fill: true,
                     tension: 0.4,
                     pointRadius: 5,
                     pointBackgroundColor: "#C99B45",
-                    pointBorderColor: "#FFFFFF",
+                    pointBorderColor: isDark ? "#341C25" : "#FFFFFF",
                     pointBorderWidth: 2,
                     pointHoverRadius: 7,
                     pointHoverBackgroundColor: "#C99B45"
@@ -74,7 +79,7 @@
                     legend: {
                         display: true,
                         labels: {
-                            color: "#333333",
+                            color: legendColor,
                             font: { size: 12, weight: "bold" },
                             padding: 15,
                             usePointStyle: true
@@ -85,19 +90,19 @@
                     y: {
                         beginAtZero: true,
                         ticks: {
-                            color: "#777777",
+                            color: tickColor,
                             callback: function (value) {
                                 return "$" + (value / 1000).toFixed(0) + "k";
                             }
                         },
                         grid: {
-                            color: "rgba(215, 180, 161, 0.2)",
+                            color: gridColor,
                             drawBorder: false
                         }
                     },
                     x: {
                         ticks: {
-                            color: "#777777"
+                            color: tickColor
                         },
                         grid: {
                             display: false
@@ -516,6 +521,13 @@
     document.getElementById("btn-ver-asistencia")?.addEventListener("click", () => mostrarVista("vista-asistencia"));
     document.getElementById("btn-volver-asistencia")?.addEventListener("click", () => mostrarVista("vista-reportes"));
     window.addEventListener("hashchange", () => comprobarHash(true));
+
+    if (typeof MutationObserver === "function") {
+        const themeObserver = new MutationObserver(() => {
+            if (reporteActual) renderChart(reporteActual.serie_diaria || []);
+        });
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    }
 
     initializeDates();
     const iniciar = async () => {

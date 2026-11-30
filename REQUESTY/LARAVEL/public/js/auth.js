@@ -1,15 +1,14 @@
 (function () {
     const permisosPorRol = {
-        administrador: ["inicio", "menu", "mesas", "pedidos", "cocina", "caja", "pqrs", "reportes"],
-        admin: ["inicio", "menu", "mesas", "pedidos", "cocina", "caja", "pqrs", "reportes"],
-        cajero: ["inicio", "menu", "mesas", "pedidos", "caja"],
-        mesero: ["inicio", "menu", "mesas", "pedidos"],
-        cocina: ["inicio", "menu", "pedidos", "cocina"],
-        cliente: ["inicio", "menu", "pqrs", "caja"]
+        administrador: ["menu", "mesas", "pedidos", "cocina", "caja", "pqrs", "reportes"],
+        admin: ["menu", "mesas", "pedidos", "cocina", "caja", "pqrs", "reportes"],
+        cajero: ["menu", "mesas", "pedidos", "caja"],
+        mesero: ["menu", "mesas", "pedidos"],
+        cocina: ["menu", "pedidos", "cocina"],
+        cliente: ["menu", "pqrs", "caja"]
     };
 
     const paginaPorEnlace = {
-        "/inicio": "inicio",
         "/menu": "menu",
         "/mesas": "mesas",
         "/pedidos": "pedidos",

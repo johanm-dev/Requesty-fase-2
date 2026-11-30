@@ -1,4 +1,4 @@
-{{-- Landing de Requesty (modo claro) --}}
+{{-- Landing / Sobre Nosotros de Requesty (con soporte Modo Claro y Modo Oscuro) --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -7,27 +7,51 @@
 <meta name="description" content="Requesty: sistema web integral para gestión de restaurantes en tiempo real, mesas, comandas de cocina KDS, caja y facturación electrónica.">
 <meta name="robots" content="{{ empty(request()->query()) ? 'index, follow' : 'noindex, nofollow, noarchive' }}">
 <link rel="canonical" href="{{ url()->current() }}">
-<title>{{ $pageTitle ?? 'Requesty - Gestión inteligente para restaurantes' }}</title>
+<title>{{ $pageTitle ?? 'Requesty - Sobre Nosotros | Gestión inteligente para restaurantes' }}</title>
+    <script src="{{ asset('js/theme.js') }}"></script>
+    <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
 </head>
 <body>
 
 <header>
   <div class="contenedor">
-    <div class="logo logo-marca" aria-label="Logo Requesty"><img class="logo-img" src="{{ asset('assets/img/imagen-35dc742b14.png') }}" alt="Logo de Requesty"></div>
-    
-    <a href="{{ url('/login') }}" class="btn btn-blanco boton-sesion">Iniciar sesión</a>
+    <a href="{{ url('/login') }}" class="logo logo-marca" aria-label="Logo Requesty">
+      <img class="logo-img" src="{{ asset('assets/img/imagen-35dc742b14.png') }}" alt="Logo de Requesty">
+      <span class="brand-title-inicio">Requesty</span>
+    </a>
+
+    <nav class="nav-links-inicio" aria-label="Secciones de la página">
+      <a href="#inicio">Inicio</a>
+      <a href="#modulos-pasarela">Módulos</a>
+      <a href="#beneficios">Beneficios</a>
+      <a href="#casos-uso">Restaurantes</a>
+    </nav>
+
+    <div class="header-actions-inicio">
+      <button type="button" class="btn-theme-toggle inicio-theme-toggle" data-theme-toggle
+              title="Cambiar a modo oscuro" aria-label="Cambiar a modo oscuro" aria-pressed="false">
+        <i class="fa-solid fa-moon theme-toggle-icon" aria-hidden="true"></i>
+      </button>
+      <a href="{{ url('/login') }}" class="btn btn-blanco boton-sesion">
+        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Iniciar sesión
+      </a>
+    </div>
   </div>
 </header>
 
 <!-- Hero -->
 <section class="hero" id="inicio">
   <div class="contenedor">
-    <div>
-      <p class="etiqueta">Sistema web para restaurantes</p>
-      <h1 class="hero-entrada retardo-a" style="margin-top:14px">Tu operación,<br><span class="resalte">en tiempo real</span></h1>
-      <p class="sub hero-entrada retardo-b" style="margin-top:18px">Requesty centraliza menú, pedidos, caja y reportes en una sola plataforma para atender más rápido y decidir mejor.</p>
-      <a href="{{ url('/login') }}" class="btn btn-verde boton-demo">Demo gratuita</a>
+    <div class="hero-copy">
+      <p class="etiqueta">Sobre Nosotros · Sistema web para restaurantes</p>
+      <h1 class="hero-entrada retardo-a" style="margin-top:10px">Tu operación,<br><span class="resalte">en tiempo real</span></h1>
+      <p class="sub hero-entrada retardo-b" style="margin-top:14px">Requesty centraliza menú, pedidos, cocina KDS, caja y reportes en una sola plataforma para atender más rápido, reducir errores y decidir mejor.</p>
+      <div class="hero-cta-group">
+        <a href="{{ url('/login') }}" class="btn btn-verde boton-demo">Acceder al sistema</a>
+        <a href="{{ url('/registro') }}" class="btn btn-secundario-inicio">Crear cuenta</a>
+      </div>
     </div>
     <div class="hero-panel" style="background-image: linear-gradient(rgba(43,26,32,.55), rgba(43,26,32,.8)), url('https://images.pexels.com/photos/2814829/pexels-photo-2814829.jpeg?auto=compress&w=1260&h=750&dpr=1'); background-size: cover; background-position: center;">
       <img class="pos-imagen logo-panel" src="{{ asset('assets/img/imagen-35dc742b14.png') }}" alt="Logo de Requesty">
@@ -66,13 +90,13 @@
 </section>
 
 <!-- Cita de calidad -->
-<section class="calidad" id="beneficios">
-  <div class="cinta mover-derecha" style="margin: 0 0 90px; transform: rotate(-2deg);"><div class="pista"><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span></div></div>
+<section class="calidad" id="calidad-seccion">
+  <div class="cinta mover-derecha" style="margin: 0 0 36px; transform: rotate(-1.5deg);"><div class="pista"><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span></div></div>
   <div class="contenedor">
     <p class="frase">Menos esperas,<br><em>menos errores</em></p>
     <p class="texto-lateral">Cada pedido queda registrado con su detalle, evitando confusiones entre mesas, meseros y cocina.</p>
   </div>
-  <div class="cinta mover-izquierda" style="margin: 90px 0 0; transform: rotate(-2deg);"><div class="pista"><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span></div></div>
+  <div class="cinta mover-izquierda" style="margin: 36px 0 0; transform: rotate(-1.5deg);"><div class="pista"><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span><span>Requesty</span></div></div>
 </section>
 
 <!-- Beneficios destacados -->
@@ -117,27 +141,32 @@
 </section>
 
 <!-- Casos por tipo de negocio -->
-<section>
+<section id="casos-uso" class="seccion-casos">
   <div class="contenedor">
+    <div class="casos-header">
+      <span class="pasarela-etiqueta">Versatilidad</span>
+      <h2>Pensado para tu restaurante</h2>
+    </div>
     <div class="foto-marco"><img class="foto-zoom" src="https://images.pexels.com/photos/4005229/pexels-photo-4005229.jpeg?cs=tinysrgb&dpr=1&w=1100" alt="Mesa de restaurante con alimentos servidos"></div>
-    <h2>Pensado para tu restaurante</h2>
     <div class="sucursales">
       <div class="lateral-vertical">Casos de uso</div>
-      <div class="caso">
-        <h3>Restaurante con mesas</h3>
-        <p>Toma el pedido en mesa y envíalo a cocina al instante.</p>
-      </div>
-      <div class="caso">
-        <h3>Domicilios y para llevar</h3>
-        <p>Sigue cada pedido hasta la entrega y cierra la caja al final del turno.</p>
-      </div>
-      <div class="caso">
-        <h3>Administración</h3>
-        <p>Revisa ventas y productos con más movimiento desde el dashboard.</p>
-      </div>
-      <div class="caso">
-        <h3>Facturación</h3>
-        <p>Genera facturas desde el módulo de caja sin pasos adicionales.</p>
+      <div class="casos-grid-derecha">
+        <div class="caso">
+          <h3><i class="fa-solid fa-utensils" aria-hidden="true"></i> Restaurante con mesas</h3>
+          <p>Toma el pedido en mesa con especificaciones exactas y envíalo a cocina al instante.</p>
+        </div>
+        <div class="caso">
+          <h3><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Domicilios y para llevar</h3>
+          <p>Sigue cada pedido hasta la entrega y cierra la caja cuadrada al final del turno.</p>
+        </div>
+        <div class="caso">
+          <h3><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Administración e Inventario</h3>
+          <p>Controla recetas, Kardex de insumos y productos con más movimiento desde Reportes.</p>
+        </div>
+        <div class="caso">
+          <h3><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Facturación electrónica</h3>
+          <p>Genera pagos, propinas y facturas desde el módulo de caja sin pasos adicionales.</p>
+        </div>
       </div>
     </div>
   </div>

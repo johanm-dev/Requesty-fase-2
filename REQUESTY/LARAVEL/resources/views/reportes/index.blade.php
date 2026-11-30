@@ -9,17 +9,23 @@
 
             <!-- ========== VISTA 1: REPORTES ========== -->
             <div id="vista-reportes">
-                <div class="page-header">
-                    <h1 class="page-title">Reportes</h1>
+                <div class="page-header reportes-header-top">
+                    <div>
+                        <p class="eyebrow">PANEL DE ADMINISTRACIÓN</p>
+                        <h1 class="page-title">Reportes y Gestión</h1>
+                    </div>
                 </div>
 
                 <div class="filters-section">
-                    <label class="filter-label">Rango de fechas</label>
-                    <input type="date" id="startDate" class="date-input">
-                    <input type="date" id="endDate" class="date-input">
-                    <div class="filters-actions">
+                    <div class="filters-date-group">
+                        <label class="filter-label" for="startDate"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> Rango de fechas</label>
+                        <input type="date" id="startDate" class="date-input">
+                        <span class="date-sep">a</span>
+                        <input type="date" id="endDate" class="date-input">
                         <button type="button" class="generate-btn" id="btn-generar-reporte"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> Generar y guardar reporte</button>
                         <button type="button" class="menu-btn" id="btn-exportar-csv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exportar CSV</button>
+                    </div>
+                    <div class="filters-actions">
                         <button class="pqrs-btn" id="btn-ver-pqrs" type="button"><i class="fa-solid fa-comments" aria-hidden="true"></i> Ver PQRS</button>
                         <button class="menu-btn" id="btn-administrar-menu" type="button" data-admin-only hidden><i class="fa-solid fa-utensils" aria-hidden="true"></i> Administrar menú</button>
                         <button class="menu-btn" id="btn-administrar-inventario" type="button" data-admin-only hidden><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Gestionar inventario</button>
@@ -253,26 +259,33 @@
             <!-- ========== VISTA 6: ASISTENCIA Y AUDITORÍA ========== -->
             <section id="vista-asistencia" class="oculto cuentas-content">
                 <div class="page-header encabezado-menu">
-                    <h1 class="page-title">Control de Asistencia y Auditoría</h1>
+                    <div>
+                        <p class="eyebrow">ADMINISTRACIÓN</p>
+                        <h1 class="page-title">Control de Asistencia y Auditoría</h1>
+                    </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
                         <button type="button" id="btn-marcar-entrada" class="btn-primary"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Marcar entrada</button>
                         <button type="button" id="btn-volver-asistencia" class="boton-secundario"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a reportes</button>
                     </div>
                 </div>
                 <p id="mensaje-asistencia" class="mensaje-menu" aria-live="polite"></p>
-                <div class="tabla-inventario-scroll" style="margin-bottom:24px;">
-                    <h3>Turnos de Asistencia</h3>
-                    <table class="tabla-inventario">
-                        <thead><tr><th>Empleado</th><th>Rol</th><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Extra</th><th>Acción</th></tr></thead>
-                        <tbody id="tabla-asistencia"></tbody>
-                    </table>
+                <div class="chart-section ventas-pedidos" style="margin-bottom:18px;">
+                    <h2>Turnos de Asistencia</h2>
+                    <div class="tabla-inventario-scroll">
+                        <table class="tabla-inventario">
+                            <thead><tr><th>Empleado</th><th>Rol</th><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Extra</th><th>Acción</th></tr></thead>
+                            <tbody id="tabla-asistencia"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="tabla-inventario-scroll">
-                    <h3>Bitácora Inmutable de Actividad</h3>
-                    <table class="tabla-inventario">
-                        <thead><tr><th>Fecha</th><th>Usuario</th><th>Módulo</th><th>Acción</th><th>IP</th></tr></thead>
-                        <tbody id="tabla-actividad"></tbody>
-                    </table>
+                <div class="chart-section ventas-pedidos">
+                    <h2>Bitácora Inmutable de Actividad</h2>
+                    <div class="tabla-inventario-scroll">
+                        <table class="tabla-inventario">
+                            <thead><tr><th>Fecha</th><th>Usuario</th><th>Módulo</th><th>Acción</th><th>IP</th></tr></thead>
+                            <tbody id="tabla-actividad"></tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 

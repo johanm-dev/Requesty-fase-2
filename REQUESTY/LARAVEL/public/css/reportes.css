@@ -1,38 +1,67 @@
 /* Estilos propios de Reportes (el resto está en base.css) */
+.reportes-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+.reportes-header-top .page-title {
+    margin: 2px 0 0;
+}
 .filters-section {
     display: flex;
     align-items: center;
-    gap: var(--space-lg);
-    margin-bottom: var(--space-2xl);
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 16px;
+}
+.filters-date-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.date-sep {
+    font-weight: 700;
+    color: var(--color-accent-dark);
+    font-size: var(--font-sm);
 }
 .date-input {
     border: 1.5px solid var(--color-accent);
     background-color: var(--color-card-bg);
-    padding: var(--space-sm) var(--space-md);
+    padding: 8px 12px;
     border-radius: var(--radius-sm);
-    font-size: var(--font-md);
+    font-size: var(--font-base);
     cursor: pointer;
-    border: none;
+    color: var(--color-sidebar);
 }
 .filters-actions {
     margin-left: auto;
     display: flex;
-    gap: var(--space-sm);
+    flex-wrap: wrap;
+    gap: 8px;
     align-items: center;
 }
 .generate-btn,
 .pqrs-btn,
 .menu-btn {
-    padding: var(--space-sm) var(--space-xl);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 15px;
     border-radius: var(--radius-sm);
+    font-size: var(--font-base);
     font-weight: bold;
     cursor: pointer;
     transition: all 0.2s ease;
+    white-space: nowrap;
 }
 .generate-btn {
     background-color: var(--color-primary);
-    color: var(--palette-ink);
-    border: none;
+    color: #FFFFFF;
+    border: 1.5px solid rgba(201, 155, 69, 0.45);
 }
 .generate-btn:hover {
     background-color: var(--color-primary-dark);
@@ -40,15 +69,16 @@
 .pqrs-btn {
     background-color: var(--color-sidebar);
     color: var(--color-text-light);
-    border: none;
+    border: 1.5px solid var(--color-accent);
 }
 .pqrs-btn:hover {
     background-color: var(--color-accent-dark);
+    color: #FFFFFF;
 }
 .menu-btn {
     background-color: var(--color-highlight);
     color: var(--color-sidebar);
-    border: 1px solid var(--color-sidebar);
+    border: 1.5px solid var(--color-accent);
 }
 .menu-btn:hover {
     background-color: var(--color-accent);
@@ -57,81 +87,99 @@
 
 .kpi-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--space-lg);
-    margin-bottom: var(--space-2xl);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
 }
 .kpi-card {
     background-color: var(--color-card-bg);
     border: 1.5px solid var(--color-accent);
     border-radius: var(--radius-lg);
-    padding: var(--space-xl);
+    padding: 16px 20px;
     box-shadow: var(--shadow-md);
 }
 .kpi-label {
     font-size: var(--font-md);
     font-weight: bold;
     color: var(--color-accent-dark);
-    margin-bottom: var(--space-md);
+    margin-bottom: 8px;
 }
 .kpi-value {
     font-size: var(--font-3xl);
     font-weight: bold;
     color: var(--color-sidebar);
-    margin-bottom: var(--space-md);
+    margin-bottom: 8px;
 }
 .kpi-change {
     display: inline-block;
     background-color: var(--color-highlight);
-    padding: var(--space-sm) var(--space-md);
+    padding: 5px 12px;
     border-radius: 20px;
+    font-size: var(--font-sm);
     font-weight: bold;
     color: var(--color-success);
 }
 .kpi-list-item {
     font-size: var(--font-sm);
     color: var(--color-sidebar);
-    padding: var(--space-sm) 0;
+    padding: 5px 0;
     font-weight: bold;
+    border-bottom: 1px dashed rgba(201, 155, 69, 0.22);
+}
+.kpi-list-item:last-child {
+    border-bottom: 0;
 }
 
 .chart-section {
     background-color: var(--color-card-bg);
     border: 1.5px solid var(--color-accent);
     border-radius: var(--radius-xl);
-    padding: var(--space-2xl);
+    padding: 18px 22px;
     box-shadow: var(--shadow-md);
-    margin-bottom: var(--space-2xl);
+    margin-bottom: 18px;
 }
-.chart-title {
+.chart-section h2 {
     font-size: var(--font-xl);
     font-weight: bold;
     color: var(--color-sidebar);
+    margin-bottom: 12px;
+}
+.chart-header .chart-title {
+    margin-bottom: 0;
 }
 .chart-range-select {
-    padding: var(--space-sm) var(--space-md);
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
     background-color: var(--color-highlight);
     color: var(--color-sidebar);
-    border: none;
+    border: 1px solid var(--color-accent);
+    font-weight: 700;
     cursor: pointer;
 }
 .chart-container {
-    height: 300px;
-    margin-bottom: var(--space-md);
+    height: 250px;
+    margin-bottom: 6px;
 }
 
 /* Seccion PQRS integrada en reportes */
 .pqrs-section {
-    margin-top: var(--space-2xl);
+    margin-top: 4px;
 }
 
 /* ---- Estilos de soporte ---- */
-.filter-label { font-weight: bold; color: var(--color-sidebar); }
+.filter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: bold;
+    color: var(--color-sidebar);
+    font-size: var(--font-base);
+}
 .chart-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--space-lg);
+    margin-bottom: 12px;
 }
 .toast {
     position: fixed;
@@ -157,21 +205,28 @@
 /*===================== Admin.Menu ==================================*/
 
 .catalogo section {
-    margin-bottom: var(--space-3xl);
+    margin-bottom: 20px;
 }
 .catalogo h2 {
-    margin: 0 0 var(--space-lg);
-    font-size: var(--font-2xl);
+    margin: 0 0 12px;
+    font-size: var(--font-xl);
     color: var(--color-sidebar);
 }
 .encabezado-menu {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: var(--space-lg);
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
 }
 .encabezado-menu .page-title {
     margin-bottom: 0;
+}
+.acciones-encabezado-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .panel, .carrito-panel {
@@ -704,4 +759,211 @@
     border-top: 1px solid var(--color-highlight);
     display: flex;
     justify-content: flex-end;
+}
+
+/* ========================================================
+   MODO OSCURO COMPLETO PARA EL PANEL DE ADMINISTRACIÓN (/reportes)
+   ======================================================== */
+:root[data-theme="dark"] .reportes-header-top .page-title,
+:root[data-theme="dark"] .encabezado-menu .page-title,
+:root[data-theme="dark"] .cuentas-header .page-title,
+:root[data-theme="dark"] .catalogo h2,
+:root[data-theme="dark"] .chart-section h2,
+:root[data-theme="dark"] .tabla-inventario-seccion h2,
+:root[data-theme="dark"] .tabla-inventario-seccion h3,
+:root[data-theme="dark"] .producto h3,
+:root[data-theme="dark"] .precio,
+:root[data-theme="dark"] .filter-label,
+:root[data-theme="dark"] .kpi-list-item {
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .campo label,
+:root[data-theme="dark"] .busqueda span,
+:root[data-theme="dark"] .formulario-inventario .campo label,
+:root[data-theme="dark"] .contador-productos,
+:root[data-theme="dark"] .descripcion-inventario,
+:root[data-theme="dark"] .campo-imagen small,
+:root[data-theme="dark"] .campo-ingredientes small,
+:root[data-theme="dark"] .ingredientes,
+:root[data-theme="dark"] .date-sep {
+    color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] .pqrs-btn,
+:root[data-theme="dark"] .menu-btn,
+:root[data-theme="dark"] .boton-secundario,
+:root[data-theme="dark"] .editar,
+:root[data-theme="dark"] .catalogo button.boton-secundario,
+:root[data-theme="dark"] .catalogo button.editar,
+:root[data-theme="dark"] .encabezado-menu > .boton-secundario,
+:root[data-theme="dark"] .acciones-encabezado-menu .boton-secundario,
+:root[data-theme="dark"] .tabla-inventario button:not(.boton-eliminar-insumo) {
+    background: #2D1720 !important;
+    color: #F5EBEA !important;
+    border: 1.5px solid rgba(228, 179, 83, 0.45) !important;
+}
+
+:root[data-theme="dark"] .pqrs-btn:hover,
+:root[data-theme="dark"] .menu-btn:hover,
+:root[data-theme="dark"] .boton-secundario:hover,
+:root[data-theme="dark"] .editar:hover,
+:root[data-theme="dark"] .catalogo button.boton-secundario:hover,
+:root[data-theme="dark"] .catalogo button.editar:hover,
+:root[data-theme="dark"] .encabezado-menu > .boton-secundario:hover,
+:root[data-theme="dark"] .acciones-encabezado-menu .boton-secundario:hover,
+:root[data-theme="dark"] .tabla-inventario button:not(.boton-eliminar-insumo):hover {
+    background: rgba(228, 179, 83, 0.22) !important;
+    color: #FFFFFF !important;
+    border-color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] .catalogo button#guardar-producto,
+:root[data-theme="dark"] .formulario-inventario .acciones-formulario button#guardar-insumo {
+    background: linear-gradient(135deg, #8A3539 0%, #6E262B 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(228, 179, 83, 0.45) !important;
+}
+
+:root[data-theme="dark"] .catalogo button#guardar-producto:hover,
+:root[data-theme="dark"] .formulario-inventario .acciones-formulario button#guardar-insumo:hover {
+    background: linear-gradient(135deg, #A03D42 0%, #8A3539 100%) !important;
+}
+
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .producto,
+:root[data-theme="dark"] .tabla-inventario-scroll,
+:root[data-theme="dark"] .table-wrapper,
+:root[data-theme="dark"] .pqrs-table,
+:root[data-theme="dark"] .chart-section {
+    background: #341C25 !important;
+    border-color: rgba(228, 179, 83, 0.32) !important;
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .categoria {
+    background: rgba(228, 179, 83, 0.18) !important;
+    color: #F5CE7A !important;
+    border: 1px solid rgba(228, 179, 83, 0.35);
+}
+
+:root[data-theme="dark"] .catalogo .filtro {
+    background: #2D1720 !important;
+    color: #F5EBEA !important;
+    border-color: rgba(228, 179, 83, 0.38) !important;
+}
+
+:root[data-theme="dark"] .catalogo .filtro:hover {
+    background: rgba(228, 179, 83, 0.2) !important;
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] .catalogo .filtro.activo {
+    background: linear-gradient(135deg, #8A3539 0%, #6E262B 100%) !important;
+    color: #FFFFFF !important;
+    border-color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] .estado-producto.estado-disponible {
+    color: #74C18A !important;
+}
+
+:root[data-theme="dark"] .estado-producto.estado-no-disponible {
+    color: #F18488 !important;
+}
+
+:root[data-theme="dark"] .estado-inventario {
+    background: rgba(46, 125, 50, 0.25) !important;
+    color: #85E8A8 !important;
+    border: 1px solid rgba(116, 193, 138, 0.4);
+}
+
+:root[data-theme="dark"] .estado-inventario.alerta {
+    background: rgba(180, 35, 24, 0.28) !important;
+    color: #F8A4A8 !important;
+    border: 1px solid rgba(241, 132, 136, 0.45);
+}
+
+:root[data-theme="dark"] .date-input,
+:root[data-theme="dark"] .chart-range-select,
+:root[data-theme="dark"] .catalogo input,
+:root[data-theme="dark"] .catalogo select,
+:root[data-theme="dark"] .catalogo textarea,
+:root[data-theme="dark"] .formulario-inventario .campo input,
+:root[data-theme="dark"] .formulario-inventario .campo select,
+:root[data-theme="dark"] .filters input,
+:root[data-theme="dark"] .filters select {
+    background-color: #27131B !important;
+    color: #F5EBEA !important;
+    border: 1.5px solid rgba(228, 179, 83, 0.38) !important;
+}
+
+:root[data-theme="dark"] .pqrs-table th {
+    background-color: #1C0C14 !important;
+    color: #E4B353 !important;
+    border-bottom-color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] .pqrs-table td {
+    background-color: transparent !important;
+    color: #F5EBEA !important;
+    border-bottom-color: rgba(228, 179, 83, 0.16) !important;
+}
+
+:root[data-theme="dark"] .pqrs-table tbody tr:hover {
+    background-color: rgba(228, 179, 83, 0.1) !important;
+}
+
+:root[data-theme="dark"] .tipo-chip {
+    background-color: #27131B !important;
+    color: #F5CE7A !important;
+    border-color: rgba(228, 179, 83, 0.35) !important;
+}
+
+:root[data-theme="dark"] .badge-pendiente {
+    background-color: rgba(228, 179, 83, 0.2) !important;
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] .badge-revision {
+    background-color: rgba(168, 72, 77, 0.28) !important;
+    color: #F8A4A8 !important;
+}
+
+:root[data-theme="dark"] .badge-resuelta {
+    background-color: rgba(46, 125, 50, 0.25) !important;
+    color: #85E8A8 !important;
+}
+
+:root[data-theme="dark"] .badge-cerrada {
+    background-color: rgba(197, 180, 183, 0.18) !important;
+    color: #D8C8CB !important;
+}
+
+:root[data-theme="dark"] .btn-ver {
+    background-color: #2D1720 !important;
+    color: #F5CE7A !important;
+    border-color: rgba(228, 179, 83, 0.45) !important;
+}
+
+:root[data-theme="dark"] .btn-ver:hover {
+    background-color: #8A3539 !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .modal-box {
+    background-color: #341C25 !important;
+    border: 1.5px solid rgba(228, 179, 83, 0.4) !important;
+}
+
+:root[data-theme="dark"] .modal-header h3,
+:root[data-theme="dark"] .modal-body p {
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .modal-descripcion {
+    background-color: #241219 !important;
+    color: #F5EBEA !important;
+    border: 1px solid rgba(228, 179, 83, 0.25);
 }

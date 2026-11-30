@@ -40,10 +40,16 @@
 
   <header class="registro-theme-header">
      <h1 class="logo">Requesty</h1>
-     <button type="button" class="btn-theme-toggle auth-theme-toggle" data-theme-toggle
-             title="Cambiar a modo oscuro" aria-label="Cambiar a modo oscuro" aria-pressed="false">
-         <i class="fa-solid fa-moon theme-toggle-icon" aria-hidden="true"></i>
-     </button>
+     <div style="display: inline-flex; align-items: center; gap: 10px;">
+         <a href="{{ url('/inicio') }}" class="btn-about-us" title="Conocer más sobre Requesty">
+             <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+             <span>Sobre Nosotros...</span>
+         </a>
+         <button type="button" class="btn-theme-toggle auth-theme-toggle" data-theme-toggle
+                 title="Cambiar a modo oscuro" aria-label="Cambiar a modo oscuro" aria-pressed="false">
+             <i class="fa-solid fa-moon theme-toggle-icon" aria-hidden="true"></i>
+         </button>
+     </div>
   </header>
 
   <main id="contenido">
