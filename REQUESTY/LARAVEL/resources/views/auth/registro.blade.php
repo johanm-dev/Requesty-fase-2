@@ -37,11 +37,8 @@
     <span class="luciernaga"></span>
   </div>
 
-  <header class="registro-header">
-     <a href="{{ url('/login') }}" class="registro-brand">
-       <img src="{{ asset('img/logo.png') }}" alt="Logo Requesty" class="registro-brand-logo">
-       <h1 class="logo">Requesty</h1>
-     </a>
+  <header class="registro-theme-header">
+     <h1 class="logo">Requesty</h1>
      <button type="button" class="btn-theme-toggle auth-theme-toggle" data-theme-toggle
              title="Cambiar a modo oscuro" aria-label="Cambiar a modo oscuro" aria-pressed="false">
          <i class="fa-solid fa-moon theme-toggle-icon" aria-hidden="true"></i>
@@ -97,8 +94,8 @@
         </div>
 
         <div class="fila-botones-grandes">
-          <button type="button" id="btnBorrarTodo" class="btn-secundario">Borrar</button>
-          <button type="submit" class="btn-primario">Guardar y continuar</button>
+          <button type="button" id="btnBorrarTodo" class="boton btn-secundario">Borrar</button>
+          <button type="submit" class="boton btn-primario">Guardar y continuar</button>
         </div>
 
         <p id="formularioMensaje" class="formulario-mensaje" aria-live="polite">
