@@ -801,6 +801,14 @@ main > header nav,
     flex-wrap: wrap !important;
 }
 
+.filter-btn[hidden],
+.tab-btn[hidden],
+.catalogo-filtros button[hidden],
+main > header nav button[hidden],
+.mesas-action-btn[hidden] {
+    display: none !important;
+}
+
 .filter-btn,
 .tab-btn,
 .catalogo-filtros button,
