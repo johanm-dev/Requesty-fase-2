@@ -1436,6 +1436,18 @@
   color: #374151;
 }
 
+/* Pedido listo para entregar: tarjeta completa en verde */
+.order-box-card.status-listo {
+  background: #DCFCE7;
+  border-color: #22C55E;
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25);
+}
+
+.order-box-card.status-listo .badge-status {
+  background: #16A34A;
+  color: #FFFFFF;
+}
+
 .status-cancelado {
   background: #FEE2E2;
   color: #991B1B;
@@ -1681,4 +1693,82 @@
 
 .pos-select-termino:focus {
   border-color: var(--ped-gold);
+}
+
+/* ============================================================================
+   PEDIDO LISTO PARA ENTREGAR: TARJETA VERDE COMPLETA (MODO CLARO / OSCURO)
+   ============================================================================ */
+.order-box-card.status-listo {
+  background: #DCFCE7 !important;
+  border: 1.5px solid #22C55E !important;
+  box-shadow: 0 4px 16px rgba(34, 197, 94, 0.28) !important;
+}
+
+.order-box-card.status-listo .order-box-summary,
+.order-box-card.status-listo .order-box-details {
+  background: transparent !important;
+}
+
+.order-box-card.status-listo .order-box-id,
+.order-box-card.status-listo .order-box-dest,
+.order-box-card.status-listo .order-box-client,
+.order-box-card.status-listo .order-box-expand-lbl,
+.order-box-card.status-listo .order-box-meta-row,
+.order-box-card.status-listo .order-box-item-line,
+.order-box-card.status-listo .order-box-item-mods,
+.order-box-card.status-listo .order-box-address {
+  color: #14532D !important;
+}
+
+.order-box-card.status-listo .order-box-total {
+  color: #15803D !important;
+}
+
+.order-box-card.status-listo .order-box-bottom {
+  border-top-color: rgba(21, 128, 61, 0.28) !important;
+}
+
+.order-box-card.status-listo .order-box-dest i {
+  color: #15803D !important;
+}
+
+.order-box-card.status-listo .badge-status {
+  background: #16A34A !important;
+  color: #FFFFFF !important;
+  border-color: #15803D !important;
+}
+
+.order-box-card.status-listo .order-box-item-line {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border-color: rgba(21, 128, 61, 0.22) !important;
+}
+
+:root[data-theme="dark"] .order-box-card.status-listo {
+  background: #12351F !important;
+  border-color: #22C55E !important;
+  box-shadow: 0 4px 18px rgba(34, 197, 94, 0.22) !important;
+}
+
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-id,
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-dest,
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-client,
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-expand-lbl,
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-meta-row,
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-item-line,
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-item-mods,
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-address {
+  color: #DCFCE7 !important;
+}
+
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-total {
+  color: #86EFAC !important;
+}
+
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-item-line {
+  background: rgba(34, 197, 94, 0.14) !important;
+  border-color: rgba(34, 197, 94, 0.32) !important;
+}
+
+:root[data-theme="dark"] .order-box-card.status-listo .order-box-bottom {
+  border-top-color: rgba(134, 239, 172, 0.28) !important;
 }

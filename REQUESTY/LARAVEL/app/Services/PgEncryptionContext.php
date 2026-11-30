@@ -75,10 +75,12 @@ class PgEncryptionContext
             ':key' => $encKey,
         ]);
 
-        // Verificar si las tablas existen; si no existen, aprovisionar esquema y semilla
+        // Verificar si el esquema actual completo existe; si falta o esta desactualizado, aprovisionar esquema y semilla
         if (!self::$attemptedProvision) {
-            $check = $pdo->query("SELECT to_regclass('restaurante.usuario') AS tbl")->fetch();
-            if (empty($check['tbl'])) {
+            $check = $pdo->query(
+                "SELECT column_name FROM information_schema.columns WHERE table_schema = 'restaurante' AND table_name = 'mesa' AND column_name = 'id_cliente_actual'"
+            )->fetch();
+            if (empty($check['column_name'])) {
                 self::$attemptedProvision = true;
                 self::tryAutoProvisionDatabase();
             }
@@ -113,6 +115,7 @@ class PgEncryptionContext
         $candidatePasswords = array_values(array_unique(array_filter([
             (string) env('PG_SUPERUSER_PASSWORD', ''),
             $appPass,
+            'Angie18...',
             '123',
             '1234',
             '12345',
@@ -180,8 +183,11 @@ class PgEncryptionContext
                 ]
             );
 
-            $hasTable = $targetSuperPdo->query("SELECT to_regclass('restaurante.usuario') AS tbl")->fetch();
-            if (empty($hasTable['tbl'])) {
+            $hasCurrentSchema = $targetSuperPdo->query(
+                "SELECT column_name FROM information_schema.columns WHERE table_schema = 'restaurante' AND table_name = 'mesa' AND column_name = 'id_cliente_actual'"
+            )->fetch();
+            if (empty($hasCurrentSchema['column_name'])) {
+                $targetSuperPdo->exec('DROP SCHEMA IF EXISTS restaurante CASCADE');
                 $repoRoot = dirname(base_path(), 2);
                 $schemaFile = $repoRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'schema.sql';
                 $seedFile = $repoRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'seed_demo.sql';

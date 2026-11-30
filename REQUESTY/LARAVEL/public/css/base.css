@@ -1641,6 +1641,22 @@ html.nav-expanded .top-nav-logout-text {
     pointer-events: none;
 }
 
+.rq-module-loader-text {
+    margin: 10px 0 0;
+    color: var(--color-sidebar);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+}
+
+:root[data-theme="dark"] .rq-module-loader {
+    background: radial-gradient(circle at 25% 30%, rgba(36, 20, 28, 0.92) 0%, rgba(22, 11, 17, 0.94) 100%);
+}
+
+:root[data-theme="dark"] .rq-module-loader-text {
+    color: #F5EBEA;
+}
+
 @media (max-width: 600px) {
     html.nav-expanded {
         --rq-sidebar-width: 78px;

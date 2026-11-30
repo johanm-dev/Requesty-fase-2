@@ -1,4 +1,4 @@
-{{-- Landing / Sobre Nosotros de Requesty (con soporte Modo Claro y Modo Oscuro) --}}
+﻿{{-- Landing / Sobre Nosotros de Requesty (con soporte Modo Claro y Modo Oscuro) --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -8,10 +8,10 @@
 <meta name="robots" content="{{ empty(request()->query()) ? 'index, follow' : 'noindex, nofollow, noarchive' }}">
 <link rel="canonical" href="{{ url()->current() }}">
 <title>{{ $pageTitle ?? 'Requesty - Sobre Nosotros | Gestión inteligente para restaurantes' }}</title>
-    <script src="{{ asset('js/theme.js') }}"></script>
+    <script src="{{ asset('js/theme.js') }}?v=2"></script>
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v=2">
 </head>
 <body>
 
@@ -196,6 +196,6 @@
   <p class="copia">© {{ date('Y') }} Requesty. Ejemplo de diseño para el proyecto.</p>
 </footer>
 
-    <script src="{{ asset('assets/js/app.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}?v=2"></script>
 </body>
 </html>

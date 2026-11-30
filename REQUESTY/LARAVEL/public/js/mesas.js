@@ -133,8 +133,9 @@
         });
 
         elemento("btnModoCombinar")?.addEventListener("click", activarModoCombinacion);
-        elemento("btnConfirmarCombinacion")?.addEventListener("click", combinarMesasSeleccionadas);
-        elemento("btnCancelarCombinacion")?.addEventListener("click", cancelarModoCombinacion);
+        elemento("btnAceptarCombinacion")?.addEventListener("click", combinarMesasSeleccionadas);
+        elemento("btnRechazarCombinacion")?.addEventListener("click", rechazarCombinacion);
+        elemento("btnCancelarNuevaMesa")?.addEventListener("click", cerrarModalNuevaMesa);
         elemento("btnCerrarModalMesa")?.addEventListener("click", cerrarModalMesa);
         elemento("btnCancelarModalMesa")?.addEventListener("click", cerrarModalMesa);
         elemento("modalOverlay")?.addEventListener("click", cerrarModalMesa);
@@ -147,7 +148,6 @@
         if (window.requestyPuedeCrearMesa && elemento("btnAgregarMesa")) {
             elemento("btnAgregarMesa").addEventListener("click", abrirModalNuevaMesa);
             elemento("btnCerrarNuevaMesa")?.addEventListener("click", cerrarModalNuevaMesa);
-            elemento("btnCancelarNuevaMesa")?.addEventListener("click", cerrarModalNuevaMesa);
             elemento("modalNuevaMesaOverlay")?.addEventListener("click", cerrarModalNuevaMesa);
             elemento("formNuevaMesa")?.addEventListener("submit", crearMesa);
         }
@@ -156,7 +156,7 @@
             if (evento.key === "Escape") {
                 cerrarModalMesa();
                 cerrarModalNuevaMesa();
-                if (modoCombinacion) cancelarModoCombinacion();
+                if (modoCombinacion) rechazarCombinacion();
             }
         });
     }
@@ -400,7 +400,6 @@
         mesasSeleccionadas.clear();
         elemento("btnModoCombinar")?.setAttribute("aria-pressed", "true");
         if (elemento("btnModoCombinar")) elemento("btnModoCombinar").hidden = true;
-        if (elemento("btnCancelarCombinacion")) elemento("btnCancelarCombinacion").hidden = false;
         if (elemento("mesasSelectionHint")) elemento("mesasSelectionHint").hidden = false;
         renderizarMesas();
     }
@@ -419,15 +418,19 @@
     }
 
     function actualizarControlesCombinacion() {
-        const boton = elemento("btnConfirmarCombinacion");
-        if (!boton) return;
-        const cantidad = mesasSeleccionadas.size;
-        boton.hidden = !modoCombinacion;
-        boton.disabled = cantidad < 2;
+        const unidades = obtenerUnidades().filter((unidad) => mesasSeleccionadas.has(unidad.key));
+        const cantidad = unidades.length;
         if (elemento("mesasSelectionHint")) {
-            elemento("mesasSelectionHint").textContent = modoCombinacion
+            elemento("mesasSelectionHint").hidden = !modoCombinacion;
+            elemento("mesasSelectionHint").textContent = cantidad < 2
                 ? `Selecciona dos o más mesas disponibles. ${cantidad} seleccionada(s).`
-                : "";
+                : "Revisa las mesas seleccionadas y confirma o rechaza la combinación.";
+        }
+        if (elemento("mesasSelectionSummary")) {
+            elemento("mesasSelectionSummary").textContent = unidades.map((unidad) => unidad.nombre).join(", ");
+        }
+        if (elemento("mesasSelectionConfirmation")) {
+            elemento("mesasSelectionConfirmation").hidden = !modoCombinacion || cantidad < 2;
         }
     }
 
@@ -443,22 +446,25 @@
         combinaciones.push(numeros);
         guardarCombinaciones();
 
-        cancelarModoCombinacion();
+        salirModoCombinacion();
         renderizarMesas();
         mostrarToast(`Mesas ${numeros.join(" + ")} combinadas (${unidades.reduce((t, u) => t + u.capacidad, 0)} puestos).`);
     }
 
-    function cancelarModoCombinacion() {
+    function rechazarCombinacion() {
+        salirModoCombinacion();
+        renderizarMesas();
+    }
+
+    function salirModoCombinacion() {
         modoCombinacion = false;
         mesasSeleccionadas.clear();
         if (elemento("btnModoCombinar")) {
             elemento("btnModoCombinar").hidden = false;
             elemento("btnModoCombinar").setAttribute("aria-pressed", "false");
         }
-        if (elemento("btnCancelarCombinacion")) elemento("btnCancelarCombinacion").hidden = true;
         if (elemento("mesasSelectionHint")) elemento("mesasSelectionHint").hidden = true;
-        if (elemento("btnConfirmarCombinacion")) elemento("btnConfirmarCombinacion").hidden = true;
-        renderizarMesas();
+        if (elemento("mesasSelectionConfirmation")) elemento("mesasSelectionConfirmation").hidden = true;
     }
 
     function separarUnidad(unidad) {

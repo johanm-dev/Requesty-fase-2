@@ -618,10 +618,47 @@
     background: var(--palette-card);
 }
 
-:root[data-theme="dark"] .top-nav-menu .nav-btn.is-wave-current,
+:root[data-theme="dark"] .top-nav-menu .nav-btn {
+    color: #F5EBEA;
+    background-color: transparent !important;
+}
+
+:root[data-theme="dark"] .top-nav-menu .nav-btn .nav-icon {
+    color: #E4B353;
+}
+
+:root[data-theme="dark"] .top-nav-menu .nav-btn:hover:not(.is-wave-current),
+:root[data-theme="dark"] .top-nav-menu .nav-btn:focus-visible:not(.is-wave-current) {
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .top-nav-menu .nav-btn.active:not(.is-wave-current) {
+    color: #E4B353 !important;
+    font-weight: 700;
+}
+
+:root[data-theme="dark"] .nav-wave-pill {
+    background: linear-gradient(135deg, #E4B353 0%, #C99B45 100%) !important;
+    box-shadow: 0 4px 16px rgba(228, 179, 83, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+}
+
 :root[data-theme="dark"] .nav-wave-pill::after {
-    color: #321719;
-    background-color: #321719;
+    background-color: #160B0F !important;
+}
+
+:root[data-theme="dark"] .top-nav-menu .nav-btn.is-wave-current,
+:root[data-theme="dark"].nav-expanded .top-nav-menu .nav-btn.is-wave-current,
+:root[data-theme="dark"] .top-nav-menu .nav-btn.is-wave-current .nav-icon,
+:root[data-theme="dark"].nav-expanded .top-nav-menu .nav-btn.is-wave-current .nav-text {
+    color: #160B0F !important;
+    background-color: transparent !important;
+    font-weight: 800 !important;
+}
+
+:root[data-theme="dark"]:not(.nav-expanded) .top-nav-menu .nav-btn .nav-text {
+    background: #2D1720 !important;
+    color: #FFFFFF !important;
+    border-color: rgba(228, 179, 83, 0.65) !important;
 }
 
 :root[data-theme="dark"] .error-btn {

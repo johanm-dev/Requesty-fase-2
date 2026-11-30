@@ -1,4 +1,4 @@
-@include('layouts.header', ['extraCss' => ['css/reportes.css', 'css/cuentas.css'], 'extraHeadScripts' => ['https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js']])
+﻿@include('layouts.header', ['extraCss' => ['css/reportes.css', 'css/cuentas.css'], 'extraHeadScripts' => ['https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js']])
 <div class="container">
     @include('layouts.sidebar')
 
@@ -362,9 +362,9 @@
     </form>
 </dialog>
 
-<script src="{{ asset('js/auth.js') }}"></script>
-<script src="{{ asset('js/inventario.js') }}"></script>
-<script src="{{ asset('js/reportes.js') }}"></script>
-<script src="{{ asset('js/cuentas.js') }}"></script>
+<script src="{{ asset('js/auth.js') }}?v=2"></script>
+<script src="{{ asset('js/inventario.js') }}?v=2"></script>
+<script src="{{ asset('js/reportes.js') }}?v=2"></script>
+<script src="{{ asset('js/cuentas.js') }}?v=2"></script>
 </body>
 </html>

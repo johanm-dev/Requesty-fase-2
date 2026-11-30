@@ -1,3 +1,13 @@
+/* La página de inicio siempre debe abrir desde arriba, sin heredar el scroll previo. */
+(function () {
+    try {
+        if (!window.location.hash) {
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+            window.scrollTo(0, 0);
+        }
+    } catch (e) {}
+})();
+
 (function () {
     var selector = 'section .contenedor > *, .carta, .caso, .popular .tarjeta, .cifra, .hero-panel, .tarjeta-hero, .form, .gracias, .pie .grid-pie > *';
     var elementos = document.querySelectorAll(selector);
@@ -263,7 +273,9 @@
 
 /* ===== Tarjetas de beneficios orbitando el círculo ===== */
 (function () {
-  var hub = document.querySelector('.hub');
+  // La sección de beneficios usa una cuadrícula fija y ordenada.
+  // Solo se activa la órbita si el contenedor lo solicita explícitamente con data-orbit.
+  var hub = document.querySelector('.hub[data-orbit]');
   if (!hub) return;
   var cards = [].slice.call(hub.querySelectorAll('.hub-card'));
   var paths = [].slice.call(hub.querySelectorAll('.hub-lineas .linea'));

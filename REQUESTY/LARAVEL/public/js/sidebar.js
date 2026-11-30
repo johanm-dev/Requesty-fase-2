@@ -297,6 +297,7 @@
 
     function initModuleTransition() {
         const loader = document.getElementById("rqModuleLoader");
+        const loaderText = document.getElementById("rqModuleLoaderText");
         if (!loader) return;
 
         const canvas = document.getElementById("rqLoaderLuciernagasCanvas");
@@ -385,8 +386,20 @@
             loader.setAttribute("aria-hidden", "true");
         }
 
+        function mostrarPanda(mensaje) {
+            if (hideTimer) window.clearTimeout(hideTimer);
+            if (loaderText && mensaje) loaderText.textContent = mensaje;
+            loader.style.display = "flex";
+            loader.classList.remove("instant");
+            loader.classList.add("active");
+            loader.setAttribute("aria-hidden", "false");
+            iniciarCanvasLuciernagas();
+        }
+
         function mostrarBrevemente(duracionMs) {
             if (hideTimer) window.clearTimeout(hideTimer);
+            if (loaderText) loaderText.textContent = "Cargando...";
+            loader.style.display = "flex";
             loader.classList.remove("instant");
             loader.classList.add("active");
             loader.setAttribute("aria-hidden", "false");
@@ -395,6 +408,8 @@
         }
 
         window.mostrarTransicionModulo = mostrarBrevemente;
+        window.mostrarPandaLoader = mostrarPanda;
+        window.ocultarPandaLoader = ocultarLoader;
 
         if (getCookie(COOKIE_TRANSITION) === "1") {
             clearCookie(COOKIE_TRANSITION);
@@ -409,6 +424,13 @@
                 clearCookie(COOKIE_TRANSITION);
                 ocultarLoader();
             }
+        });
+
+        window.addEventListener("offline", function () {
+            mostrarPanda("Sin conexión con el sistema. Reintentando...");
+        });
+        window.addEventListener("online", function () {
+            ocultarLoader();
         });
 
         const enlacesModulo = document.querySelectorAll(
@@ -435,6 +457,7 @@
                 e.preventDefault();
                 setCookie(COOKIE_TRANSITION, "1", 30);
 
+                if (loaderText) loaderText.textContent = "Cargando...";
                 loader.classList.remove("instant");
                 loader.classList.add("active");
                 loader.setAttribute("aria-hidden", "false");

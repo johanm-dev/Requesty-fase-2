@@ -97,9 +97,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], $status);
             }
 
-            return response(
-                "<h1>Error {$status}</h1><p>" . htmlspecialchars($publicMessage, ENT_QUOTES, 'UTF-8') . '</p>',
-                $status
-            );
+            return response()->view('errors.500', [
+                'status' => $status,
+                'message' => $publicMessage,
+                'pageTitle' => "Error {$status} - Requesty",
+            ], $status);
         });
     })->create();

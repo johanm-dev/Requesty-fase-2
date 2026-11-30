@@ -111,7 +111,7 @@
     </div>
 </div>
 
-<!-- Pantalla breve de transición al cambiar de módulo -->
+<!-- Pantalla breve de transición al cambiar de módulo / estado del sistema -->
 <div id="rqModuleLoader" class="rq-module-loader" aria-hidden="true">
     <div class="rq-loader-luciernagas" aria-hidden="true">
         <canvas id="rqLoaderLuciernagasCanvas"></canvas>
@@ -136,19 +136,8 @@
     </div>
     <div class="rq-module-loader-card">
         <img src="{{ asset('img/mascota2.gif') }}" alt="Cambiando de módulo..." class="rq-module-loader-gif">
+        <p id="rqModuleLoaderText" class="rq-module-loader-text">Cargando...</p>
     </div>
 </div>
-<script>
-    (function () {
-        try {
-            if (/(?:^|; )rq_module_transition=1(?:;|$)/.test(document.cookie)) {
-                var loader = document.getElementById('rqModuleLoader');
-                if (loader) {
-                    loader.classList.add('active', 'instant');
-                }
-            }
-        } catch (e) {}
-    })();
-</script>
 
-<script src="{{ asset('js/sidebar.js') }}"></script>
+<script src="{{ asset('js/sidebar.js') }}?v=2"></script>

@@ -1,4 +1,4 @@
-@include('layouts.header', ['extraCss' => ['css/Pqrs.css'], 'extraHeadScripts' => []])
+﻿@include('layouts.header', ['extraCss' => ['css/Pqrs.css'], 'extraHeadScripts' => []])
 <div class="container">
   @include('layouts.sidebar')
 
@@ -28,10 +28,15 @@
             </div>
 
             <div class="form-group" id="grupo-cliente-pqrs">
-              <label for="id_cliente">Cliente</label>
-              <select id="id_cliente" name="id_cliente" required>
-                <option value="" disabled selected>Selecciona un cliente</option>
-              </select>
+              @if (strtoupper((string) ($user['rol'] ?? '')) === 'CLIENTE')
+                <label for="cliente_nombre">Tu nombre</label>
+                <input type="text" id="cliente_nombre" name="cliente_nombre" autocomplete="name" minlength="2" maxlength="100" required>
+              @else
+                <label for="id_cliente">Cliente</label>
+                <select id="id_cliente" name="id_cliente" required>
+                  <option value="" disabled selected>Selecciona un cliente</option>
+                </select>
+              @endif
             </div>
 
             <div class="form-group">
@@ -58,13 +63,16 @@
         <section class="card list-card" id="mis-pqrs-card">
           <h2 class="card-title">Solicitudes registradas</h2>
           <div id="lista-pqrs-propios"></div>
+          @if (strtoupper((string) ($user['rol'] ?? '')) === 'ADMIN')
+            <a class="btn btn-primary btn-ver-mas-pqrs" href="{{ url('/reportes') }}#pqrs">Ver más</a>
+          @endif
         </section>
       </div>
     </main>
   </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}"></script>
-<script src="{{ asset('js/pqrs.js') }}"></script>
+<script src="{{ asset('js/auth.js') }}?v=2"></script>
+<script src="{{ asset('js/pqrs.js') }}?v=2"></script>
 </body>
 </html>

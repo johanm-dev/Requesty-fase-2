@@ -6,6 +6,7 @@ use App\Exceptions\ForbiddenException;
 use App\Http\Controllers\Controller;
 use App\Models\Cliente;
 use App\Models\Notificacion;
+use App\Models\Pedido;
 use App\Models\Pqrs;
 use App\Services\ActivityLogger;
 use App\Services\DtoValidator;
@@ -55,17 +56,29 @@ class ClienteApiController extends Controller
         $method = strtoupper($request->getMethod());
 
         if ($method === 'POST') {
-            $input = DtoValidator::parseJsonInput($request, ['tipo', 'descripcion', 'id_cliente', 'id_pedido']);
+            $input = DtoValidator::parseJsonInput($request, ['tipo', 'descripcion', 'id_cliente', 'id_pedido', 'cliente_nombre']);
+            $rol = strtoupper((string) ($user['rol'] ?? ''));
             $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
-            if ($idCliente === null) {
+            if ($rol === 'CLIENTE') {
+                $nombreCliente = DtoValidator::requireString($input, 'cliente_nombre', 2, 100);
+                $cli = (new Cliente())->findOrCreateByEmail($nombreCliente, (string) $user['correo']);
+                $idCliente = (int) $cli['id_cliente'];
+            } elseif ($idCliente === null) {
                 $cli = (new Cliente())->findOrCreateByEmail((string) $user['nombre'], (string) $user['correo']);
                 $idCliente = (int) $cli['id_cliente'];
+            }
+            $idPedido = DtoValidator::optionalInt($input, 'id_pedido');
+            if ($rol === 'CLIENTE' && $idPedido !== null) {
+                $pedido = (new Pedido())->getById($idPedido);
+                if (!$pedido || (int) ($pedido['id_cliente'] ?? 0) !== $idCliente) {
+                    throw new ForbiddenException('El pedido no está vinculado a la cuenta del cliente.');
+                }
             }
             $id = $pqrsModel->create([
                 'tipo' => DtoValidator::requireEnum($input, 'tipo', ['PETICION', 'QUEJA', 'RECLAMO', 'SUGERENCIA']),
                 'descripcion' => DtoValidator::requireString($input, 'descripcion', 5, 2000),
                 'id_cliente' => $idCliente,
-                'id_pedido' => DtoValidator::optionalInt($input, 'id_pedido'),
+                'id_pedido' => $idPedido,
             ]);
             ActivityLogger::record((int) $user['id'], "Registro PQRS #{$id}", 'PQRS', $request);
 

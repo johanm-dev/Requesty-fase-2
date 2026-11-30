@@ -2,7 +2,7 @@
 (function () {
     const form = document.getElementById("form-pqrs");
     const selectCliente = document.getElementById("id_cliente");
-    const grupoCliente = document.getElementById("grupo-cliente-pqrs");
+    const inputNombreCliente = document.getElementById("cliente_nombre");
     const selectPedido = document.getElementById("id_pedido");
     const mensaje = document.getElementById("pqrs-mensaje");
     const listaContenedor = document.getElementById("lista-pqrs-propios");
@@ -21,8 +21,7 @@
             const rol = String(sesion?.rol || "").toUpperCase();
 
             if (rol === "CLIENTE") {
-                if (grupoCliente) grupoCliente.hidden = true;
-                if (selectCliente) selectCliente.required = false;
+                if (inputNombreCliente) inputNombreCliente.value = String(sesion?.nombre || "");
             } else {
                 const resCli = await window.RequestyAPI.get("api/clientes");
                 const clientes = resCli?.clientes || [];
@@ -81,17 +80,23 @@
         const rol = String(sesion?.rol || "").toUpperCase();
         const tipo = document.getElementById("tipo")?.value || "";
         const descripcion = document.getElementById("descripcion")?.value.trim() || "";
+        const nombreCliente = inputNombreCliente?.value.trim() || "";
         const idCliente = rol === "CLIENTE" ? null : Number(selectCliente?.value || 0);
         const idPedidoRaw = selectPedido?.value || "";
 
-        if (!tipo || descripcion.length < 5 || (rol !== "CLIENTE" && !idCliente)) {
-            mostrarMensaje("Completa tipo, cliente y descripción (mínimo 5 caracteres).", true);
+        const clienteValido = rol === "CLIENTE" ? nombreCliente.length >= 2 : Boolean(idCliente);
+        if (!tipo || descripcion.length < 5 || !clienteValido) {
+            const mensajeError = rol === "CLIENTE"
+                ? "Completa tu nombre, tipo y descripción (mínimo 5 caracteres)."
+                : "Completa tipo, cliente y descripción (mínimo 5 caracteres).";
+            mostrarMensaje(mensajeError, true);
             return;
         }
 
         const payload = {
             tipo,
             descripcion,
+            ...(rol === "CLIENTE" ? { cliente_nombre: nombreCliente } : {}),
             ...(idCliente ? { id_cliente: idCliente } : {}),
             ...(idPedidoRaw ? { id_pedido: Number(idPedidoRaw) } : {})
         };
@@ -99,6 +104,7 @@
         try {
             await window.RequestyAPI.post("api/pqrs", payload);
             form.reset();
+            if (inputNombreCliente) inputNombreCliente.value = nombreCliente;
             mostrarMensaje("PQRS registrado correctamente en PostgreSQL.");
             await cargarListaPqrs();
         } catch (err) {

@@ -1,4 +1,4 @@
-@php
+﻿@php
     $user = $user ?? session('usuario', []);
     $rolUsuario = strtolower(trim((string) ($user['rol'] ?? '')));
     $esAdmin = in_array($rolUsuario, ['admin', 'administrador'], true);
@@ -84,8 +84,8 @@
     </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}"></script>
-<script src="{{ asset('js/inventario.js') }}"></script>
-<script src="{{ asset('js/cocina.js') }}"></script>
+<script src="{{ asset('js/auth.js') }}?v=2"></script>
+<script src="{{ asset('js/inventario.js') }}?v=2"></script>
+<script src="{{ asset('js/cocina.js') }}?v=2"></script>
 </body>
 </html>

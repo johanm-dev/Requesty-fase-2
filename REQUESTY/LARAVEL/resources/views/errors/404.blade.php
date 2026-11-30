@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>404 - Página no encontrada | Requesty</title>
-    <script src="{{ asset('js/theme.js') }}"></script>
+    <script src="{{ asset('js/theme.js') }}?v=2"></script>
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/base.css') }}">
@@ -57,7 +57,7 @@
 <body>
     <div class="error-container">
         <div class="error-brand-box">
-            <img src="{{ asset('img/logo.png') }}" alt="Logo Requesty" class="error-brand-logo">
+            <img src="{{ asset('img/mascota2.gif') }}" alt="Mascota Requesty" class="error-brand-logo" style="width:150px;height:auto;border-radius:0;box-shadow:none;">
         </div>
         <button type="button" class="btn-theme-toggle error-theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro" aria-pressed="false">
             <i class="fa-solid fa-moon theme-toggle-icon" aria-hidden="true"></i>

@@ -1,4 +1,4 @@
-@include('layouts.header', ['extraCss' => ['css/mesas.css'], 'extraHeadScripts' => []])
+﻿@include('layouts.header', ['extraCss' => ['css/mesas.css'], 'extraHeadScripts' => []])
 <div class="container">
     @include('layouts.sidebar')
 
@@ -45,13 +45,18 @@
                             <button class="mesas-action-btn" type="button" id="btnAgregarMesa">Agregar</button>
                         @endif
                         <button class="mesas-action-btn" type="button" id="btnModoCombinar" aria-pressed="false">Combinar</button>
-                        <button class="mesas-action-btn mesas-action-primary" type="button" id="btnConfirmarCombinacion" hidden disabled>Combinar</button>
-                        <button class="mesas-action-btn mesas-action-secondary" type="button" id="btnCancelarCombinacion" hidden>Cancelar</button>
                     </div>
                 </div>
                 <p class="mesas-selection-hint" id="mesasSelectionHint" aria-live="polite" hidden>
                     Selecciona dos o más mesas disponibles.
                 </p>
+                <div class="mesas-selection-confirmation" id="mesasSelectionConfirmation" aria-live="polite" hidden>
+                    <p>¿Confirmas combinar estas mesas? <strong id="mesasSelectionSummary"></strong></p>
+                    <div class="mesas-plan-actions">
+                        <button class="mesas-action-btn mesas-action-primary" type="button" id="btnAceptarCombinacion">Confirmar</button>
+                        <button class="mesas-action-btn mesas-action-secondary" type="button" id="btnRechazarCombinacion">Rechazar</button>
+                    </div>
+                </div>
                 <div class="mesas-grid" id="mesasGrid" aria-label="Plano de mesas"></div>
             </section>
         </main>
@@ -155,7 +160,7 @@
 <div id="mesasBootData" hidden
      data-mesas="{{ json_encode(array_values($mesas ?? []), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}"
      data-puede-crear="{{ !empty($puedeCrearMesas) ? '1' : '0' }}"></div>
-<script src="{{ asset('js/auth.js') }}"></script>
-<script src="{{ asset('js/mesas.js') }}"></script>
+<script src="{{ asset('js/auth.js') }}?v=2"></script>
+<script src="{{ asset('js/mesas.js') }}?v=2"></script>
 </body>
 </html>

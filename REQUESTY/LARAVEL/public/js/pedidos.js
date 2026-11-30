@@ -202,7 +202,7 @@
         const map = {
             PENDIENTE: "En cola",
             EN_PREPARACION: "En preparación",
-            LISTO: "Listo",
+            LISTO: "Listo para entregar",
             ENTREGADO: "Entregado",
             PAGADO: "Pagado",
             CANCELADO: "Cancelado"
@@ -282,7 +282,7 @@
                 const editable = st === "PENDIENTE";
                 const cancelable = !["PAGADO", "CANCELADO"].includes(st);
                 const btnEntregar = (puedeEntregar && st === "LISTO")
-                    ? `<button class="order-box-action deliver" type="button" data-order-deliver="${idPed}"><i class="fa-solid fa-check"></i> Entregar</button>`
+                    ? `<button class="order-box-action deliver" type="button" data-order-deliver="${idPed}"><i class="fa-solid fa-check"></i> Entregado</button>`
                     : "";
 
                 const itemsDetalleHtml = (order.items || []).map((it) => {

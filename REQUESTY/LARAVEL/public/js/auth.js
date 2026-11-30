@@ -70,12 +70,47 @@
             body = JSON.stringify(body);
         }
 
-        const resp = await fetch(url, {
-            method,
-            headers,
-            body,
-            credentials: "same-origin"
-        });
+        let loadingTimer = 0;
+        let systemDown = false;
+        if (options.showLoader !== false) {
+            loadingTimer = window.setTimeout(() => {
+                if (typeof window.mostrarPandaLoader === "function") {
+                    window.mostrarPandaLoader("Cargando...");
+                }
+            }, 300);
+        }
+
+        let resp;
+        try {
+            resp = await fetch(url, {
+                method,
+                headers,
+                body,
+                credentials: "same-origin"
+            });
+        } catch (networkErr) {
+            if (loadingTimer) window.clearTimeout(loadingTimer);
+            systemDown = true;
+            if (typeof window.mostrarPandaLoader === "function") {
+                window.mostrarPandaLoader("El sistema no responde o se ha caído. Verifica la conexión...");
+            }
+            throw networkErr;
+        }
+        if (loadingTimer) window.clearTimeout(loadingTimer);
+
+        if (resp.status >= 500) {
+            systemDown = true;
+            if (typeof window.mostrarPandaLoader === "function") {
+                window.mostrarPandaLoader("Error del servidor (" + resp.status + "). El sistema presenta fallas...");
+                window.setTimeout(() => {
+                    if (typeof window.ocultarPandaLoader === "function") {
+                        window.ocultarPandaLoader();
+                    }
+                }, 2600);
+            }
+        } else if (!systemDown && typeof window.ocultarPandaLoader === "function") {
+            window.ocultarPandaLoader();
+        }
         let data = null;
         try {
             data = await resp.json();
@@ -290,6 +325,31 @@
         boton.addEventListener("pointerleave", soltarBoton);
         boton.addEventListener("pointercancel", soltarBoton);
     });
+
+    // Control global del loader del panda (solo para carga o caída del sistema)
+    if (typeof window.mostrarPandaLoader !== "function") {
+        window.mostrarPandaLoader = function (mensaje) {
+            const loader = document.getElementById("rqModuleLoader");
+            const loaderText = document.getElementById("rqModuleLoaderText");
+            if (!loader) return;
+            if (loaderText && mensaje) loaderText.textContent = mensaje;
+            loader.style.display = "flex";
+            loader.classList.add("active");
+            loader.setAttribute("aria-hidden", "false");
+        };
+        window.ocultarPandaLoader = function () {
+            const loader = document.getElementById("rqModuleLoader");
+            if (!loader) return;
+            loader.classList.remove("instant", "active");
+            loader.setAttribute("aria-hidden", "true");
+        };
+        window.addEventListener("offline", () => {
+            window.mostrarPandaLoader("Sin conexión con el sistema. Reintentando...");
+        });
+        window.addEventListener("online", () => {
+            window.ocultarPandaLoader();
+        });
+    }
 
     // Animación de 34 luciérnagas en el fondo de inicio de sesión y registro
     (function iniciarLuciernagasLogin() {
