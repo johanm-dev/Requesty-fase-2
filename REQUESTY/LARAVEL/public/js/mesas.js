@@ -50,7 +50,8 @@
             ocupadaDesde,
             clienteNombre: estado === "ocupada" ? String(mesa.cliente_nombre ?? previa?.clienteNombre ?? "") : "",
             clienteCorreo: estado === "ocupada" ? String(mesa.cliente_correo ?? previa?.clienteCorreo ?? "") : "",
-            fechaReserva: estado === "reservada" ? normalizarFechaReserva(previa?.fechaReserva || "") : ""
+            fechaReserva: estado === "reservada" ? normalizarFechaReserva(previa?.fechaReserva || "") : "",
+            motivoInactiva: estado === "inactiva" ? String(mesa.motivo_inactiva ?? previa?.motivoInactiva ?? "") : ""
         };
     }
 
@@ -140,10 +141,12 @@
         elemento("btnCancelarModalMesa")?.addEventListener("click", cerrarModalMesa);
         elemento("modalOverlay")?.addEventListener("click", cerrarModalMesa);
         elemento("btnAccion")?.addEventListener("click", accionMesa);
+        elemento("btnLiberarMesa")?.addEventListener("click", liberarMesaSeleccionada);
         elemento("selectEstadoMesa")?.addEventListener("change", actualizarCamposEstadoMesa);
         elemento("inputClientes")?.addEventListener("input", limpiarErrorAsignacion);
         elemento("inputCorreoCliente")?.addEventListener("input", limpiarErrorAsignacion);
         elemento("inputFechaReserva")?.addEventListener("input", limpiarErrorReserva);
+        elemento("inputMotivoInactiva")?.addEventListener("input", limpiarErrorInactiva);
 
         if (window.requestyPuedeCrearMesa && elemento("btnAgregarMesa")) {
             elemento("btnAgregarMesa").addEventListener("click", abrirModalNuevaMesa);
@@ -202,6 +205,7 @@
             tiempo: Math.max(tiempoTranscurrido, ...miembros.map((mesa) => mesa.tiempo)),
             ocupadaDesde: inicioOcupacion,
             fechaReserva,
+            motivoInactiva: miembros.map((mesa) => mesa.motivoInactiva).find(Boolean) || "",
             clienteNombre: [...new Set(miembros.map((mesa) => mesa.clienteNombre).filter(Boolean))].join(", "),
             clienteCorreo: [...new Set(miembros.map((mesa) => mesa.clienteCorreo).filter(Boolean))].join(", ")
         };
@@ -483,27 +487,35 @@
 
         elemento("modalTitle").textContent = unidad.nombre;
         elemento("modalCapacidad").textContent = `${unidad.capacidad} puestos`;
-        elemento("modalClientes").textContent = unidad.clientes ? String(unidad.clientes) : "-";
-        elemento("modalTiempo").textContent = unidad.tiempo ? formatearTiempo(unidad.tiempo) : "-";
-        elemento("modalPedidos").textContent = String(unidad.pedidos);
-        elemento("modalClienteAsignado").textContent = datosCliente || "-";
-        elemento("clienteAsignadoGroup").hidden = !datosCliente;
-        elemento("fechaReservaActualGroup").hidden = unidad.estado !== "reservada";
-        elemento("fechaReservaActual").textContent = unidad.fechaReserva
-            ? formatearFechaReserva(unidad.fechaReserva)
-            : "Fecha pendiente";
-        elemento("asignarInputGroup").hidden = true;
-        elemento("reservaInputGroup").hidden = true;
+        if (elemento("modalClientes")) elemento("modalClientes").textContent = unidad.clientes ? String(unidad.clientes) : "-";
+        if (elemento("modalTiempo")) elemento("modalTiempo").textContent = unidad.tiempo ? formatearTiempo(unidad.tiempo) : "-";
+        if (elemento("modalPedidos")) elemento("modalPedidos").textContent = String(unidad.pedidos);
+        if (elemento("modalClienteAsignado")) elemento("modalClienteAsignado").textContent = datosCliente || "-";
+        if (elemento("clienteAsignadoGroup")) elemento("clienteAsignadoGroup").hidden = !datosCliente;
+        if (elemento("fechaReservaActualGroup")) elemento("fechaReservaActualGroup").hidden = unidad.estado !== "reservada";
+        if (elemento("fechaReservaActual")) {
+            elemento("fechaReservaActual").textContent = unidad.fechaReserva
+                ? formatearFechaReserva(unidad.fechaReserva)
+                : "Fecha pendiente";
+        }
         elemento("errorClientes").hidden = true;
         elemento("errorReserva").hidden = true;
+        if (elemento("errorInactiva")) elemento("errorInactiva").hidden = true;
         elemento("errorEstadoMesa").hidden = true;
         elemento("btnAccion").hidden = false;
         elemento("btnAccion").disabled = false;
+        if (elemento("btnLiberarMesa")) {
+            elemento("btnLiberarMesa").hidden = unidad.estado === "libre";
+        }
         elemento("modalMesa").classList.toggle("mesa-modal-ocupada", unidad.estado === "ocupada");
         elemento("modalMesa").classList.toggle("mesa-modal-libre", unidad.estado === "libre");
 
         const selectEstado = elemento("selectEstadoMesa");
-        selectEstado.value = estadosValidos.has(unidad.estado) ? unidad.estado : "";
+        const estadoPreseleccionado = ["ocupada", "reservada", "inactiva"].includes(unidad.estado)
+            ? unidad.estado
+            : "ocupada";
+        selectEstado.value = estadoPreseleccionado;
+
         const inputClientes = elemento("inputClientes");
         inputClientes.max = String(unidad.capacidad);
         inputClientes.value = String(Math.max(1, unidad.clientes || 1));
@@ -511,6 +523,9 @@
         elemento("inputCorreoCliente").value = unidad.clienteCorreo || "";
         actualizarMinimoFechaReserva();
         elemento("inputFechaReserva").value = unidad.fechaReserva ? fechaReservaParaInput(unidad.fechaReserva) : "";
+        if (elemento("inputMotivoInactiva")) {
+            elemento("inputMotivoInactiva").value = unidad.motivoInactiva || "";
+        }
         actualizarCamposEstadoMesa();
         abrirDialogo("modalMesa", "modalOverlay");
     }
@@ -541,29 +556,55 @@
         elemento("errorReserva").textContent = "";
     }
 
+    function limpiarErrorInactiva() {
+        if (!elemento("errorInactiva")) return;
+        elemento("errorInactiva").hidden = true;
+        elemento("errorInactiva").textContent = "";
+    }
+
     function actualizarCamposEstadoMesa() {
         if (!unidadSeleccionada) return;
-        const estado = elemento("selectEstadoMesa").value;
+        const estado = elemento("selectEstadoMesa").value || "ocupada";
         elemento("errorClientes").hidden = true;
         elemento("errorReserva").hidden = true;
+        if (elemento("errorInactiva")) elemento("errorInactiva").hidden = true;
         elemento("errorEstadoMesa").hidden = true;
-        elemento("asignarInputGroup").hidden = estado !== "ocupada";
+
+        const esOcupada = estado === "ocupada";
+        const esReservada = estado === "reservada";
+        const esInactiva = estado === "inactiva";
+
+        if (elemento("clientesInfoGroup")) elemento("clientesInfoGroup").hidden = esInactiva;
+        if (elemento("tiempoInfoGroup")) elemento("tiempoInfoGroup").hidden = esInactiva;
+        if (elemento("pedidosInfoGroup")) elemento("pedidosInfoGroup").hidden = esInactiva;
+
+        elemento("asignarInputGroup").hidden = !(esOcupada || esReservada);
         const tieneClienteAsignado = Boolean(unidadSeleccionada.clienteNombre || unidadSeleccionada.clienteCorreo);
-        elemento("clienteAsignadoGroup").hidden = !tieneClienteAsignado || estado !== "ocupada";
-        elemento("reservaInputGroup").hidden = estado !== "reservada";
-        elemento("fechaReservaActualGroup").hidden = unidadSeleccionada.estado !== "reservada";
+        if (elemento("clienteAsignadoGroup")) {
+            elemento("clienteAsignadoGroup").hidden = !tieneClienteAsignado || esInactiva;
+        }
+        elemento("reservaInputGroup").hidden = !esReservada;
+        if (elemento("fechaReservaActualGroup")) {
+            elemento("fechaReservaActualGroup").hidden = !esReservada || !unidadSeleccionada.fechaReserva;
+        }
+        if (elemento("inactivaInputGroup")) {
+            elemento("inactivaInputGroup").hidden = !esInactiva;
+        }
 
         const boton = elemento("btnAccion");
         boton.hidden = !estado;
-        if (estado === "ocupada") {
+        if (esOcupada) {
             boton.textContent = unidadSeleccionada.estado === "ocupada" ? "Guardar cambios" : "Asignar mesa";
-        } else if (estado === "reservada") {
+        } else if (esReservada) {
             boton.textContent = unidadSeleccionada.estado === "reservada" ? "Guardar reserva" : "Reservar mesa";
-        } else if (estado === "libre") {
-            boton.textContent = unidadSeleccionada.estado === "libre" ? "Guardar estado" : "Dejar disponible";
-        } else if (estado === "inactiva") {
+        } else if (esInactiva) {
             boton.textContent = "Desactivar mesa";
         }
+    }
+
+    async function liberarMesaSeleccionada() {
+        if (!unidadSeleccionada) return;
+        await guardarEstadoMesa(unidadSeleccionada, "libre", {});
     }
 
     async function accionMesa() {
@@ -573,47 +614,68 @@
             ? elemento("errorClientes")
             : estado === "reservada"
                 ? elemento("errorReserva")
-                : elemento("errorEstadoMesa");
+                : estado === "inactiva"
+                    ? (elemento("errorInactiva") || elemento("errorEstadoMesa"))
+                    : elemento("errorEstadoMesa");
         error.hidden = true;
         error.textContent = "";
 
-        if (estado === "ocupada") {
-            const cantidad = Number(elemento("inputClientes").value);
-            const correo = elemento("inputCorreoCliente").value.trim().toLocaleLowerCase("es");
+        const cantidad = Number(elemento("inputClientes").value || 1);
+        const nombre = elemento("inputNombreCliente").value.trim();
+        const correo = elemento("inputCorreoCliente").value.trim().toLocaleLowerCase("es");
+
+        if (estado === "ocupada" || estado === "reservada") {
             if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > unidadSeleccionada.capacidad) {
-                error.textContent = `Ingresa una cantidad entre 1 y ${unidadSeleccionada.capacidad}.`;
-                error.hidden = false;
+                elemento("errorClientes").textContent = `Ingresa una cantidad entre 1 y ${unidadSeleccionada.capacidad}.`;
+                elemento("errorClientes").hidden = false;
                 return;
             }
             if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
-                error.textContent = "El correo ingresado no tiene un formato válido.";
-                error.hidden = false;
+                elemento("errorClientes").textContent = "El correo ingresado no tiene un formato válido.";
+                elemento("errorClientes").hidden = false;
                 return;
             }
+        }
+
+        if (estado === "ocupada") {
             await guardarEstadoMesa(unidadSeleccionada, estado, {
                 clientes: cantidad,
-                nombre: elemento("inputNombreCliente").value.trim(),
+                nombre,
                 correo
             });
             return;
         }
-        let fechaReserva = "";
+
         if (estado === "reservada") {
             const entradaFecha = elemento("inputFechaReserva").value;
             const fechaMinima = actualizarMinimoFechaReserva();
             const fechaSeleccionada = new Date(entradaFecha);
-            fechaReserva = normalizarFechaReserva(entradaFecha);
+            const fechaReserva = normalizarFechaReserva(entradaFecha);
             if (!fechaReserva || fechaSeleccionada.getTime() < fechaMinima.getTime()) {
                 error.textContent = "Selecciona una fecha y hora actuales o futuras para la reserva.";
                 error.hidden = false;
                 return;
             }
-        } else if (!["libre", "inactiva"].includes(estado)) {
-            elemento("errorEstadoMesa").textContent = "Selecciona un estado válido.";
-            elemento("errorEstadoMesa").hidden = false;
+            await guardarEstadoMesa(unidadSeleccionada, estado, {
+                fechaReserva,
+                clientes: cantidad,
+                nombre,
+                correo
+            });
             return;
         }
-        await guardarEstadoMesa(unidadSeleccionada, estado, { fechaReserva });
+
+        if (estado === "inactiva") {
+            const motivo = (elemento("inputMotivoInactiva")?.value || "").trim();
+            if (motivo.length < 3) {
+                error.textContent = "Debes escribir una justificación de por qué la mesa queda inactiva.";
+                error.hidden = false;
+                elemento("inputMotivoInactiva")?.focus();
+                return;
+            }
+            await guardarEstadoMesa(unidadSeleccionada, estado, { motivoInactiva: motivo });
+            return;
+        }
     }
 
     async function guardarEstadoMesa(unidad, estado, datos = {}) {
@@ -637,12 +699,22 @@
                     if (datos.nombre) payload.cliente_nombre = datos.nombre;
                     if (datos.correo) payload.cliente_correo = datos.correo;
                 }
+                if (estado === "inactiva" && datos.motivoInactiva) {
+                    payload.motivo_inactiva = datos.motivoInactiva;
+                }
+                if (estado === "reservada" && datos.fechaReserva) {
+                    payload.fecha_reserva = datos.fechaReserva;
+                }
                 await window.RequestyAPI.post("api/mesas", payload);
             } else {
-                await window.RequestyAPI.post("api/mesas", {
+                const payload = {
                     numeros_mesa: numeros,
                     estado: estadosApi[estado]
-                });
+                };
+                if (estado === "inactiva" && datos.motivoInactiva) {
+                    payload.motivo_inactiva = datos.motivoInactiva;
+                }
+                await window.RequestyAPI.post("api/mesas", payload);
             }
 
             let clientesRestantes = datos.clientes || 0;
@@ -656,15 +728,18 @@
                     mesa.clienteNombre = datos.nombre || "";
                     mesa.clienteCorreo = datos.correo || "";
                     mesa.fechaReserva = "";
+                    mesa.motivoInactiva = "";
                     return;
                 }
-                mesa.clientes = 0;
+                mesa.clientes = estado === "reservada" ? Math.min(mesa.capacidad, clientesRestantes) : 0;
+                if (estado === "reservada") clientesRestantes -= mesa.clientes;
                 mesa.pedidos = 0;
                 mesa.tiempo = 0;
                 mesa.ocupadaDesde = 0;
-                mesa.clienteNombre = "";
-                mesa.clienteCorreo = "";
+                mesa.clienteNombre = estado === "reservada" ? (datos.nombre || "") : "";
+                mesa.clienteCorreo = estado === "reservada" ? (datos.correo || "") : "";
                 mesa.fechaReserva = estado === "reservada" ? datos.fechaReserva : "";
+                mesa.motivoInactiva = estado === "inactiva" ? (datos.motivoInactiva || "") : "";
             });
 
             cerrarModalMesa();
@@ -677,14 +752,16 @@
             } else if (estado === "libre") {
                 mostrarToast(`${unidad.nombre} quedó disponible.`);
             } else {
-                mostrarToast(`${unidad.nombre} quedó inactiva.`);
+                mostrarToast(`${unidad.nombre} quedó inactiva: ${datos.motivoInactiva}`);
             }
         } catch (errorServidor) {
             const error = estado === "ocupada"
                 ? elemento("errorClientes")
                 : estado === "reservada"
                     ? elemento("errorReserva")
-                    : elemento("errorEstadoMesa");
+                    : estado === "inactiva"
+                        ? (elemento("errorInactiva") || elemento("errorEstadoMesa"))
+                        : elemento("errorEstadoMesa");
             error.textContent = errorServidor.message || "No se pudo actualizar el estado de la mesa.";
             error.hidden = false;
             mostrarToast(error.textContent, "error");
@@ -793,6 +870,13 @@
         const restantes = segundos % 60;
         return `${minutos}:${String(restantes).padStart(2, "0")}`;
     }
+
+    window.addEventListener("requesty-data-sync", () => {
+        if (!document.hidden) cargarMesasServidor();
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) cargarMesasServidor();
+    });
 
     document.addEventListener("DOMContentLoaded", iniciarMesas);
 })();

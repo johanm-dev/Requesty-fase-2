@@ -12,10 +12,13 @@ class Usuario extends BasePgModel
     {
         $limit = max(1, min($limit, 200));
         $offset = max(0, $offset);
-        $sql = 'SELECT id_usuario, nombre, apellido, documento_hash, correo, telefono,
-                       estado, fecha_registro, ultimo_inicio_sesion, id_rol, rol_nombre AS rol
-                FROM vw_usuarios_publico
-                ORDER BY id_usuario ASC
+        $sql = 'SELECT v.id_usuario, v.nombre, v.apellido,
+                       fn_descifrar_documento(u.documento_cifrado) AS documento,
+                       v.documento_hash, v.correo, v.telefono,
+                       v.estado, v.fecha_registro, v.ultimo_inicio_sesion, v.id_rol, v.rol_nombre AS rol
+                FROM vw_usuarios_publico v
+                JOIN usuario u ON u.id_usuario = v.id_usuario
+                ORDER BY v.id_usuario ASC
                 LIMIT :limit OFFSET :offset';
 
         return $this->fetchAll($sql, [':limit' => $limit, ':offset' => $offset]);
@@ -23,10 +26,13 @@ class Usuario extends BasePgModel
 
     public function findById(int $id): ?array
     {
-        $sql = 'SELECT id_usuario, nombre, apellido, documento_hash, correo, telefono,
-                       estado, fecha_registro, ultimo_inicio_sesion, id_rol, rol_nombre AS rol
-                FROM vw_usuarios_publico
-                WHERE id_usuario = :id
+        $sql = 'SELECT v.id_usuario, v.nombre, v.apellido,
+                       fn_descifrar_documento(u.documento_cifrado) AS documento,
+                       v.documento_hash, v.correo, v.telefono,
+                       v.estado, v.fecha_registro, v.ultimo_inicio_sesion, v.id_rol, v.rol_nombre AS rol
+                FROM vw_usuarios_publico v
+                JOIN usuario u ON u.id_usuario = v.id_usuario
+                WHERE v.id_usuario = :id
                 LIMIT 1';
 
         return $this->fetchOne($sql, [':id' => $id]);
@@ -163,6 +169,12 @@ class Usuario extends BasePgModel
         if (!empty($data['contrasena'])) {
             $sets[] = 'contrasena = :contrasena';
             $params[':contrasena'] = $data['contrasena'];
+        }
+        if (!empty($data['documento'])) {
+            $sets[] = 'documento_cifrado = fn_cifrar_documento(:doc_enc)';
+            $sets[] = 'documento_hash = fn_hash_documento(:doc_hash)';
+            $params[':doc_enc'] = $data['documento'];
+            $params[':doc_hash'] = $data['documento'];
         }
 
         $sql = 'UPDATE usuario SET ' . implode(', ', $sets) . ' WHERE id_usuario = :id';

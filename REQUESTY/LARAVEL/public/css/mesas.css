@@ -384,9 +384,35 @@
 }
 
 .mesas-page .mesas-controls {
-    display: grid;
-    gap: 16px;
-    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+#modalMesa .info-item[hidden],
+#modalMesa #btnLiberarMesa[hidden] {
+    display: none !important;
+}
+
+#modalMesa textarea {
+    width: 100%;
+    min-height: 78px;
+    padding: 9px 12px;
+    border: 1px solid #D6DFE3;
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: var(--palette-ink);
+    font: inherit;
+    resize: vertical;
+}
+
+#modalMesa textarea:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(155,60,64,.2);
 }
 
 .mesas-page .mesas-stats {

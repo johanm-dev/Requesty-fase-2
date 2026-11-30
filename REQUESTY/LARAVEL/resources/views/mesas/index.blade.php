@@ -10,17 +10,12 @@
                 <h1 class="page-title">Mesas</h1>
             </header>
 
-            <section class="mesas-controls" aria-label="Resumen de ocupación">
-                <div class="mesas-stats">
-                    <article class="stat-card stat-card-disponibles">
-                        <span class="stat-label">Mesas Disponibles</span>
-                        <strong class="stat-value" id="mesasDisponibles">0</strong>
-                    </article>
-                    <article class="stat-card stat-card-ocupadas">
-                        <span class="stat-label">Mesas Ocupadas</span>
-                        <strong class="stat-value" id="mesasOcupadas">0</strong>
-                    </article>
-                </div>
+            <section class="mesas-controls" aria-label="Filtros y ocupación">
+                <p class="mesas-ocupacion-nota" style="margin:0;">
+                    <span>Ocupación de restaurante:</span>
+                    <strong id="tasaOcupacion">0%</strong>
+                    <span style="margin-left:8px; font-weight:600; opacity:0.9;">(<strong id="mesasDisponibles" style="font-size:inherit;">0</strong> libres · <strong id="mesasOcupadas" style="font-size:inherit;">0</strong> ocupadas)</span>
+                </p>
 
                 <div class="mesas-filters" role="group" aria-label="Filtrar mesas">
                     <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">Todas</button>
@@ -28,11 +23,6 @@
                     <button class="filter-btn" type="button" data-filter="ocupadas" aria-pressed="false">Ocupadas</button>
                 </div>
             </section>
-
-            <p class="mesas-ocupacion-nota">
-                <span>Ocupación de restaurante:</span>
-                <strong id="tasaOcupacion">0%</strong>
-            </p>
 
             <section class="mesas-plan" aria-labelledby="mesasPlanTitulo">
                 <div class="mesas-plan-toolbar">
@@ -77,9 +67,7 @@
             <div class="info-item">
                 <label for="selectEstadoMesa" class="info-label">Estado de la mesa</label>
                 <select id="selectEstadoMesa">
-                    <option value="" disabled>Selecciona un estado</option>
-                    <option value="libre">Disponible</option>
-                    <option value="ocupada">Ocupada</option>
+                    <option value="ocupada" selected>Ocupada</option>
                     <option value="reservada">Reservada</option>
                     <option value="inactiva">Inactiva</option>
                 </select>
@@ -88,15 +76,15 @@
                 <span class="info-label">Capacidad</span>
                 <strong class="info-value" id="modalCapacidad">0 puestos</strong>
             </div>
-            <div class="info-item">
+            <div class="info-item" id="clientesInfoGroup">
                 <span class="info-label">Clientes</span>
                 <strong class="info-value" id="modalClientes">-</strong>
             </div>
-            <div class="info-item">
+            <div class="info-item" id="tiempoInfoGroup">
                 <span class="info-label">Tiempo ocupada</span>
                 <strong class="info-value" id="modalTiempo">-</strong>
             </div>
-            <div class="info-item">
+            <div class="info-item" id="pedidosInfoGroup">
                 <span class="info-label">Pedidos activos</span>
                 <strong class="info-value" id="modalPedidos">0</strong>
             </div>
@@ -108,24 +96,30 @@
                 <span class="info-label">Fecha de reserva</span>
                 <strong class="info-value" id="fechaReservaActual">-</strong>
             </div>
-            <div class="info-item mesa-asignacion" id="asignarInputGroup" hidden>
+            <div class="info-item mesa-asignacion" id="asignarInputGroup">
                 <label for="inputClientes" class="info-label">Número de clientes</label>
                 <input type="number" id="inputClientes" min="1" value="1" required>
                 <label for="inputNombreCliente" class="info-label">Nombre del cliente (opcional)</label>
-                <input type="text" id="inputNombreCliente" maxlength="100" autocomplete="name">
+                <input type="text" id="inputNombreCliente" maxlength="100" autocomplete="name" placeholder="Ej. Carlos Ramírez">
                 <label for="inputCorreoCliente" class="info-label">Correo del cliente (opcional)</label>
-                <input type="email" id="inputCorreoCliente" maxlength="254" autocomplete="email">
+                <input type="email" id="inputCorreoCliente" maxlength="254" autocomplete="email" placeholder="cliente@correo.com">
                 <span class="form-error" id="errorClientes" role="alert" hidden></span>
             </div>
             <div class="info-item mesa-info-wide mesa-asignacion" id="reservaInputGroup" hidden>
-                <label for="inputFechaReserva" class="info-label">Fecha y hora (HH:MM AM/PM DD/MM)</label>
+                <label for="inputFechaReserva" class="info-label">Fecha y hora de reserva (HH:MM AM/PM DD/MM)</label>
                 <input type="datetime-local" id="inputFechaReserva" step="60">
                 <span class="form-error" id="errorReserva" role="alert" hidden></span>
+            </div>
+            <div class="info-item mesa-info-wide mesa-asignacion" id="inactivaInputGroup" hidden>
+                <label for="inputMotivoInactiva" class="info-label">Justificación de inactividad *</label>
+                <textarea id="inputMotivoInactiva" rows="3" maxlength="300" placeholder="Explica el motivo por el cual la mesa queda inactiva (ej. mantenimiento, reparación, limpieza)..."></textarea>
+                <span class="form-error" id="errorInactiva" role="alert" hidden></span>
             </div>
             <span class="form-error mesa-info-wide" id="errorEstadoMesa" role="alert" hidden></span>
         </div>
         <footer class="modal-actions">
             <button class="btn-primary" type="button" id="btnAccion">Asignar mesa</button>
+            <button class="btn-secondary" type="button" id="btnLiberarMesa" hidden>Liberar mesa</button>
             <button class="btn-secondary" type="button" id="btnCancelarModalMesa">Cerrar</button>
         </footer>
     </div>

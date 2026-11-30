@@ -116,17 +116,24 @@
     async function cargarReporte(registrarEnBd = false) {
         const startDate = document.getElementById("startDate")?.value;
         const endDate = document.getElementById("endDate")?.value;
+        const topMsg = document.getElementById("mensaje-reportes-top");
+        if (topMsg && !registrarEnBd) topMsg.textContent = "";
+
         if (!startDate || !endDate || startDate > endDate) {
-            document.getElementById("reporte-facturas").innerHTML = '<tr><td colspan="6">Selecciona un rango de fechas válido.</td></tr>';
+            document.getElementById("reporte-facturas").innerHTML = '<tr><td colspan="9">Selecciona un rango de fechas válido.</td></tr>';
             return;
         }
 
         try {
             const res = registrarEnBd
                 ? await window.RequestyAPI.post("api/reportes", { fecha_inicio: startDate, fecha_fin: endDate, tipo: "VENTAS_PERIODO" })
-                : await window.RequestyAPI.get("api/reportes", { fecha_inicio: startDate, fecha_fin: endDate });
+                : await window.RequestyAPI.get("api/reportes", { fecha_inicio: startDate, fecha_fin: endDate }, { silent: true });
             reporteActual = res?.reporte || null;
             if (!reporteActual) return;
+
+            if (registrarEnBd && topMsg) {
+                topMsg.textContent = `Reporte del periodo (${startDate} a ${endDate}) generado y guardado en PostgreSQL.`;
+            }
 
             const k = reporteActual.kpis || {};
             document.getElementById("kpiVentas").textContent = formatoDinero(k.ventas_totales);
@@ -143,20 +150,33 @@
                 : '<div class="kpi-list-item">Sin ventas registradas</div>';
 
             const facs = reporteActual.facturas || [];
+            const countEl = document.getElementById("reporte-facturas-count");
+            if (countEl) countEl.textContent = `${facs.length} ${facs.length === 1 ? "factura" : "facturas"}`;
+
             document.getElementById("reporte-facturas").innerHTML = facs.length
-                ? facs.map((f) => `<tr>
-                    <td>${esc(f.numero_factura)}</td>
-                    <td>#${Number(f.id_pedido)}</td>
-                    <td>${esc(f.mesero_nombre || "N/D")}</td>
-                    <td>${esc(f.metodo_pago || "—")}</td>
-                    <td>${formatoDinero(f.total)}</td>
-                    <td><details><summary>Ver</summary><p>Cliente: ${esc(f.cliente_nombre || "Mostrador")}</p><p>Estado DIAN: ${esc(f.estado_dian)}</p><p>Fecha: ${esc(new Date(f.fecha).toLocaleString("es-CO"))}</p></details></td>
-                </tr>`).join("")
-                : '<tr><td colspan="6">No hay facturas registradas en este periodo.</td></tr>';
+                ? facs.map((f) => {
+                    const estDian = String(f.estado_dian || "ACEPTADA").toUpperCase();
+                    const claseDian = estDian === "ACEPTADA" ? "badge-resuelta" : (estDian === "ANULADA" ? "badge-revision" : "badge-pendiente");
+                    const mesaTxt = f.numero_mesa ? `Mesa ${esc(f.numero_mesa)}` : "Mostrador";
+                    const clienteTxt = esc(f.cliente_nombre || "Mostrador");
+                    const correoTxt = f.cliente_correo ? `<br><small class="factura-sub-email">${esc(f.cliente_correo)}</small>` : "";
+                    return `<tr>
+                        <td><strong>${esc(f.numero_factura)}</strong></td>
+                        <td><span class="tipo-chip">#${Number(f.id_pedido)}</span></td>
+                        <td>${clienteTxt}${correoTxt}</td>
+                        <td>${mesaTxt}</td>
+                        <td>${esc(f.mesero_nombre || "N/D")}</td>
+                        <td>${esc(f.metodo_pago || "EFECTIVO")}</td>
+                        <td><span class="badge ${claseDian}">${esc(estDian)}</span></td>
+                        <td>${esc(new Date(f.fecha).toLocaleString("es-CO"))}</td>
+                        <td><strong class="factura-total-col">${formatoDinero(f.total)}</strong></td>
+                    </tr>`;
+                }).join("")
+                : '<tr><td colspan="9">No hay facturas registradas en este periodo.</td></tr>';
 
             renderChart(reporteActual.serie_diaria || []);
         } catch (err) {
-            document.getElementById("reporte-facturas").innerHTML = `<tr><td colspan="6">${esc(err.message || "Error consultando reporte")}</td></tr>`;
+            document.getElementById("reporte-facturas").innerHTML = `<tr><td colspan="9">${esc(err.message || "Error consultando reporte")}</td></tr>`;
         }
     }
 
@@ -508,7 +528,39 @@
 
     document.getElementById("btn-generar-reporte")?.addEventListener("click", () => cargarReporte(true));
     document.getElementById("btn-exportar-csv")?.addEventListener("click", exportarCsv);
+    document.getElementById("startDate")?.addEventListener("change", () => cargarReporte(false));
+    document.getElementById("endDate")?.addEventListener("change", () => cargarReporte(false));
     document.getElementById("chartRange")?.addEventListener("change", () => cargarReporte(false));
+
+    document.getElementById("imagen-producto")?.addEventListener("input", (e) => {
+        const url = e.target.value.trim();
+        const wrap = document.getElementById("previsualizacion-imagen");
+        const img = document.getElementById("vista-previa-imagen");
+        const txt = document.getElementById("estado-imagen");
+        if (!wrap || !img || !txt) return;
+        if (!url) {
+            wrap.hidden = true;
+            img.hidden = true;
+            txt.textContent = "";
+            return;
+        }
+        wrap.hidden = false;
+        img.src = url;
+        img.onload = () => {
+            img.hidden = false;
+            txt.textContent = "Vista previa cargada correctamente.";
+        };
+        img.onerror = () => {
+            img.hidden = true;
+            txt.textContent = "No se pudo cargar la imagen desde ese enlace.";
+        };
+    });
+
+    window.addEventListener("requesty-data-sync", () => {
+        if (!document.hidden && !document.getElementById("vista-reportes")?.classList.contains("oculto")) {
+            cargarReporte(false);
+        }
+    });
     document.getElementById("btn-administrar-menu")?.addEventListener("click", () => mostrarVista("vista-menu"));
     document.getElementById("btn-volver-reportes")?.addEventListener("click", () => mostrarVista("vista-reportes"));
     document.getElementById("btn-administrar-inventario")?.addEventListener("click", () => mostrarVista("vista-inventario"));

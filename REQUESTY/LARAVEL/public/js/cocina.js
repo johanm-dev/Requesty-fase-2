@@ -16,70 +16,11 @@
         cancelado: "Cancelado"
     };
 
-    const pedidosDemoKds = [
-        {
-            id: "1885",
-            mesa: 3,
-            destination: "Mesa 3",
-            channel: "Mesa",
-            prioridad: "alta",
-            time: "20:15",
-            receivedAt: new Date(Date.now() - 22 * 60000).toISOString(),
-            status: "En preparación",
-            esDemo: true,
-            items: [
-                { id: 1, nombre: "Bandeja paisa", cantidad: 1, especificaciones: ["Sin frijoles"] },
-                { id: 2, nombre: "Jugo de mora", cantidad: 1, especificaciones: ["En leche"] }
-            ]
-        },
-        {
-            id: "1886",
-            mesa: 7,
-            destination: "Mesa 7",
-            channel: "Mesa",
-            time: "20:17",
-            receivedAt: new Date(Date.now() - 14 * 60000).toISOString(),
-            status: "En preparación",
-            esDemo: true,
-            items: [
-                { id: 3, nombre: "Caldo de costilla", cantidad: 2, especificaciones: ["Sin cilantro"] },
-                { id: 4, nombre: "Jugo de mora", cantidad: 2, especificaciones: ["En agua"] }
-            ]
-        },
-        {
-            id: "156",
-            mesa: "Delivery",
-            destination: "Delivery",
-            channel: "Domicilio",
-            time: "20:18",
-            receivedAt: new Date(Date.now() - 4 * 60000).toISOString(),
-            status: "En cola",
-            esDemo: true,
-            items: [
-                { id: 5, nombre: "Huevos pericos", cantidad: 1, especificaciones: [] },
-                { id: 6, nombre: "Jugo de mora", cantidad: 1, especificaciones: ["En agua"] }
-            ]
-        },
-        {
-            id: "157",
-            mesa: 9,
-            destination: "Mesa 9",
-            channel: "Mesa",
-            time: "20:20",
-            receivedAt: new Date(Date.now() - 2 * 60000).toISOString(),
-            status: "En cola",
-            esDemo: true,
-            items: [
-                { id: 7, nombre: "Hamburguesa Clasica", cantidad: 2, especificaciones: ["Término medio (1/2)", "Sin Cebolla caramelizada"] },
-                { id: 8, nombre: "Caldo de costilla", cantidad: 1, especificaciones: [] }
-            ]
-        }
-    ];
-
     let pedidosMemoria = [];
     const comandasRetiradas = new Set();
     const comandasDesechadas = new Set();
     let filtroMesaActual = "todas";
+    let syncingCocina = false;
 
     let audioCtx = null;
     function reproducirSonidoArrugar() {
@@ -392,34 +333,25 @@
     }
 
     async function sincronizarDesdeServidor() {
+        if (syncingCocina) return;
         if (!window.RequestyAPI || typeof window.RequestyAPI.get !== "function") {
-            if (!pedidosMemoria.length) {
-                pedidosMemoria = pedidosDemoKds.map(p => ({ ...p }));
-            }
             mostrarPedidos();
             return;
         }
+        syncingCocina = true;
         try {
-            const res = await window.RequestyAPI.get("api/pedidos");
+            const res = await window.RequestyAPI.get("api/pedidos", null, { silent: true });
             const listaApi = Array.isArray(res?.pedidos) ? res.pedidos : [];
-            const activosApi = listaApi
+            pedidosMemoria = listaApi
                 .filter(p => !comandasDesechadas.has(String(p.id_pedido ?? p.id)))
+                .filter(p => !["PAGADO", "CANCELADO"].includes(String(p.estado || "").toUpperCase()))
                 .map(normalizarPedidoApi);
-
-            if (activosApi.length > 0) {
-                const demosActivos = pedidosMemoria.filter(p => p.esDemo && !comandasDesechadas.has(String(p.id)));
-                pedidosMemoria = [...activosApi, ...demosActivos];
-            } else {
-                // Sin pedidos reales en el servidor: conservar solo comandas demo locales si existen.
-                pedidosMemoria = pedidosMemoria.filter(p => p.esDemo && !comandasDesechadas.has(String(p.id)));
-            }
             mostrarError("");
             mostrarPedidos();
         } catch (err) {
-            if (!pedidosMemoria.length) {
-                pedidosMemoria = pedidosDemoKds.map(p => ({ ...p }));
-            }
             mostrarPedidos();
+        } finally {
+            syncingCocina = false;
         }
     }
 
@@ -530,86 +462,15 @@
         }
     });
 
-    document.getElementById("btnRestaurarDemo")?.addEventListener("click", async () => {
-        comandasRetiradas.clear();
-        comandasDesechadas.clear();
-        mostrarError("");
-
-        // Sin conexión a la API: se muestran ejemplos locales construidos solo con platos del menú.
-        if (!window.RequestyAPI || typeof window.RequestyAPI.get !== "function") {
-            pedidosMemoria = pedidosDemoKds.map(p => ({ ...p, comandaRetirada: false }));
-            mostrarPedidos();
-            mostrarError("Modo local: comandas de ejemplo tomadas del menú.");
-            return;
-        }
-
-        try {
-            const [resProd, resMesas] = await Promise.all([
-                window.RequestyAPI.get("api/productos"),
-                window.RequestyAPI.get("api/mesas")
-            ]);
-
-            const prods = (resProd?.productos || []).filter(
-                p => p.disponible !== false && p.disponible_stock !== false
-            );
-            const mesas = Array.isArray(resMesas?.mesas) ? resMesas.mesas : [];
-
-            if (!prods.length || !mesas.length) {
-                throw new Error("No hay platos disponibles en el menú o mesas registradas para crear los ejemplos.");
-            }
-
-            const mesasLibres = mesas.filter(m => String(m.estado || "").toUpperCase() !== "OCUPADA");
-            const mesasDisponibles = mesasLibres.length ? mesasLibres : mesas;
-            const totalEjemplos = Math.min(4, prods.length * mesasDisponibles.length);
-            let creados = 0;
-
-            for (let i = 0; i < totalEjemplos; i++) {
-                const prod = prods[i % prods.length];
-                const mesa = mesasDisponibles[i % mesasDisponibles.length];
-                const receta = Array.isArray(prod.receta) ? prod.receta : [];
-                // Se usa un ingrediente secundario (nunca el principal) para que la especificación tenga sentido.
-                const ing = receta.length > 1 ? receta[1 + (i % (receta.length - 1))] : null;
-                const nombreIng = ing ? (ing.nombre || ing.ingrediente_nombre || "") : "";
-                const cantidad = 1 + (i % 2);
-
-                try {
-                    const res = await window.RequestyAPI.post("api/pedidos", {
-                        id_mesa: Number(mesa.id_mesa),
-                        observaciones: "Comanda de ejemplo KDS",
-                        items: [{
-                            id_producto: Number(prod.id_producto),
-                            cantidad,
-                            observaciones: nombreIng ? `Sin ${nombreIng}` : ""
-                        }]
-                    });
-
-                    const idCreado = Number(res?.pedido?.id_pedido ?? res?.id_pedido ?? 0);
-                    if (idCreado > 0 && i < 2) {
-                        // Las dos primeras comandas arrancan en preparación para mostrar el flujo completo.
-                        await window.RequestyAPI.post("api/pedidos", {
-                            id_pedido: idCreado,
-                            estado: "EN_PREPARACION"
-                        });
-                    }
-                    creados++;
-                } catch (e) {
-                    // Si un plato falla por inventario, se continúa con los demás.
-                }
-            }
-
-            if (!creados) {
-                throw new Error("No se pudieron registrar las comandas de ejemplo.");
-            }
-
-            await sincronizarDesdeServidor();
-            mostrarError(`Se crearon ${creados} comanda(s) de ejemplo con platos del menú.`);
-        } catch (e) {
-            pedidosMemoria = pedidosDemoKds.map(p => ({ ...p, comandaRetirada: false }));
-            mostrarPedidos();
-            mostrarError(e.message || "No se pudieron crear las comandas de ejemplo.");
-        }
+    window.addEventListener("requesty-data-sync", () => {
+        if (!document.hidden) sincronizarDesdeServidor();
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) sincronizarDesdeServidor();
     });
 
     sincronizarDesdeServidor();
-    window.setInterval(sincronizarDesdeServidor, 10000);
+    window.setInterval(() => {
+        if (!document.hidden) sincronizarDesdeServidor();
+    }, 6000);
 })();

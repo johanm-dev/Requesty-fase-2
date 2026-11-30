@@ -726,9 +726,19 @@
         }
     });
 
+    window.addEventListener("requesty-data-sync", () => {
+        if (!document.hidden) cargarDatos({ avisarMesaPerdida: false });
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) cargarDatos({ avisarMesaPerdida: false });
+    });
+
     if (window.RequestyAPI.leerSesion()) {
         cargarDatos();
     } else {
         window.addEventListener("requesty-sesion-lista", cargarDatos, { once: true });
     }
+    window.setInterval(() => {
+        if (!document.hidden) cargarDatos({ avisarMesaPerdida: false });
+    }, 10000);
 })();

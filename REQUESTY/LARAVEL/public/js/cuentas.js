@@ -61,7 +61,7 @@
     function renderizarCuentas() {
         const termino = (busquedaCuenta?.value || "").trim().toLowerCase();
         const visibles = usuariosCache.filter((u) =>
-            `${u.nombre} ${u.apellido || ""} ${u.correo}`.toLowerCase().includes(termino)
+            `${u.nombre} ${u.apellido || ""} ${u.documento || ""} ${u.correo}`.toLowerCase().includes(termino)
         );
         document.getElementById("totalCuentas").textContent = usuariosCache.length;
         document.getElementById("cuentasActivas").textContent = usuariosCache.filter((u) => u.estado === "ACTIVO").length;
@@ -74,8 +74,9 @@
             const perms = permisosPorRol[rol] || [];
             return `<tr>
                 <td><strong>${esc(`${u.nombre} ${u.apellido || ""}`.trim())}</strong></td>
+                <td><code>${esc(u.documento || "—")}</code></td>
                 <td>${esc(u.correo)}</td>
-                <td>${esc(u.rol)}</td>
+                <td><span class="rol-chip-cuenta">${esc(u.rol)}</span></td>
                 <td><span class="estado-cuenta ${activo ? "" : "inactivo"}">${esc(u.estado)}</span></td>
                 <td>${perms.length} de ${interfaces.length}</td>
                 <td><div class="acciones-cuenta">
@@ -106,8 +107,11 @@
         campoId.value = String(u.id_usuario);
         document.getElementById("nombreCuenta").value = u.nombre || "";
         document.getElementById("apellidoCuenta").value = u.apellido || "";
-        if (docWrap) docWrap.hidden = true;
-        if (campoDoc) campoDoc.required = false;
+        if (docWrap) docWrap.hidden = false;
+        if (campoDoc) {
+            campoDoc.required = false;
+            campoDoc.value = u.documento || "";
+        }
         document.getElementById("correoCuenta").value = u.correo || "";
         document.getElementById("telefonoCuenta").value = u.telefono || "";
         campoRol.value = String(u.rol || "MESERO").toUpperCase();
@@ -152,13 +156,20 @@
             return;
         }
 
+        const docVal = (campoDoc?.value || "").trim();
+        if (!idUsuario && docVal.length < 4) {
+            mensaje.textContent = "El documento es obligatorio y debe tener al menos 4 caracteres.";
+            return;
+        }
+
         try {
             if (idUsuario) {
                 if (pass) payload.contrasena = pass;
+                if (docVal.length >= 4) payload.documento = docVal;
                 payload.id_usuario = idUsuario;
                 await window.RequestyAPI.put("api/usuarios", payload);
             } else {
-                payload.documento = campoDoc.value.trim();
+                payload.documento = docVal;
                 payload.contrasena = pass;
                 await window.RequestyAPI.post("api/usuarios", payload);
             }

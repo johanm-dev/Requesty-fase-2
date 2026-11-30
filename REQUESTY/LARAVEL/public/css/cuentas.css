@@ -498,3 +498,41 @@
 :root[data-theme="dark"] .mensaje-cuenta {
     color: #F8A4A8 !important;
 }
+
+.rol-chip-cuenta {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(201, 155, 69, 0.14);
+    border: 1px solid rgba(201, 155, 69, 0.35);
+    color: var(--color-sidebar);
+}
+
+:root[data-theme="dark"] .rol-chip-cuenta {
+    background: rgba(228, 179, 83, 0.16) !important;
+    border-color: rgba(228, 179, 83, 0.4) !important;
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] .tabla-scroll code {
+    background: rgba(228, 179, 83, 0.14);
+    color: #F5CE7A;
+    padding: 2px 7px;
+    border-radius: 6px;
+}
+
+:root[data-theme="dark"] .btn-accion i,
+:root[data-theme="dark"] .btn-secundario i {
+    color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] .btn-accion.peligro i {
+    color: #F8A4A8 !important;
+}
+
+:root[data-theme="dark"] .btn-accion.activar i {
+    color: #85E8A8 !important;
+}
+

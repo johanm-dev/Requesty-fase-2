@@ -963,19 +963,8 @@ main > header nav button.active {
 
 .mesa-card::before,
 .mesa-card::after {
-    content: "";
-    position: absolute;
-    bottom: 6px;
-    width: 40%;
-    height: 14px;
-    box-shadow: 0 12px 18px rgba(0, 0, 0, 0.2);
-    z-index: -1;
-    pointer-events: none;
-    transition: transform 0.25s ease;
+    display: none !important;
 }
-
-.mesa-card::before { left: 6px; transform: rotate(-3deg); }
-.mesa-card::after { right: 6px; transform: rotate(3deg); }
 
 .mesa-card:hover {
     transform: translateY(-4px) scale(1.025) !important;
@@ -1249,4 +1238,289 @@ main > header nav button.active {
 :root[data-theme="dark"] .total-destacado span {
     color: var(--palette-gold, #E4B353) !important;
 }
+
+/* 7. CONTRASTE INTEGRAL DE MODO OSCURO, ICONOGRAFÍA Y BOTONES EN TODO EL SISTEMA */
+:root[data-theme="dark"] #modalMesa,
+:root[data-theme="dark"] #modalNuevaMesa {
+    background: #2E1822 !important;
+    border: 1.5px solid rgba(228, 179, 83, 0.38) !important;
+    color: #F5EBEA !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+}
+
+:root[data-theme="dark"] #modalMesa .modal-header h2,
+:root[data-theme="dark"] #modalNuevaMesa .modal-header h2 {
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .mesa-modal-heading span {
+    color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] #modalMesa .modal-close,
+:root[data-theme="dark"] #modalNuevaMesa .modal-close {
+    background: rgba(228, 179, 83, 0.16) !important;
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] #modalMesa .modal-close:hover,
+:root[data-theme="dark"] #modalNuevaMesa .modal-close:hover {
+    background: #8A3539 !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] #modalMesa .info-item {
+    background: #24121A !important;
+    border-color: rgba(228, 179, 83, 0.24) !important;
+}
+
+:root[data-theme="dark"] #modalMesa .mesa-asignacion:not([hidden]) {
+    background: #29141E !important;
+    border-color: rgba(228, 179, 83, 0.35) !important;
+}
+
+:root[data-theme="dark"] #modalMesa .info-label,
+:root[data-theme="dark"] #modalNuevaMesa .info-label {
+    color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] #modalMesa .info-value {
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] #modalMesa input,
+:root[data-theme="dark"] #modalNuevaMesa input,
+:root[data-theme="dark"] #modalMesa select,
+:root[data-theme="dark"] #modalMesa textarea {
+    background: #1D0E15 !important;
+    border-color: rgba(228, 179, 83, 0.38) !important;
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .mesa-table-surface {
+    background: #381E2B !important;
+    border-color: rgba(228, 179, 83, 0.45) !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .mesa-card.ocupada .mesa-table-surface {
+    background: #7A2B30 !important;
+    border-color: #E4B353 !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .mesa-card.reservada .mesa-table-surface {
+    background: #4A3720 !important;
+    border-color: #E4B353 !important;
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] .mesa-seat {
+    color: #D8C8CB !important;
+}
+
+:root[data-theme="dark"] .mesa-card.ocupada .mesa-seat {
+    color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-capacity {
+    color: #D8C8CB !important;
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-reservation-date {
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] .mesa-separar {
+    background: #2D1720 !important;
+    border-color: rgba(228, 179, 83, 0.45) !important;
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] .mesa-separar:hover {
+    background: #8A3539 !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .mesa-card.libre .mesa-status {
+    background: rgba(34, 197, 94, 0.2) !important;
+    color: #86EFAC !important;
+    border-color: rgba(134, 239, 172, 0.45) !important;
+}
+
+:root[data-theme="dark"] .mesa-card.ocupada .mesa-status {
+    background: rgba(168, 72, 77, 0.32) !important;
+    color: #FCA5A5 !important;
+    border-color: rgba(248, 164, 168, 0.48) !important;
+}
+
+:root[data-theme="dark"] .mesa-card.reservada .mesa-status {
+    background: rgba(228, 179, 83, 0.22) !important;
+    color: #F5CE7A !important;
+    border-color: rgba(245, 206, 122, 0.45) !important;
+}
+
+:root[data-theme="dark"] .mesa-card.inactiva .mesa-status {
+    background: rgba(197, 180, 183, 0.2) !important;
+    color: #E2D5D7 !important;
+    border-color: rgba(197, 180, 183, 0.35) !important;
+}
+
+/* Pedidos POS en Modo Oscuro */
+:root[data-theme="dark"] .order-wizard-shell,
+:root[data-theme="dark"] .orders-cards-section,
+:root[data-theme="dark"] .q-block,
+:root[data-theme="dark"] .pos-catalog-pane,
+:root[data-theme="dark"] .pos-order-pane {
+    background: #2D1720 !important;
+    border-color: rgba(228, 179, 83, 0.28) !important;
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .wizard-top-bar,
+:root[data-theme="dark"] .pos-order-header,
+:root[data-theme="dark"] .pos-order-footer {
+    background: #241219 !important;
+    border-color: rgba(228, 179, 83, 0.24) !important;
+}
+
+:root[data-theme="dark"] .wizard-step-pill {
+    background: #341C25 !important;
+    border-color: rgba(228, 179, 83, 0.35) !important;
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .wizard-step-pill.active {
+    background: linear-gradient(135deg, #8A3539 0%, #6E262B 100%) !important;
+    border-color: #E4B353 !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .channel-card-btn,
+:root[data-theme="dark"] .visual-table-card,
+:root[data-theme="dark"] .pos-product-row,
+:root[data-theme="dark"] .pos-cart-item,
+:root[data-theme="dark"] .order-box-card:not(.status-listo) {
+    background: #341C25 !important;
+    border-color: rgba(228, 179, 83, 0.28) !important;
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .channel-card-btn i,
+:root[data-theme="dark"] .q-block-title,
+:root[data-theme="dark"] .pos-ctx-tag i,
+:root[data-theme="dark"] .pos-drawer-title span i,
+:root[data-theme="dark"] .order-box-dest i,
+:root[data-theme="dark"] .search-icon {
+    color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] .channel-card-btn.active,
+:root[data-theme="dark"] .visual-table-card.selected {
+    background: linear-gradient(135deg, rgba(138, 53, 57, 0.55), rgba(110, 38, 43, 0.65)) !important;
+    border-color: #E4B353 !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .pos-product-name,
+:root[data-theme="dark"] .pos-cart-name,
+:root[data-theme="dark"] .order-box-id,
+:root[data-theme="dark"] .order-box-dest,
+:root[data-theme="dark"] .toolbar-title-group h2,
+:root[data-theme="dark"] .vtable-num {
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .pos-product-price,
+:root[data-theme="dark"] .pos-cart-line-total,
+:root[data-theme="dark"] .pos-grand-total strong {
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] .vtable-meta,
+:root[data-theme="dark"] .order-box-client,
+:root[data-theme="dark"] .order-box-expand-lbl,
+:root[data-theme="dark"] .order-box-meta-row,
+:root[data-theme="dark"] .order-box-item-mods {
+    color: #D8C8CB !important;
+}
+
+:root[data-theme="dark"] .pos-item-drawer,
+:root[data-theme="dark"] .order-box-details {
+    background: #231118 !important;
+    border-top-color: rgba(228, 179, 83, 0.28) !important;
+}
+
+:root[data-theme="dark"] .remove-chip-label,
+:root[data-theme="dark"] .btn-quick-extra,
+:root[data-theme="dark"] .order-box-item-line,
+:root[data-theme="dark"] .order-box-action:not(.deliver) {
+    background: #2D1720 !important;
+    border-color: rgba(228, 179, 83, 0.35) !important;
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .order-box-action.delete {
+    color: #FCA5A5 !important;
+    border-color: rgba(248, 164, 168, 0.45) !important;
+}
+
+:root[data-theme="dark"] .pos-dock-cancel,
+:root[data-theme="dark"] .pos-dock-save {
+    background: #341C25 !important;
+    border: 1.5px solid rgba(228, 179, 83, 0.38) !important;
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .pos-dock-cancel:hover,
+:root[data-theme="dark"] .pos-dock-save:hover {
+    background: rgba(228, 179, 83, 0.2) !important;
+    color: #FFFFFF !important;
+}
+
+/* PQRS y Modales en Modo Oscuro */
+:root[data-theme="dark"] .pqrs-layout .card,
+:root[data-theme="dark"] #lista-pqrs-propios article {
+    background: #341C25 !important;
+    border-color: rgba(228, 179, 83, 0.32) !important;
+    color: #F5EBEA !important;
+}
+
+:root[data-theme="dark"] .form-group label,
+:root[data-theme="dark"] .card-title,
+:root[data-theme="dark"] .rq-modal-title {
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .page-subtitle,
+:root[data-theme="dark"] .opcional,
+:root[data-theme="dark"] .rq-modal-message {
+    color: #D8C8CB !important;
+}
+
+:root[data-theme="dark"] .form-note {
+    background: rgba(228, 179, 83, 0.14) !important;
+    color: #F5CE7A !important;
+    border: 1px solid rgba(228, 179, 83, 0.3);
+}
+
+/* Cocina KDS en Modo Oscuro */
+:root[data-theme="dark"] .btn-cocina-secundario {
+    background: #2D1720 !important;
+    border-color: rgba(228, 179, 83, 0.45) !important;
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.pendiente .texto-resumen {
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.preparacion .texto-resumen {
+    color: #FCA5A5 !important;
+}
+
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.listo .texto-resumen {
+    color: #86EFAC !important;
+}
+
 

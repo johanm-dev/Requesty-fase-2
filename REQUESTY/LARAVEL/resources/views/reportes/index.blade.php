@@ -16,23 +16,29 @@
                     </div>
                 </div>
 
-                <div class="filters-section">
-                    <div class="filters-date-group">
-                        <label class="filter-label" for="startDate"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> Rango de fechas</label>
-                        <input type="date" id="startDate" class="date-input">
-                        <span class="date-sep">a</span>
-                        <input type="date" id="endDate" class="date-input">
-                        <button type="button" class="generate-btn" id="btn-generar-reporte"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> Generar y guardar reporte</button>
-                        <button type="button" class="menu-btn" id="btn-exportar-csv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exportar CSV</button>
+                <div class="reportes-toolbar-grid">
+                    <div class="filters-section reportes-date-bar">
+                        <div class="filters-date-group">
+                            <label class="filter-label" for="startDate"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> Rango de fechas</label>
+                            <input type="date" id="startDate" class="date-input">
+                            <span class="date-sep">a</span>
+                            <input type="date" id="endDate" class="date-input">
+                        </div>
+                        <div class="filters-export-group">
+                            <button type="button" class="generate-btn" id="btn-generar-reporte"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> Generar y guardar reporte</button>
+                            <button type="button" class="menu-btn" id="btn-exportar-csv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exportar CSV</button>
+                        </div>
                     </div>
-                    <div class="filters-actions">
+
+                    <nav class="admin-modules-bar" aria-label="Módulos de administración">
                         <button class="pqrs-btn" id="btn-ver-pqrs" type="button"><i class="fa-solid fa-comments" aria-hidden="true"></i> Ver PQRS</button>
                         <button class="menu-btn" id="btn-administrar-menu" type="button" data-admin-only hidden><i class="fa-solid fa-utensils" aria-hidden="true"></i> Administrar menú</button>
                         <button class="menu-btn" id="btn-administrar-inventario" type="button" data-admin-only hidden><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Gestionar inventario</button>
                         <button class="menu-btn" id="btn-ver-cuentas" type="button" data-admin-only hidden><i class="fa-solid fa-users-gear" aria-hidden="true"></i> Cuentas del personal</button>
                         <button class="menu-btn" id="btn-ver-asistencia" type="button" data-admin-only hidden><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i> Asistencia y Auditoría</button>
-                    </div>
+                    </nav>
                 </div>
+                <p id="mensaje-reportes-top" class="mensaje-menu" aria-live="polite"></p>
 
                 <div class="kpi-container">
                     <div class="kpi-card">
@@ -72,10 +78,25 @@
                     </div>
                 </div>
                 <section class="chart-section ventas-pedidos" aria-labelledby="titulo-ventas-pedidos">
-                    <h2 id="titulo-ventas-pedidos">Ventas por pedido y facturas</h2>
+                    <div class="chart-header">
+                        <h2 id="titulo-ventas-pedidos" class="chart-title">Ventas por pedido y facturas</h2>
+                        <span class="reporte-count-pill" id="reporte-facturas-count">0 facturas</span>
+                    </div>
                     <div class="tabla-inventario-scroll">
-                        <table class="tabla-inventario">
-                            <thead><tr><th>Factura</th><th>ID pedido</th><th>Mesero</th><th>Método de pago</th><th>Total</th><th>Detalle</th></tr></thead>
+                        <table class="tabla-inventario tabla-facturas-reporte">
+                            <thead>
+                                <tr>
+                                    <th>No. Factura</th>
+                                    <th>Pedido</th>
+                                    <th>Cliente</th>
+                                    <th>Mesa</th>
+                                    <th>Mesero</th>
+                                    <th>Método de pago</th>
+                                    <th>Estado DIAN</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
                             <tbody id="reporte-facturas"></tbody>
                         </table>
                     </div>
@@ -85,9 +106,11 @@
             <!-- ========== VISTA 2: ADMINISTRAR MENÚ ========== -->
             <div id="vista-menu" class="catalogo oculto">
                 <div class="page-header encabezado-menu">
-                    <h1 class="page-title">Administrar menú</h1>
+                    <div>
+                        <p class="eyebrow">ADMINISTRACIÓN</p>
+                        <h1 class="page-title">Administrar menú</h1>
+                    </div>
                     <div class="acciones-encabezado-menu">
-                        <button type="button" id="guardar-imagenes-carpeta" class="boton-secundario"><i class="fa-solid fa-images" aria-hidden="true"></i> Guardar imágenes en img/tarjeta</button>
                         <button type="button" id="btn-volver-reportes" class="boton-secundario"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a reportes</button>
                     </div>
                 </div>
@@ -243,17 +266,16 @@
                 <section class="tabla-seccion" aria-labelledby="tituloTabla">
                     <div class="tabla-header">
                         <h2 id="tituloTabla">Personal</h2>
-                        <label class="busqueda-cuentas"><span>Buscar</span><input id="buscarCuenta" type="search" placeholder="Nombre o correo"></label>
+                        <label class="busqueda-cuentas"><span>Buscar</span><input id="buscarCuenta" type="search" placeholder="Nombre, documento o correo"></label>
                     </div>
                     <div class="tabla-scroll">
                         <table>
-                            <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Permisos</th><th>Acciones</th></tr></thead>
+                            <thead><tr><th>Nombre</th><th>Documento</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Permisos</th><th>Acciones</th></tr></thead>
                             <tbody id="listaCuentas"></tbody>
                         </table>
                         <p id="sinCuentas" class="sin-cuentas" hidden>No hay cuentas que coincidan con la búsqueda.</p>
                     </div>
                 </section>
-                <button type="button" id="volver-reportes-cuentas" class="btn-secundario"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a reportes</button>
             </section>
 
             <!-- ========== VISTA 6: ASISTENCIA Y AUDITORÍA ========== -->

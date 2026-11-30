@@ -28,14 +28,16 @@ class OperacionApiController extends Controller
             }
             FileRateLimiter::check($request, 'api_write:' . (int) $user['id'], 60, 60);
             $input = DtoValidator::parseJsonInput($request, [
-                'numero_mesa', 'numeros_mesa', 'estado', 'ocupantes', 'id_cliente', 'cliente_nombre', 'cliente_correo', 'cliente_telefono',
+                'numero_mesa', 'numeros_mesa', 'estado', 'ocupantes', 'id_cliente', 'cliente_nombre', 'cliente_correo', 'cliente_telefono', 'motivo_inactiva', 'fecha_reserva',
             ]);
             $estado = DtoValidator::requireEnum($input, 'estado', ['DISPONIBLE', 'OCUPADA', 'RESERVADA', 'INACTIVA']);
+            $motivoInactiva = DtoValidator::optionalString($input, 'motivo_inactiva', 300);
 
             if (!empty($input['numeros_mesa']) && is_array($input['numeros_mesa'])) {
                 $numeros = array_values(array_unique(array_map('intval', $input['numeros_mesa'])));
                 $mesaModel->updateStatuses($numeros, $estado);
-                ActivityLogger::record((int) $user['id'], 'Mesas #' . implode(',', $numeros) . " cambiadas a {$estado}", 'MESAS', $request);
+                $extraLog = ($estado === 'INACTIVA' && $motivoInactiva) ? " ({$motivoInactiva})" : '';
+                ActivityLogger::record((int) $user['id'], 'Mesas #' . implode(',', $numeros) . " cambiadas a {$estado}{$extraLog}", 'MESAS', $request);
 
                 return response()->json(['success' => true]);
             }
@@ -66,8 +68,13 @@ class OperacionApiController extends Controller
                 return response()->json(['success' => true, 'mesa' => $mesa]);
             }
 
+            if ($estado === 'INACTIVA' && ($motivoInactiva === null || mb_strlen(trim($motivoInactiva)) < 3)) {
+                throw new DomainValidationException('Debes ingresar una justificacion para marcar la mesa como inactiva.');
+            }
+
             $mesaModel->updateStatus($num, $estado);
-            ActivityLogger::record((int) $user['id'], "Mesa #{$num} cambiada a {$estado}", 'MESAS', $request);
+            $extraLog = ($estado === 'INACTIVA' && $motivoInactiva) ? " ({$motivoInactiva})" : '';
+            ActivityLogger::record((int) $user['id'], "Mesa #{$num} cambiada a {$estado}{$extraLog}", 'MESAS', $request);
 
             return response()->json(['success' => true]);
         }
@@ -176,6 +183,18 @@ class OperacionApiController extends Controller
                 $input['items'],
                 DtoValidator::optionalString($input, 'observaciones', 500)
             );
+            if ($idMesa !== null) {
+                $pdo = \App\Services\PgEncryptionContext::getPdo();
+                $stmtMesa = $pdo->prepare(
+                    "UPDATE mesa
+                        SET estado = 'OCUPADA',
+                            ocupantes_actuales = CASE WHEN ocupantes_actuales < 1 THEN 1 ELSE ocupantes_actuales END,
+                            hora_ocupacion = COALESCE(hora_ocupacion, NOW()),
+                            id_cliente_actual = COALESCE(:cli, id_cliente_actual)
+                      WHERE id_mesa = :mesa"
+                );
+                $stmtMesa->execute([':cli' => $idCliente, ':mesa' => $idMesa]);
+            }
             ActivityLogger::record((int) $user['id'], "Creacion pedido #{$created['id_pedido']}", 'PEDIDOS', $request);
 
             return response()->json(['success' => true, 'pedido' => $created], 201);

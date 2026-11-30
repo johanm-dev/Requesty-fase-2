@@ -15,13 +15,6 @@
                 <div>
                     <h1 class="page-title">Comandas en Cocina</h1>
                 </div>
-                @if ($esAdmin)
-                <div class="cocina-header-actions">
-                    <button type="button" class="btn-cocina-secundario" id="btnRestaurarDemo" title="Cargar comandas de ejemplo">
-                        <i class="fa-solid fa-receipt"></i> Cargar ejemplos
-                    </button>
-                </div>
-                @endif
             </div>
 
             <p id="mensaje-cocina" class="mensaje-cocina" role="alert" aria-live="assertive"></p>

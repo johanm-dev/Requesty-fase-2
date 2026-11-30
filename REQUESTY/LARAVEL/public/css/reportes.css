@@ -3,10 +3,16 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 .reportes-header-top .page-title {
     margin: 2px 0 0;
+}
+.reportes-toolbar-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
 }
 .filters-section {
     display: flex;
@@ -14,13 +20,25 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 10px 16px;
-    margin-bottom: 16px;
+    margin-bottom: 0 !important;
 }
-.filters-date-group {
+.filters-date-group,
+.filters-export-group {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
+}
+.admin-modules-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(201, 155, 69, 0.32);
+    background: var(--palette-card, #FFFFFF);
+    box-shadow: 0 4px 14px rgba(31, 17, 22, 0.05);
 }
 .date-sep {
     font-weight: 700;
@@ -28,9 +46,10 @@
     font-size: var(--font-sm);
 }
 .date-input {
+    min-height: 38px;
     border: 1.5px solid var(--color-accent);
     background-color: var(--color-card-bg);
-    padding: 8px 12px;
+    padding: 7px 12px;
     border-radius: var(--radius-sm);
     font-size: var(--font-base);
     cursor: pointer;
@@ -45,18 +64,28 @@
 }
 .generate-btn,
 .pqrs-btn,
-.menu-btn {
+.menu-btn,
+.boton-secundario,
+.editar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 7px;
+    min-height: 38px;
     padding: 8px 15px;
-    border-radius: var(--radius-sm);
+    border-radius: 9px;
     font-size: var(--font-base);
-    font-weight: bold;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
     white-space: nowrap;
+}
+.generate-btn i,
+.pqrs-btn i,
+.menu-btn i,
+.boton-secundario i,
+.editar i {
+    font-size: 13px;
 }
 .generate-btn {
     background-color: var(--color-primary);
@@ -83,6 +112,23 @@
 .menu-btn:hover {
     background-color: var(--color-accent);
     color: #FFFFFF;
+}
+.reporte-count-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(201, 155, 69, 0.38);
+    background: rgba(201, 155, 69, 0.12);
+    color: var(--color-accent-dark);
+    font-size: 12px;
+    font-weight: 800;
+}
+.factura-sub-email {
+    color: var(--color-text-muted, #6B5B60);
+    font-size: 11px;
+}
+.factura-total-col {
+    color: var(--palette-red, #8A3539);
+    font-size: 14px;
 }
 
 .kpi-container {
@@ -967,3 +1013,36 @@
     color: #F5EBEA !important;
     border: 1px solid rgba(228, 179, 83, 0.25);
 }
+
+:root[data-theme="dark"] .admin-modules-bar {
+    background: #341C25 !important;
+    border-color: rgba(228, 179, 83, 0.28) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3) !important;
+}
+
+:root[data-theme="dark"] .reporte-count-pill {
+    background: rgba(228, 179, 83, 0.16) !important;
+    color: #F5CE7A !important;
+    border-color: rgba(228, 179, 83, 0.38) !important;
+}
+
+:root[data-theme="dark"] .factura-sub-email {
+    color: #C5B4B7 !important;
+}
+
+:root[data-theme="dark"] .factura-total-col {
+    color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] .pqrs-btn i,
+:root[data-theme="dark"] .menu-btn i,
+:root[data-theme="dark"] .boton-secundario i,
+:root[data-theme="dark"] .editar i,
+:root[data-theme="dark"] .filter-label i {
+    color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] .generate-btn i {
+    color: #F5CE7A !important;
+}
+

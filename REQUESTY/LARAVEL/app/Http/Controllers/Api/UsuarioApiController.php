@@ -44,7 +44,7 @@ class UsuarioApiController extends Controller
 
         if ($method === 'PUT' || $method === 'PATCH') {
             FileRateLimiter::check($request, 'api_write:' . (int) $user['id'], 60, 60);
-            $input = DtoValidator::parseJsonInput($request, ['id_usuario', 'nombre', 'apellido', 'correo', 'telefono', 'contrasena', 'rol', 'estado']);
+            $input = DtoValidator::parseJsonInput($request, ['id_usuario', 'nombre', 'apellido', 'documento', 'correo', 'telefono', 'contrasena', 'rol', 'estado']);
             $idUsuario = DtoValidator::requireInt($input, 'id_usuario');
             $payload = [];
             if (array_key_exists('nombre', $input)) {
@@ -52,6 +52,9 @@ class UsuarioApiController extends Controller
             }
             if (array_key_exists('apellido', $input)) {
                 $payload['apellido'] = DtoValidator::optionalString($input, 'apellido', 100) ?? '';
+            }
+            if (!empty($input['documento'])) {
+                $payload['documento'] = DtoValidator::requireString($input, 'documento', 4, 30);
             }
             if (array_key_exists('correo', $input)) {
                 $payload['correo'] = DtoValidator::requireEmail($input, 'correo');

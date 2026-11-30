@@ -52,6 +52,8 @@
         return tail ? `${prefix}?${tail}` : prefix;
     }
 
+    let networkErrorVisible = false;
+
     async function apiRequest(route, options = {}) {
         const method = String(options.method || "GET").toUpperCase();
         const url = buildApiUrl(route, options.params);
@@ -70,16 +72,6 @@
             body = JSON.stringify(body);
         }
 
-        let loadingTimer = 0;
-        let systemDown = false;
-        if (options.showLoader !== false) {
-            loadingTimer = window.setTimeout(() => {
-                if (typeof window.mostrarPandaLoader === "function") {
-                    window.mostrarPandaLoader("Cargando...");
-                }
-            }, 300);
-        }
-
         let resp;
         try {
             resp = await fetch(url, {
@@ -88,29 +80,18 @@
                 body,
                 credentials: "same-origin"
             });
+            if (networkErrorVisible && typeof window.ocultarPandaLoader === "function") {
+                networkErrorVisible = false;
+                window.ocultarPandaLoader();
+            }
         } catch (networkErr) {
-            if (loadingTimer) window.clearTimeout(loadingTimer);
-            systemDown = true;
-            if (typeof window.mostrarPandaLoader === "function") {
-                window.mostrarPandaLoader("El sistema no responde o se ha caído. Verifica la conexión...");
+            if (!options.silent && navigator.onLine === false && typeof window.mostrarPandaLoader === "function") {
+                networkErrorVisible = true;
+                window.mostrarPandaLoader("Sin conexión con el sistema. Reintentando...");
             }
             throw networkErr;
         }
-        if (loadingTimer) window.clearTimeout(loadingTimer);
 
-        if (resp.status >= 500) {
-            systemDown = true;
-            if (typeof window.mostrarPandaLoader === "function") {
-                window.mostrarPandaLoader("Error del servidor (" + resp.status + "). El sistema presenta fallas...");
-                window.setTimeout(() => {
-                    if (typeof window.ocultarPandaLoader === "function") {
-                        window.ocultarPandaLoader();
-                    }
-                }, 2600);
-            }
-        } else if (!systemDown && typeof window.ocultarPandaLoader === "function") {
-            window.ocultarPandaLoader();
-        }
         let data = null;
         try {
             data = await resp.json();
@@ -234,16 +215,50 @@
         })[c]);
     }
 
+    let broadcastChannel = null;
+    try {
+        if (typeof BroadcastChannel === "function") {
+            broadcastChannel = new BroadcastChannel("requesty_realtime_sync");
+            broadcastChannel.addEventListener("message", (ev) => {
+                const payload = ev?.data || {};
+                window.dispatchEvent(new CustomEvent("requesty-data-sync", { detail: payload }));
+            });
+        }
+    } catch {
+        broadcastChannel = null;
+    }
+
+    function notificarCambioSistema(modulo = "all") {
+        const detail = { modulo, ts: Date.now() };
+        try {
+            if (broadcastChannel) broadcastChannel.postMessage(detail);
+        } catch {}
+        window.dispatchEvent(new CustomEvent("requesty-data-sync", { detail }));
+    }
+
     window.RequestyAPI = Object.freeze({
-        get: (route, params) => apiRequest(route, { method: "GET", params }),
-        post: (route, body, params) => apiRequest(route, { method: "POST", body, params }),
-        put: (route, body, params) => apiRequest(route, { method: "PUT", body, params }),
-        del: (route, body, params) => apiRequest(route, { method: "DELETE", body, params }),
+        get: (route, params, opts) => apiRequest(route, { method: "GET", params, ...(opts || {}) }),
+        post: async (route, body, params) => {
+            const res = await apiRequest(route, { method: "POST", body, params });
+            notificarCambioSistema(route);
+            return res;
+        },
+        put: async (route, body, params) => {
+            const res = await apiRequest(route, { method: "PUT", body, params });
+            notificarCambioSistema(route);
+            return res;
+        },
+        del: async (route, body, params) => {
+            const res = await apiRequest(route, { method: "DELETE", body, params });
+            notificarCambioSistema(route);
+            return res;
+        },
         cargarSesion: cargarSesionServidor,
         leerSesion,
         escaparHTML,
         obtenerCsrfToken,
-        buildApiUrl
+        buildApiUrl,
+        notificarCambioSistema
     });
 
     window.claveRol = claveRol;

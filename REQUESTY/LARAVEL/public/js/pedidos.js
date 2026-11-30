@@ -246,6 +246,8 @@
 
     function renderOrders() {
         const filtered = ordersData.filter((order) => {
+            const st = String(order.estado || "").toUpperCase();
+            if (st === "PAGADO" || st === "CANCELADO") return false;
             const canal = detectarCanal(order);
             const destino = order.numero_mesa ? `Mesa ${order.numero_mesa}` : (order.observaciones || "Mostrador");
             const searchable = `#${order.id_pedido} ${destino} ${order.cliente_nombre || ""} ${formatOrderItems(order.items)}`.toLocaleLowerCase("es");
@@ -972,18 +974,25 @@
     }
 
     let initializedWizard = false;
+    let syncingPedidos = false;
+
     async function cargarTodo(allowResetWizard = true) {
+        if (syncingPedidos) return;
+        syncingPedidos = true;
         try {
+            const needCatalog = allowResetWizard || !productosCache.length;
             const [resPed, resMesas, resProd, resInv] = await Promise.all([
-                window.RequestyAPI.get("api/pedidos"),
-                window.RequestyAPI.get("api/mesas"),
-                window.RequestyAPI.get("api/productos"),
-                window.RequestyAPI.get("api/inventario").catch(() => ({ ingredientes: [] }))
+                window.RequestyAPI.get("api/pedidos", null, { silent: !allowResetWizard }),
+                window.RequestyAPI.get("api/mesas", null, { silent: !allowResetWizard }),
+                needCatalog ? window.RequestyAPI.get("api/productos", null, { silent: !allowResetWizard }) : Promise.resolve({ productos: productosCache }),
+                needCatalog ? window.RequestyAPI.get("api/inventario", null, { silent: true }).catch(() => ({ ingredientes: inventarioCache })) : Promise.resolve({ ingredientes: inventarioCache })
             ]);
             ordersData = Array.isArray(resPed?.pedidos) ? resPed.pedidos : [];
             mesasCache = Array.isArray(resMesas?.mesas) ? resMesas.mesas : [];
-            productosCache = Array.isArray(resProd?.productos) ? resProd.productos : [];
-            inventarioCache = Array.isArray(resInv?.ingredientes) ? resInv.ingredientes : [];
+            if (needCatalog) {
+                productosCache = Array.isArray(resProd?.productos) ? resProd.productos : [];
+                inventarioCache = Array.isArray(resInv?.ingredientes) ? resInv.ingredientes : [];
+            }
             renderOrders();
 
             const urlParams = new URLSearchParams(window.location.search);
@@ -999,13 +1008,19 @@
             } else {
                 const prevTable = tableInput.value;
                 cargarMesasSelect(prevTable);
-                cargarProductosSelect();
-                if (currentWizardStep === 2) {
-                    renderizarCatalogoMenuPedido();
+                if (needCatalog) {
+                    cargarProductosSelect();
+                    if (currentWizardStep === 2) {
+                        renderizarCatalogoMenuPedido();
+                    }
                 }
             }
         } catch (err) {
-            document.getElementById("pedido-notificacion").textContent = err.message || "Error al consultar pedidos.";
+            if (allowResetWizard) {
+                document.getElementById("pedido-notificacion").textContent = err.message || "Error al consultar pedidos.";
+            }
+        } finally {
+            syncingPedidos = false;
         }
     }
 
@@ -1248,10 +1263,27 @@
 
     document.getElementById("btnNotifications")?.addEventListener("click", verNotificaciones);
 
+    window.addEventListener("requesty-data-sync", (ev) => {
+        const mod = String(ev?.detail?.modulo || "");
+        const recargarCat = mod.includes("productos") || mod.includes("inventario");
+        if (!document.hidden) {
+            if (recargarCat) {
+                productosCache = [];
+            }
+            cargarTodo(false);
+        }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) cargarTodo(false);
+    });
+
     if (window.RequestyAPI.leerSesion()) {
         cargarTodo(true);
     } else {
         window.addEventListener("requesty-sesion-lista", () => cargarTodo(true), { once: true });
     }
-    window.setInterval(() => cargarTodo(false), 12000);
+    window.setInterval(() => {
+        if (!document.hidden) cargarTodo(false);
+    }, 8000);
 })();

@@ -178,6 +178,28 @@ class Pedido extends BasePgModel
                 );
             }
 
+            if (in_array($estadoNorm, ['PAGADO', 'CANCELADO'], true) && !empty($pedido['id_mesa'])) {
+                $restantes = $this->fetchOne(
+                    "SELECT COUNT(*) AS cnt
+                       FROM pedido
+                      WHERE id_mesa = :mesa
+                        AND id_pedido <> :id
+                        AND estado IN ('PENDIENTE', 'EN_PREPARACION', 'LISTO', 'ENTREGADO')",
+                    [':mesa' => (int) $pedido['id_mesa'], ':id' => $id]
+                );
+                if ((int) ($restantes['cnt'] ?? 0) === 0) {
+                    $this->execute(
+                        "UPDATE mesa
+                            SET estado = 'DISPONIBLE',
+                                ocupantes_actuales = 0,
+                                hora_ocupacion = NULL,
+                                id_cliente_actual = NULL
+                          WHERE id_mesa = :mesa AND estado = 'OCUPADA'",
+                        [':mesa' => (int) $pedido['id_mesa']]
+                    );
+                }
+            }
+
             $this->commit();
 
             return $this->getById($id) ?? ['id_pedido' => $id, 'estado' => $estadoNorm];
