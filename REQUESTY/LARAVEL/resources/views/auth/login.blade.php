@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="app-base" content="{{ rtrim(url('/'), '/') }}">
+    <meta name="description" content="Inicia sesión en Requesty para gestionar pedidos, cocina KDS, mesas, caja e inventario de tu restaurante.">
+    <meta name="robots" content="{{ empty(request()->query()) ? 'index, follow' : 'noindex, nofollow, noarchive' }}">
+    <link rel="canonical" href="{{ url()->current() }}">
     <title>{{ $pageTitle ?? 'Requesty - Inicio de Sesión' }}</title>
-    <script src="{{ asset('js/theme.js') }}"></script>
+    <script src="{{ asset_bundle('core.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset_bundle('login.css') }}">
 </head>
 <body>
     <header class="auth-theme-header">
@@ -55,8 +57,11 @@
 
                 <form id="formLogin" method="POST" action="{{ url('/login') }}">
                     @csrf
-                    <input type="text" name="usuario" placeholder="Correo electrónico" id="usuario" required>
-                    <input type="password" name="contraseña" placeholder="Contraseña" id="contraseña" required>
+                    <input type="text" name="usuario" placeholder="Correo electrónico" id="usuario" autocomplete="email" required>
+                    <div class="password-wrap">
+                        <input type="password" name="contraseña" placeholder="Contraseña" id="contraseña" autocomplete="current-password" required>
+                        <button type="button" class="toggle-pass-btn" data-toggle-pass="contraseña" aria-label="Mostrar u ocultar contraseña"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+                    </div>
 
                     <div class="campo-recuerdame">
                         <input type="checkbox" id="checkbox_recuerdame" name="recuerdame">
@@ -78,6 +83,6 @@
             </section>
         </div>
     </main>
-    <script src="{{ asset('js/auth.js') }}"></script>
+    <script src="{{ asset_bundle('login.js') }}"></script>
 </body>
 </html>

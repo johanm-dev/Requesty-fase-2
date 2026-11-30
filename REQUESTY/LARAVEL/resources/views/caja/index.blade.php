@@ -158,7 +158,6 @@
     </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}"></script>
-<script src="{{ asset('js/caja.js') }}"></script>
+<script src="{{ asset_bundle('caja.js') }}"></script>
 </body>
 </html>

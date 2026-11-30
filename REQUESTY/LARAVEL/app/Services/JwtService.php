@@ -140,10 +140,20 @@ class JwtService
         if (!is_file($file)) {
             return false;
         }
-        $raw = file_get_contents($file);
-        $data = is_string($raw) ? json_decode($raw, true) : null;
+        $fp = fopen($file, 'c+');
+        if ($fp === false) {
+            return false;
+        }
+        $revoked = false;
+        if (flock($fp, LOCK_SH)) {
+            $raw = stream_get_contents($fp);
+            $data = is_string($raw) && $raw !== '' ? json_decode($raw, true) : null;
+            $revoked = is_array($data) && isset($data[$jti]) && (int) $data[$jti] > time();
+            flock($fp, LOCK_UN);
+        }
+        fclose($fp);
 
-        return is_array($data) && isset($data[$jti]) && (int) $data[$jti] > time();
+        return $revoked;
     }
 
     private static function b64UrlEncode(string $data): string

@@ -1,2 +1,33 @@
 User-agent: *
-Disallow:
+Allow: /$
+Allow: /inicio$
+Allow: /login$
+Allow: /registro$
+
+# Bloquear rutas privadas y API
+Disallow: /api/
+Disallow: /caja
+Disallow: /cocina
+Disallow: /pedidos
+Disallow: /inventario
+Disallow: /reportes
+Disallow: /cuentas
+Disallow: /mesas
+Disallow: /menu
+Disallow: /pqrs
+Disallow: /logout
+
+# Impedir rastreo e indexacion de paginacion y parametros de consulta en Google
+Disallow: /*?page=
+Disallow: /*?*page=
+Disallow: /*?per_page=
+Disallow: /*?*per_page=
+Disallow: /*?limit=
+Disallow: /*?*limit=
+Disallow: /*?offset=
+Disallow: /*?*offset=
+Disallow: /*?sort=
+Disallow: /*?filter=
+Disallow: /*?search=
+Disallow: /*?q=
+Disallow: /*?estado=

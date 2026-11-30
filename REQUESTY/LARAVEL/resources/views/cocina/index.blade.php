@@ -84,8 +84,6 @@
     </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}"></script>
-<script src="{{ asset('js/inventario.js') }}"></script>
-<script src="{{ asset('js/cocina.js') }}"></script>
+<script src="{{ asset_bundle('cocina.js') }}"></script>
 </body>
 </html>

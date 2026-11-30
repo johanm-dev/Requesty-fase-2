@@ -108,8 +108,6 @@
     </div>
 </dialog>
 
-<script src="{{ asset('js/auth.js') }}"></script>
-<script src="{{ asset('js/inventario.js') }}"></script>
-<script src="{{ asset('js/catalogo-cliente.js') }}"></script>
+<script src="{{ asset_bundle('menu.js') }}"></script>
 </body>
 </html>

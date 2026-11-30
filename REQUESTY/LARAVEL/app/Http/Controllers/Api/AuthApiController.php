@@ -24,6 +24,11 @@ class AuthApiController extends Controller
 
             $user = (new Usuario())->authenticate($email, $pass);
             if (!$user) {
+                error_log(sprintf(
+                    '[Requesty][AUTH_FAIL][API] correo=%s ip=%s',
+                    preg_replace('/[\r\n]+/', ' ', $email),
+                    (string) ($request->ip() ?? 'cli')
+                ));
                 throw new AuthException('Credenciales invalidas o cuenta inactiva.');
             }
 

@@ -13,6 +13,9 @@ class DtoValidator
         $data = null;
 
         if ($raw !== '' && trim($raw) !== '') {
+            if (strlen($raw) > 1048576) {
+                throw new DomainValidationException('El payload JSON excede el limite maximo permitido (1 MB).', 413);
+            }
             $decoded = json_decode($raw, true);
             if (!is_array($decoded) || json_last_error() !== JSON_ERROR_NONE) {
                 throw new DomainValidationException('Payload JSON malformado.', 400);
@@ -123,8 +126,13 @@ class DtoValidator
         if ($len < 8 || $len > 128) {
             return 'La contrasena debe tener entre 8 y 128 caracteres.';
         }
-        if (!preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-            return 'La contrasena debe incluir al menos una mayuscula, una minuscula y un numero.';
+        if (
+            !preg_match('/[A-Z]/', $password)
+            || !preg_match('/[a-z]/', $password)
+            || !preg_match('/[0-9]/', $password)
+            || !preg_match('/[^A-Za-z0-9]/', $password)
+        ) {
+            return 'La contrasena debe incluir mayuscula, minuscula, numero y caracter especial.';
         }
 
         return null;
@@ -170,5 +178,41 @@ class DtoValidator
         }
 
         return [$limit, $offset];
+    }
+
+    public static function requireDate(array $data, string $field): string
+    {
+        $val = self::requireString($data, $field, 10, 10);
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $val, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            throw new DomainValidationException("Formato de fecha invalido para {$field} (YYYY-MM-DD).");
+        }
+
+        return $val;
+    }
+
+    public static function validateSafeImageUrl(?string $url): ?string
+    {
+        if ($url === null) {
+            return null;
+        }
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return null;
+        }
+        if (preg_match('/[\x00-\x1F\x7F<>"\']/', $trimmed) === 1 || preg_match('/^(javascript|data|vbscript):/i', $trimmed) === 1) {
+            throw new DomainValidationException('URL de imagen no permitida.');
+        }
+        if (str_starts_with($trimmed, 'https://')) {
+            if (filter_var($trimmed, FILTER_VALIDATE_URL) === false) {
+                throw new DomainValidationException('URL HTTPS de imagen invalida.');
+            }
+
+            return $trimmed;
+        }
+        if (preg_match('#^/?(img|assets|storage)/[a-zA-Z0-9/_\-.]+$#', $trimmed) === 1 && !str_contains($trimmed, '..')) {
+            return $trimmed;
+        }
+
+        throw new DomainValidationException('Ruta de imagen no permitida; use ruta interna (/img/...) o HTTPS valido.');
     }
 }

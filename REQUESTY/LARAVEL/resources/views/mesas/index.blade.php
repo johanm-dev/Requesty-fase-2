@@ -155,7 +155,6 @@
 <div id="mesasBootData" hidden
      data-mesas="{{ json_encode(array_values($mesas ?? []), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}"
      data-puede-crear="{{ !empty($puedeCrearMesas) ? '1' : '0' }}"></div>
-<script src="{{ asset('js/auth.js') }}"></script>
-<script src="{{ asset('js/mesas.js') }}"></script>
+<script src="{{ asset_bundle('mesas.js') }}"></script>
 </body>
 </html>

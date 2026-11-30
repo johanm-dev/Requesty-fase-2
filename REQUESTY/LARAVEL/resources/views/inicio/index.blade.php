@@ -4,8 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Requesty: sistema web integral para gestión de restaurantes en tiempo real, mesas, comandas de cocina KDS, caja y facturación electrónica.">
+<meta name="robots" content="{{ empty(request()->query()) ? 'index, follow' : 'noindex, nofollow, noarchive' }}">
+<link rel="canonical" href="{{ url()->current() }}">
 <title>{{ $pageTitle ?? 'Requesty - Gestión inteligente para restaurantes' }}</title>
-    <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
+    <link rel="stylesheet" href="{{ asset_bundle('inicio.css') }}">
 </head>
 <body>
 
@@ -164,6 +167,6 @@
   <p class="copia">© {{ date('Y') }} Requesty. Ejemplo de diseño para el proyecto.</p>
 </footer>
 
-    <script src="{{ asset('assets/js/app.js') }}"></script>
+    <script src="{{ asset_bundle('inicio.js') }}"></script>
 </body>
 </html>

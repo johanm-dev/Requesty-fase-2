@@ -229,8 +229,6 @@
   </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}"></script>
-<script src="{{ asset('js/inventario.js') }}"></script>
-<script src="{{ asset('js/pedidos.js') }}"></script>
+<script src="{{ asset_bundle('pedidos.js') }}"></script>
 </body>
 </html>

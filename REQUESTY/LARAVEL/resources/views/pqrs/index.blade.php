@@ -64,7 +64,6 @@
   </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}"></script>
-<script src="{{ asset('js/pqrs.js') }}"></script>
+<script src="{{ asset_bundle('pqrs.js') }}"></script>
 </body>
 </html>

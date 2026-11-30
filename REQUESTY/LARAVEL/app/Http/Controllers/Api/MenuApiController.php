@@ -70,7 +70,7 @@ class MenuApiController extends Controller
                 'descripcion' => DtoValidator::optionalString($input, 'descripcion', 255),
                 'precio' => DtoValidator::requirePositiveAmount($input, 'precio', true),
                 'impuesto_porcentaje' => isset($input['impuesto_porcentaje']) ? DtoValidator::requirePositiveAmount($input, 'impuesto_porcentaje', true) : 8.00,
-                'imagen' => DtoValidator::optionalString($input, 'imagen', 255),
+                'imagen' => DtoValidator::validateSafeImageUrl(DtoValidator::optionalString($input, 'imagen', 255)),
                 'disponible' => array_key_exists('disponible', $input) ? (bool) $input['disponible'] : true,
                 'tiempo_preparacion' => DtoValidator::optionalInt($input, 'tiempo_preparacion', 0, 240) ?? 10,
                 'id_categoria' => DtoValidator::optionalInt($input, 'id_categoria'),
@@ -92,6 +92,9 @@ class MenuApiController extends Controller
                 'imagen', 'disponible', 'tiempo_preparacion', 'id_categoria', 'categoria', 'receta',
             ]);
             $idProd = DtoValidator::requireInt($input, 'id_producto');
+            if (array_key_exists('imagen', $input)) {
+                $input['imagen'] = DtoValidator::validateSafeImageUrl(DtoValidator::optionalString($input, 'imagen', 255));
+            }
             $updated = $prodModel->update($idProd, $input);
             ActivityLogger::record((int) $user['id'], "Actualizacion producto #{$idProd}", 'MENU', $request);
 
