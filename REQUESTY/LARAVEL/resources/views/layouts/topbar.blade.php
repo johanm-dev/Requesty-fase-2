@@ -142,20 +142,3 @@
         <img src="{{ asset('img/mascota2.gif') }}" alt="Cambiando de módulo..." class="rq-module-loader-gif">
     </div>
 </div>
-<<<<<<< HEAD
-=======
-<script>
-    (function () {
-        try {
-            if (/(?:^|; )rq_module_transition=1(?:;|$)/.test(document.cookie)) {
-                var loader = document.getElementById('rqModuleLoader');
-                if (loader) {
-                    loader.classList.add('active', 'instant');
-                }
-            }
-        } catch (e) {}
-    })();
-</script>
-
-<script src="{{ asset('js/sidebar.js') }}"></script>
->>>>>>> origin/Rama-Johan
