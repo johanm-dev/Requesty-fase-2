@@ -22,6 +22,10 @@
 .btn-primary,
 .btn-secundario,
 .btn-accion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
     border-radius: var(--radius-md);
     padding: 10px 16px;
     font: inherit;
@@ -189,18 +193,39 @@
 }
 
 .btn-accion {
-    padding: 6px 9px;
-    background: transparent;
+    padding: 7px 12px;
+    background: var(--color-highlight);
     color: var(--color-sidebar);
+    border: 1px solid var(--color-accent);
     font-size: var(--font-sm);
 }
 
 .btn-accion:hover {
-    background: var(--color-highlight);
+    background: var(--color-accent);
+    color: #FFFFFF;
+    transform: translateY(-1px);
 }
 
 .btn-accion.peligro {
+    background: rgba(141, 48, 48, 0.1);
     color: #8d3030;
+    border-color: rgba(141, 48, 48, 0.45);
+}
+
+.btn-accion.peligro:hover {
+    background: #8d3030;
+    color: #FFFFFF;
+}
+
+.btn-accion.activar {
+    background: rgba(19, 128, 92, 0.12);
+    color: #13805c;
+    border-color: rgba(19, 128, 92, 0.4);
+}
+
+.btn-accion.activar:hover {
+    background: #13805c;
+    color: #FFFFFF;
 }
 
 .sin-cuentas {

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
     <title>404 - Página no encontrada | Requesty</title>
     <script src="{{ asset('js/theme.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">

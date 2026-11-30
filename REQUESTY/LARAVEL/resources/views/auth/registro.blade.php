@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="app-base" content="{{ rtrim(url('/'), '/') }}">
+    <meta name="description" content="Crea tu cuenta de cliente en Requesty para consultar el menú digital, pedidos y solicitudes PQRS.">
+    <meta name="robots" content="{{ empty(request()->query()) ? 'index, follow' : 'noindex, nofollow, noarchive' }}">
+    <link rel="canonical" href="{{ url()->current() }}">
     <title>{{ $pageTitle ?? 'Registro - Requesty' }}</title>
     <script src="{{ asset('js/theme.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
@@ -53,35 +56,43 @@
         @csrf
         <div class="campo">
           <label for="nombre">Nombre completo *</label>
-          <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Perez Gonzales" required>
+          <input type="text" id="nombre" name="nombre" maxlength="100" autocomplete="name" placeholder="Ej: Juan Perez Gonzales" required>
         </div>
 
         <div class="campo">
           <label for="documento">Documento *</label>
-          <input type="text" id="documento" name="documento" placeholder="Ej: 1098765432" required>
+          <input type="text" id="documento" name="documento" inputmode="numeric" pattern="\d{6,15}" maxlength="15" autocomplete="off" placeholder="Ej: 1098765432" required>
         </div>
 
         <div class="campo">
           <label for="correo">Correo electrónico *</label>
-          <input type="email" id="correo" name="correo" placeholder="Ej: nombre@gmail.com" required>
+          <input type="email" id="correo" name="correo" maxlength="150" autocomplete="email" placeholder="Ej: nombre@gmail.com" required>
         </div>
 
         <div class="campo">
           <label for="telefono">Teléfono *</label>
-          <input type="tel" id="telefono" name="telefono" placeholder="Ej: 3XXXXXXXXX">
+          <input type="tel" id="telefono" name="telefono" inputmode="numeric" pattern="\d{7,15}" maxlength="15" autocomplete="tel" placeholder="Ej: 3001234567" required>
         </div>
 
         <div class="campo">
           <label for="contrasena">Contraseña *</label>
-          <input type="password" id="contrasena" name="contrasena" minlength="8" placeholder="Mínimo 8 caracteres (A-Z, a-z, 0-9)" required>
+          <div class="password-wrap">
+            <input type="password" id="contrasena" name="contrasena" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Mín. 8 chars (A-Z, a-z, 0-9 y símbolo)" required>
+            <button type="button" class="toggle-pass-btn" data-toggle-pass="contrasena" aria-label="Mostrar u ocultar contraseña"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+          </div>
+          <div class="password-strength" id="passwordStrengthWrap" aria-live="polite">
+            <div class="password-strength-track"><span id="passwordStrengthBar"></span></div>
+            <small id="passwordStrengthText"></small>
+          </div>
         </div>
 
         <div class="campo">
           <label for="confirmar_contrasena">Confirmar contraseña *</label>
-          <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" placeholder="Repite tu contraseña" required>
+          <div class="password-wrap">
+            <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" maxlength="128" autocomplete="new-password" placeholder="Repite tu contraseña" required>
+            <button type="button" class="toggle-pass-btn" data-toggle-pass="confirmar_contrasena" aria-label="Mostrar u ocultar confirmación"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+          </div>
         </div>
-
-        <input type="hidden" name="rol" value="Cliente">
 
         <div class="fila-botones-grandes">
           <button type="button" id="btnBorrarTodo" class="boton btn-secundario">Borrar</button>

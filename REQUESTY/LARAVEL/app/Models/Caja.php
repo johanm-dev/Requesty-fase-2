@@ -23,6 +23,38 @@ class Caja extends BasePgModel
         return $this->fetchOne('SELECT id_caja, id_cajero, estado FROM caja WHERE id_caja = :id LIMIT 1', [':id' => $idCaja]);
     }
 
+    public function findOpenByCashier(int $idCajero): ?array
+    {
+        return $this->fetchOne(
+            "SELECT id_caja, id_cajero, estado FROM caja WHERE id_cajero = :id AND estado = 'ABIERTA' LIMIT 1",
+            [':id' => $idCajero]
+        );
+    }
+
+    public function findPagoWithCaja(int $idPago): ?array
+    {
+        return $this->fetchOne(
+            'SELECT pg.id_pago, pg.id_pedido, pg.id_caja, pg.estado, pg.valor, c.id_cajero
+             FROM pago pg
+             JOIN caja c ON c.id_caja = pg.id_caja
+             WHERE pg.id_pago = :id
+             LIMIT 1',
+            [':id' => $idPago]
+        );
+    }
+
+    public function findPedidoForPago(int $idPedido): ?array
+    {
+        return $this->fetchOne(
+            "SELECT p.id_pedido, p.estado, p.total,
+                    COALESCE((SELECT SUM(pg.valor) FROM pago pg WHERE pg.id_pedido = p.id_pedido AND pg.estado = 'COMPLETADO'), 0)::NUMERIC(12,2) AS pagado
+             FROM pedido p
+             WHERE p.id_pedido = :id
+             LIMIT 1",
+            [':id' => $idPedido]
+        );
+    }
+
     public function abrir(int $idCajero, float $montoApertura, ?string $observaciones = null): array
     {
         $row = $this->fetchOne(

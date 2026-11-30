@@ -79,8 +79,8 @@
                 <td><span class="estado-cuenta ${activo ? "" : "inactivo"}">${esc(u.estado)}</span></td>
                 <td>${perms.length} de ${interfaces.length}</td>
                 <td><div class="acciones-cuenta">
-                    <button class="btn-accion" type="button" data-accion="editar" data-id="${Number(u.id_usuario)}">Editar</button>
-                    <button class="btn-accion ${activo ? "peligro" : ""}" type="button" data-accion="estado" data-id="${Number(u.id_usuario)}">${activo ? "Inactivar" : "Activar"}</button>
+                    <button class="btn-accion" type="button" data-accion="editar" data-id="${Number(u.id_usuario)}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar</button>
+                    <button class="btn-accion ${activo ? "peligro" : "activar"}" type="button" data-accion="estado" data-id="${Number(u.id_usuario)}"><i class="fa-solid ${activo ? "fa-user-slash" : "fa-user-check"}" aria-hidden="true"></i> ${activo ? "Inactivar" : "Activar"}</button>
                 </div></td>
             </tr>`;
         }).join("");

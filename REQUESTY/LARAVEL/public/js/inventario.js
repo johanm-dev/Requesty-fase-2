@@ -68,7 +68,7 @@
                         <td><span class="estado-inventario ${agotado || bajo ? "alerta" : ""}">${estadoTxt}</span></td>
                         <td>Según receta BD</td>
                         <td>${platos}</td>
-                        <td><button type="button" class="boton-secundario" data-editar-insumo="${Number(ins.id_ingrediente)}">Actualizar / Ajustar</button></td>
+                        <td><button type="button" class="boton-secundario" data-editar-insumo="${Number(ins.id_ingrediente)}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Actualizar / Ajustar</button></td>
                     </tr>`;
                 }).join("");
             }
@@ -114,7 +114,7 @@
             idEditando = null;
             formulario.reset();
             if (campoUnidad) campoUnidad.disabled = false;
-            if (botonGuardar) botonGuardar.textContent = "Registrar insumo";
+            if (botonGuardar) botonGuardar.innerHTML = '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Registrar insumo';
             if (botonCancelar) botonCancelar.hidden = true;
         }
 
@@ -174,7 +174,7 @@
                 campoUnidad.value = insumo.unidad_medida;
                 campoUnidad.disabled = true;
             }
-            if (botonGuardar) botonGuardar.textContent = "Guardar ajuste";
+            if (botonGuardar) botonGuardar.innerHTML = '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar ajuste';
             if (botonCancelar) botonCancelar.hidden = false;
             campoStock?.focus();
         });

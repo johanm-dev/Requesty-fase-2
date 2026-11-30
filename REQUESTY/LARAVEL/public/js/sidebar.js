@@ -245,6 +245,10 @@
 
         if (confirmLogoutBtn) {
             confirmLogoutBtn.addEventListener("click", function (e) {
+                const form = confirmLogoutBtn.closest("form");
+                if (form) {
+                    return;
+                }
                 e.preventDefault();
                 window.location.href = confirmLogoutBtn.getAttribute("href") || "/logout";
             });

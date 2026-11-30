@@ -18,13 +18,13 @@
                     <input type="date" id="startDate" class="date-input">
                     <input type="date" id="endDate" class="date-input">
                     <div class="filters-actions">
-                        <button type="button" class="generate-btn" id="btn-generar-reporte">Generar y guardar reporte</button>
-                        <button type="button" class="menu-btn" id="btn-exportar-csv">Exportar CSV</button>
-                        <button class="pqrs-btn" id="btn-ver-pqrs" type="button">Ver PQRS</button>
-                        <button class="menu-btn" id="btn-administrar-menu" type="button" data-admin-only hidden>Administrar menú</button>
-                        <button class="menu-btn" id="btn-administrar-inventario" type="button" data-admin-only hidden>Gestionar inventario</button>
-                        <button class="menu-btn" id="btn-ver-cuentas" type="button" data-admin-only hidden>Cuentas del personal</button>
-                        <button class="menu-btn" id="btn-ver-asistencia" type="button" data-admin-only hidden>Asistencia y Auditoría</button>
+                        <button type="button" class="generate-btn" id="btn-generar-reporte"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> Generar y guardar reporte</button>
+                        <button type="button" class="menu-btn" id="btn-exportar-csv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exportar CSV</button>
+                        <button class="pqrs-btn" id="btn-ver-pqrs" type="button"><i class="fa-solid fa-comments" aria-hidden="true"></i> Ver PQRS</button>
+                        <button class="menu-btn" id="btn-administrar-menu" type="button" data-admin-only hidden><i class="fa-solid fa-utensils" aria-hidden="true"></i> Administrar menú</button>
+                        <button class="menu-btn" id="btn-administrar-inventario" type="button" data-admin-only hidden><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Gestionar inventario</button>
+                        <button class="menu-btn" id="btn-ver-cuentas" type="button" data-admin-only hidden><i class="fa-solid fa-users-gear" aria-hidden="true"></i> Cuentas del personal</button>
+                        <button class="menu-btn" id="btn-ver-asistencia" type="button" data-admin-only hidden><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i> Asistencia y Auditoría</button>
                     </div>
                 </div>
 
@@ -81,8 +81,8 @@
                 <div class="page-header encabezado-menu">
                     <h1 class="page-title">Administrar menú</h1>
                     <div class="acciones-encabezado-menu">
-                        <button type="button" id="guardar-imagenes-carpeta" class="boton-secundario">Guardar imágenes en img/tarjeta</button>
-                        <button type="button" id="btn-volver-reportes" class="boton-secundario">Volver a reportes</button>
+                        <button type="button" id="guardar-imagenes-carpeta" class="boton-secundario"><i class="fa-solid fa-images" aria-hidden="true"></i> Guardar imágenes en img/tarjeta</button>
+                        <button type="button" id="btn-volver-reportes" class="boton-secundario"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a reportes</button>
                     </div>
                 </div>
 
@@ -101,7 +101,7 @@
                             <label class="campo-opcion-imagen"><input id="imagen-activa" type="checkbox" checked> Mostrar imagen en el menú</label>
                             <div class="campo campo-ingredientes"><label for="ingredientes">Ingredientes (separados por coma)</label><textarea id="ingredientes" required placeholder="Pasta, salsa, queso parmesano"></textarea></div>
                             <div class="campo campo-ingredientes"><label for="receta">Cantidad por plato de cada ingrediente</label><textarea id="receta" required placeholder="Pasta: 150, salsa: 50"></textarea><small>Registra cada cantidad por porción en gramos, mililitros o unidades. El stock del inventario debe usar la misma unidad.</small></div>
-                            <div class="acciones-formulario"><button type="submit" id="guardar-producto">Agregar producto</button><button type="button" id="cancelar-edicion" class="boton-secundario oculto">Cancelar edición</button></div>
+                            <div class="acciones-formulario"><button type="submit" id="guardar-producto"><i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar producto</button><button type="button" id="cancelar-edicion" class="boton-secundario oculto"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cancelar edición</button></div>
                         </div>
                         <p id="mensaje-menu" class="mensaje-menu" aria-live="polite"></p>
                         <p id="mensaje-menu-stock" class="mensaje-menu" aria-live="polite"></p>
@@ -127,7 +127,7 @@
             <section id="vista-inventario" class="oculto">
                 <div class="page-header encabezado-menu">
                     <h1 class="page-title">Control de existencias e insumos</h1>
-                    <button type="button" id="btn-volver-inventario" class="boton-secundario">Volver a reportes</button>
+                    <button type="button" id="btn-volver-inventario" class="boton-secundario"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a reportes</button>
                 </div>
                 <p class="descripcion-inventario">Los movimientos del Kardex son inmutables (entradas, salidas, mermas y ajustes). Los sólidos se registran en gramos (g), los líquidos en litros (L) y las piezas en unidades.</p>
                 <form id="formulario-inventario" class="panel formulario-inventario">
@@ -136,8 +136,8 @@
                     <div class="campo"><label for="stock-insumo">Cantidad disponible / movimiento</label><input id="stock-insumo" type="number" min="0" step="0.001" required value="100"></div>
                     <div class="campo"><label for="minimo-insumo">Nivel mínimo</label><input id="minimo-insumo" type="number" min="0" step="0.001" required value="20"></div>
                     <div class="acciones-formulario">
-                        <button type="submit" id="guardar-insumo">Registrar insumo</button>
-                        <button type="button" id="cancelar-edicion-insumo" class="boton-secundario" hidden>Cancelar</button>
+                        <button type="submit" id="guardar-insumo"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Registrar insumo</button>
+                        <button type="button" id="cancelar-edicion-insumo" class="boton-secundario" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cancelar</button>
                     </div>
                 </form>
                 <p id="mensaje-inventario" class="mensaje-menu" aria-live="polite"></p>
@@ -163,7 +163,7 @@
             <div id="vista-pqrs" class="pqrs-section oculto">
                 <div class="page-header list-header">
                     <h1 class="page-title">PQRS registrados</h1>
-                    <button type="button" id="btn-volver-reportes-pqrs" class="boton-secundario">Volver a reportes</button>
+                    <button type="button" id="btn-volver-reportes-pqrs" class="boton-secundario"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a reportes</button>
                 </div>
 
                 <section class="card list-card">
@@ -222,9 +222,9 @@
                         <p class="eyebrow">ADMINISTRACIÓN</p>
                         <h1 class="page-title">Cuentas del personal</h1>
                     </div>
-                    <div style="display: flex; gap: 10px; align-items: center;">
-                        <button class="boton-secundario" id="btn-volver-cuentas-top" type="button">Volver a reportes</button>
-                        <button class="btn-primary" id="nuevaCuenta" type="button">＋ Nueva cuenta</button>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <button class="boton-secundario" id="btn-volver-cuentas-top" type="button"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a reportes</button>
+                        <button class="btn-primary" id="nuevaCuenta" type="button"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Nueva cuenta</button>
                     </div>
                 </header>
 
@@ -247,16 +247,16 @@
                         <p id="sinCuentas" class="sin-cuentas" hidden>No hay cuentas que coincidan con la búsqueda.</p>
                     </div>
                 </section>
-                <button type="button" id="volver-reportes-cuentas" class="btn-secundario">Volver a reportes</button>
+                <button type="button" id="volver-reportes-cuentas" class="btn-secundario"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a reportes</button>
             </section>
 
             <!-- ========== VISTA 6: ASISTENCIA Y AUDITORÍA ========== -->
             <section id="vista-asistencia" class="oculto cuentas-content">
                 <div class="page-header encabezado-menu">
                     <h1 class="page-title">Control de Asistencia y Auditoría</h1>
-                    <div style="display:flex; gap:8px;">
-                        <button type="button" id="btn-marcar-entrada" class="btn-primary">Marcar entrada</button>
-                        <button type="button" id="btn-volver-asistencia" class="boton-secundario">Volver a reportes</button>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="btn-marcar-entrada" class="btn-primary"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Marcar entrada</button>
+                        <button type="button" id="btn-volver-asistencia" class="boton-secundario"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a reportes</button>
                     </div>
                 </div>
                 <p id="mensaje-asistencia" class="mensaje-menu" aria-live="polite"></p>
@@ -308,7 +308,7 @@
         </div>
 
         <div class="modal-footer">
-            <button type="button" id="modal-guardar" class="btn btn-primary">Guardar cambios</button>
+            <button type="button" id="modal-guardar" class="btn btn-primary"><i class="fa-solid fa-check" aria-hidden="true"></i> Guardar cambios</button>
         </div>
     </div>
 </div>
@@ -343,8 +343,8 @@
         </fieldset>
         <p id="mensajeCuenta" class="mensaje-cuenta" aria-live="polite"></p>
         <footer class="modal-acciones">
-            <button class="btn-secundario" id="cancelarCuenta" type="button">Cancelar</button>
-            <button class="btn-primary" type="submit">Guardar cuenta</button>
+            <button class="btn-secundario" id="cancelarCuenta" type="button"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cancelar</button>
+            <button class="btn-primary" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar cuenta</button>
         </footer>
     </form>
 </dialog>

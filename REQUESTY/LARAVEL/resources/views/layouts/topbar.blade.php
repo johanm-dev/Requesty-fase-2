@@ -105,9 +105,12 @@
         <p class="rq-modal-message">¿Estás seguro de que deseas salir del sistema <strong>Requesty</strong>?</p>
         <div class="rq-modal-actions">
             <button type="button" class="rq-btn-secondary" id="btnCancelLogout">Cancelar</button>
-            <a href="{{ url('/logout') }}" class="rq-btn-danger" id="btnConfirmLogout">
-                <i class="fa-solid fa-right-from-bracket"></i> Sí, cerrar sesión
-            </a>
+            <form method="POST" action="{{ url('/logout') }}" style="display:inline;margin:0;">
+                @csrf
+                <button type="submit" class="rq-btn-danger" id="btnConfirmLogout">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sí, cerrar sesión
+                </button>
+            </form>
         </div>
     </div>
 </div>

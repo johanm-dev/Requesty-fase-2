@@ -228,8 +228,8 @@
                 <p class="precio">${formatoDinero(p.precio)}</p>
                 <p class="estado-producto ${claseEstado}">${esc(estadoProducto)}</p>
                 <div class="acciones-producto">
-                    <button type="button" class="editar" data-accion="editar" data-id="${Number(p.id_producto)}">Editar</button>
-                    <button type="button" class="boton-secundario" data-accion="estado" data-id="${Number(p.id_producto)}">${p.disponible ? "Inactivar" : "Activar"}</button>
+                    <button type="button" class="editar" data-accion="editar" data-id="${Number(p.id_producto)}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar</button>
+                    <button type="button" class="boton-secundario" data-accion="estado" data-id="${Number(p.id_producto)}"><i class="fa-solid ${p.disponible ? "fa-eye-slash" : "fa-eye"}" aria-hidden="true"></i> ${p.disponible ? "Inactivar" : "Activar"}</button>
                 </div>
             </article>`;
         }).join("") : "<p>No hay productos en esta categoría.</p>";
@@ -277,7 +277,7 @@
             }
             productoEditandoId = null;
             document.getElementById("formulario-producto").reset();
-            document.getElementById("guardar-producto").textContent = "Agregar producto";
+            document.getElementById("guardar-producto").innerHTML = '<i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar producto';
             document.getElementById("cancelar-edicion").classList.add("oculto");
             await cargarMenuAdmin();
         } catch (err) {
@@ -299,7 +299,7 @@
             document.getElementById("imagen-producto").value = prod.imagen || "";
             document.getElementById("ingredientes").value = (prod.ingredientes || []).join(", ");
             document.getElementById("receta").value = (prod.receta || []).map((r) => `${r.nombre}: ${r.cantidad}`).join(", ");
-            document.getElementById("guardar-producto").textContent = "Guardar cambios";
+            document.getElementById("guardar-producto").innerHTML = '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar cambios';
             document.getElementById("cancelar-edicion").classList.remove("oculto");
         }
         if (btn.dataset.accion === "estado") {
@@ -311,7 +311,7 @@
     document.getElementById("cancelar-edicion")?.addEventListener("click", () => {
         productoEditandoId = null;
         document.getElementById("formulario-producto").reset();
-        document.getElementById("guardar-producto").textContent = "Agregar producto";
+        document.getElementById("guardar-producto").innerHTML = '<i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar producto';
         document.getElementById("cancelar-edicion").classList.add("oculto");
     });
 

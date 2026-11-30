@@ -16,10 +16,20 @@ class RequestyWebAuth
             return redirect('/login');
         }
 
+        $userRole = strtoupper(trim((string) ($user['rol'] ?? '')));
+
         if (!empty($roles)) {
-            $userRole = strtoupper(trim((string) ($user['rol'] ?? '')));
             $normalized = array_map(static fn (string $r) => strtoupper(trim($r)), $roles);
             if (!in_array($userRole, $normalized, true)) {
+                throw new ForbiddenException('Tu rol no tiene autorizacion para este modulo.');
+            }
+        }
+
+        $routeName = (string) ($request->route()?->getName() ?? '');
+        $modulo = in_array($routeName, ['cuentas', 'inventario'], true) ? 'reportes' : $routeName;
+        if ($modulo !== '') {
+            $permisos = (array) config('requesty.permisos_por_rol.' . strtolower($userRole), []);
+            if (!in_array($modulo, $permisos, true)) {
                 throw new ForbiddenException('Tu rol no tiene autorizacion para este modulo.');
             }
         }

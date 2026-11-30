@@ -10,18 +10,33 @@ class SecurityHeadersMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $method = strtoupper($request->getMethod());
+        if (in_array($method, ['TRACE', 'TRACK'], true)) {
+            return $this->withSecurityHeaders($request, response('Method Not Allowed', 405), null);
+        }
+
+        $rawUri = (string) ($request->server('REQUEST_URI') ?? $request->getRequestUri());
+        $decodedUri = rawurldecode($rawUri);
+        if (str_contains($decodedUri, '..') || str_contains($decodedUri, "\0") || preg_match('/(<script|javascript:|vbscript:)/i', $decodedUri) === 1) {
+            $resp = ($request->is('api/*') || $request->expectsJson())
+                ? response()->json(['success' => false, 'code' => 'BAD_REQUEST', 'message' => 'URL o parametros no permitidos.'], 400)
+                : response('<h1>Error 400</h1><p>Solicitud o URL no permitida.</p>', 400);
+
+            return $this->withSecurityHeaders($request, $resp, null);
+        }
+
         $origin = (string) $request->headers->get('Origin', '');
         $allowed = (array) config('requesty.cors_allowed_origins', []);
         $corsAllowed = $origin !== '' && in_array($origin, $allowed, true);
 
-        if ($origin !== '' && !$corsAllowed && strtoupper($request->getMethod()) === 'OPTIONS') {
+        if ($origin !== '' && !$corsAllowed && $method === 'OPTIONS') {
             return $this->withSecurityHeaders($request, response()->json([
                 'success' => false,
                 'message' => 'Origen CORS no permitido',
             ], 403), null);
         }
 
-        if (strtoupper($request->getMethod()) === 'OPTIONS') {
+        if ($method === 'OPTIONS') {
             return $this->withSecurityHeaders($request, response('', 204), $corsAllowed ? $origin : null);
         }
 
@@ -43,11 +58,24 @@ class SecurityHeadersMiddleware
 
         $response->headers->set(
             'Content-Security-Policy',
-            "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data: https:; frame-ancestors 'none'; base-uri 'self'"
+            "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         );
         $response->headers->set('Referrer-Policy', 'no-referrer');
         $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
-        $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', '0');
+
+        $path = '/' . ltrim($request->path(), '/');
+        $hasQuery = !empty($request->query());
+        $isPublicClean = in_array($path, ['/', '/inicio', '/login', '/registro'], true) && !$hasQuery;
+        $response->headers->set(
+            'X-Robots-Tag',
+            $isPublicClean ? 'index, follow' : 'noindex, nofollow, noarchive, nosnippet'
+        );
+        if ($hasQuery && !$request->is('api/*')) {
+            $response->headers->set('Link', '<' . $request->url() . '>; rel="canonical"');
+        }
 
         if ($allowedOrigin !== null) {
             $response->headers->set('Access-Control-Allow-Origin', $allowedOrigin);

@@ -126,6 +126,15 @@ class Pedido extends BasePgModel
     public function updateStatus(int $id, string $estado, ?int $actorUserId = null): array
     {
         $estadoNorm = strtoupper(trim($estado));
+        $allowedTransitions = [
+            'PENDIENTE' => ['EN_PREPARACION', 'LISTO', 'CANCELADO'],
+            'EN_PREPARACION' => ['LISTO', 'CANCELADO'],
+            'LISTO' => ['ENTREGADO', 'CANCELADO'],
+            'ENTREGADO' => ['PAGADO', 'CANCELADO'],
+            'PAGADO' => [],
+            'CANCELADO' => [],
+        ];
+
         $this->beginTransaction();
         try {
             $pedido = $this->fetchOne('SELECT * FROM pedido WHERE id_pedido = :id FOR UPDATE', [':id' => $id]);
@@ -133,15 +142,28 @@ class Pedido extends BasePgModel
                 throw new DomainValidationException('Pedido no encontrado.');
             }
 
-            $estadoPrevio = (string) $pedido['estado'];
+            $estadoPrevio = strtoupper(trim((string) $pedido['estado']));
+            $allowedNext = $allowedTransitions[$estadoPrevio] ?? [];
+            if (!in_array($estadoNorm, $allowedNext, true)) {
+                throw new \App\Exceptions\DomainConflictException(
+                    "Transicion de estado no permitida: {$estadoPrevio} -> {$estadoNorm}."
+                );
+            }
+
+            if ($estadoPrevio === 'PENDIENTE' && $estadoNorm === 'LISTO') {
+                $this->execute(
+                    "UPDATE pedido SET estado = 'EN_PREPARACION' WHERE id_pedido = :id",
+                    [':id' => $id]
+                );
+                $this->deductInventoryForOrder($id, $actorUserId ?? (int) $pedido['id_mesero']);
+            } elseif ($estadoPrevio === 'PENDIENTE' && $estadoNorm === 'EN_PREPARACION') {
+                $this->deductInventoryForOrder($id, $actorUserId ?? (int) $pedido['id_mesero']);
+            }
+
             $this->execute(
                 'UPDATE pedido SET estado = :estado WHERE id_pedido = :id',
                 [':estado' => $estadoNorm, ':id' => $id]
             );
-
-            if ($estadoPrevio === 'PENDIENTE' && $estadoNorm === 'EN_PREPARACION') {
-                $this->deductInventoryForOrder($id, $actorUserId ?? (int) $pedido['id_mesero']);
-            }
 
             if ($estadoNorm === 'LISTO') {
                 $mesaTxt = $pedido['id_mesa'] ? " (Mesa #{$pedido['id_mesa']})" : '';
@@ -220,13 +242,16 @@ class Pedido extends BasePgModel
         foreach ($items as $item) {
             $idProd = (int) ($item['id_producto'] ?? 0);
             $cant = (int) ($item['cantidad'] ?? 0);
-            if ($idProd <= 0 || $cant <= 0) {
-                throw new DomainValidationException('Cada item requiere id_producto y cantidad positivos.');
+            if ($idProd <= 0 || $cant <= 0 || $cant > 100) {
+                throw new DomainValidationException('Cada item requiere id_producto valido y cantidad entre 1 y 100.');
             }
             $stmtProd->execute([':id' => $idProd]);
             $prod = $stmtProd->fetch();
             if (!$prod) {
                 throw new DomainValidationException("Producto {$idProd} no existe.");
+            }
+            if (empty($prod['disponible'])) {
+                throw new DomainValidationException("El producto {$idProd} no esta disponible actualmente.");
             }
             $stmtDet->execute([
                 ':id_pedido' => $idPedido,

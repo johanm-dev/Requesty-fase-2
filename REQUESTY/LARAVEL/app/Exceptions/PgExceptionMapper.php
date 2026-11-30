@@ -22,9 +22,9 @@ class PgExceptionMapper
             return [403, 'FORBIDDEN', $e->getMessage()];
         }
         if ($e instanceof DomainValidationException) {
-            $status = in_array($e->getCode(), [400, 422], true) ? $e->getCode() : 422;
+            $status = in_array($e->getCode(), [400, 413, 422], true) ? $e->getCode() : 422;
 
-            return [$status, 'VALIDATION_ERROR', $e->getMessage()];
+            return [$status, $status === 413 ? 'PAYLOAD_TOO_LARGE' : 'VALIDATION_ERROR', $e->getMessage()];
         }
         if ($e instanceof DomainConflictException) {
             return [409, 'BUSINESS_CONFLICT', $e->getMessage()];

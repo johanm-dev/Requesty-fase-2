@@ -513,3 +513,34 @@ main {
         font-size: 32px;
     }
 }
+
+.password-wrap {
+    grid-area: contraseña;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-wrap input {
+    width: 100%;
+    padding-right: 42px;
+}
+
+.toggle-pass-btn {
+    position: absolute;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: #777777;
+    cursor: pointer;
+    padding: 6px;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toggle-pass-btn:hover {
+    color: #C99B45;
+}

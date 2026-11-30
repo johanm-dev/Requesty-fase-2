@@ -244,7 +244,27 @@
     const paginaActual = document.body?.dataset?.page;
     if (paginaActual) {
         protegerPagina(paginaActual);
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
     }
+
+    // Mostrar u ocultar contraseña en login y registro
+    document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-toggle-pass");
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            const icon = btn.querySelector("i");
+            if (icon) {
+                icon.className = show ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+            }
+        });
+    });
 
     // Efecto táctil ("hundirse") y onda al hacer clic en los botones del login y registro
     document.querySelectorAll("#registro .boton, .seccion-formulario .boton, .boton, .btn-primario, .btn-secundario").forEach((boton) => {
