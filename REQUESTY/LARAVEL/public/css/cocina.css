@@ -757,7 +757,36 @@
 
 @media (max-width: 680px) {
     .libreta-comanda {
-        flex: 0 0 220px;
-        width: 220px;
+        flex: 0 0 240px;
+        width: 240px;
+    }
+
+    .cocina-resumen {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .cocina-filtro-mesas-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .filtro-mesas-label {
+        border-right: none;
+        border-bottom: 1px solid rgba(201, 155, 69, 0.25);
+        padding-right: 0;
+        padding-bottom: 6px;
+    }
+
+    .filtro-mesas-lista {
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .btn-filtro-mesa,
+    .btn-cocina-secundario {
+        min-height: 42px;
     }
 }

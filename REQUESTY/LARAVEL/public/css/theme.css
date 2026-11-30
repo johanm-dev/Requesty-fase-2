@@ -835,6 +835,7 @@ main > header nav button:hover,
 .filter-btn.active,
 .tab-btn.active,
 .catalogo-filtros button.active,
+.catalogo-filtros button.activo,
 main > header nav button.active {
     background: linear-gradient(135deg, #8A3539 0%, #6E262B 100%) !important;
     border-color: var(--palette-gold, #C99B45) !important;
@@ -938,7 +939,9 @@ main > header nav button.active {
     border: 1.5px solid rgba(201, 155, 69, 0.32) !important;
     border-radius: 14px !important;
     box-shadow: 0 6px 20px rgba(31, 17, 22, 0.06) !important;
-    overflow: hidden !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
 }
 
 .orders-table,
@@ -1097,6 +1100,7 @@ main > header nav button.active {
 :root[data-theme="dark"] .filter-btn.active,
 :root[data-theme="dark"] .tab-btn.active,
 :root[data-theme="dark"] .catalogo-filtros button.active,
+:root[data-theme="dark"] .catalogo-filtros button.activo,
 :root[data-theme="dark"] main > header nav button.active {
     background: linear-gradient(135deg, #8A3539 0%, #6E262B 100%) !important;
     border-color: var(--palette-gold, #E4B353) !important;

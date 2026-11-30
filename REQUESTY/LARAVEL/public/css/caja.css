@@ -316,6 +316,10 @@ code {
 }
 
 /* MENSAJES */
+.mensaje-venta:empty {
+    display: none;
+}
+
 .mensaje-venta {
     margin: 12px 0 18px;
     min-height: 22px;
@@ -515,9 +519,31 @@ footer p {
 
     main > header nav {
         flex-direction: column;
+        width: 100%;
     }
 
     main > header nav button {
         width: 100%;
+        min-height: 44px;
+        justify-content: center;
+    }
+
+    .select-wrapper {
+        flex-wrap: wrap;
+    }
+
+    .select-wrapper select {
+        min-width: 0;
+        flex: 1 1 180px;
+    }
+
+    .select-wrapper button,
+    .btn-cobrar,
+    .btn-action {
+        min-height: 44px;
+    }
+
+    .card > div {
+        overflow-x: auto;
     }
 }

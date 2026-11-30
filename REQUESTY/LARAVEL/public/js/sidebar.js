@@ -270,25 +270,97 @@
         if (!toggle) return;
 
         const root = document.documentElement;
+        const navbar = document.getElementById("appTopNavbar");
+        const mobileMq = window.matchMedia("(max-width: 768px)");
+        const mobileIcon = toggle.querySelector(".nav-toggle-icon-mobile");
+        const txt = toggle.querySelector(".nav-toggle-text");
+
+        function isMobile() {
+            return mobileMq.matches;
+        }
+
+        function updateMobileUi(open) {
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+            toggle.title = open ? "Cerrar menú" : "Abrir menú";
+            if (mobileIcon) {
+                mobileIcon.classList.toggle("fa-bars", !open);
+                mobileIcon.classList.toggle("fa-xmark", open);
+            }
+        }
+
+        function setMobileExpanded(open) {
+            const next = Boolean(open);
+            root.classList.toggle("mobile-nav-open", next);
+            if (isMobile()) {
+                updateMobileUi(next);
+            }
+        }
 
         function setExpanded(expanded, persist) {
             root.classList.toggle("nav-expanded", expanded);
             root.classList.toggle("sidebar-collapsed", !expanded);
-            toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
-            toggle.setAttribute("aria-label", expanded ? "Ocultar menú" : "Expandir menú");
-            toggle.title = expanded ? "Ocultar menú" : "Expandir menú";
-            const txt = toggle.querySelector(".nav-toggle-text");
-            if (txt) txt.textContent = expanded ? "Ocultar menú" : "Expandir menú";
+            if (!isMobile()) {
+                toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+                toggle.setAttribute("aria-label", expanded ? "Ocultar menú" : "Expandir menú");
+                toggle.title = expanded ? "Ocultar menú" : "Expandir menú";
+                if (txt) txt.textContent = expanded ? "Ocultar menú" : "Expandir menú";
+            }
 
             if (persist) {
                 setCookie(COOKIE_SIDEBAR, expanded ? "0" : "1", 31536000);
             }
         }
 
-        setExpanded(root.classList.contains("nav-expanded"), false);
+        function syncToggleState() {
+            if (isMobile()) {
+                updateMobileUi(root.classList.contains("mobile-nav-open"));
+            } else {
+                root.classList.remove("mobile-nav-open");
+                setExpanded(root.classList.contains("nav-expanded"), false);
+            }
+        }
+
+        root.classList.remove("mobile-nav-open");
+        syncToggleState();
+
         toggle.addEventListener("click", function () {
-            setExpanded(!root.classList.contains("nav-expanded"), true);
+            if (isMobile()) {
+                setMobileExpanded(!root.classList.contains("mobile-nav-open"));
+            } else {
+                setExpanded(!root.classList.contains("nav-expanded"), true);
+            }
         });
+
+        if (navbar) {
+            navbar.querySelectorAll(".top-nav-menu .nav-btn, .top-nav-brand, #btnTopbarLogout").forEach(function (item) {
+                item.addEventListener("click", function () {
+                    if (isMobile()) {
+                        setMobileExpanded(false);
+                    }
+                });
+            });
+        }
+
+        document.addEventListener("click", function (event) {
+            if (!isMobile() || !root.classList.contains("mobile-nav-open")) return;
+            if (navbar && !navbar.contains(event.target)) {
+                setMobileExpanded(false);
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && isMobile() && root.classList.contains("mobile-nav-open")) {
+                setMobileExpanded(false);
+                toggle.focus();
+            }
+        });
+
+        if (typeof mobileMq.addEventListener === "function") {
+            mobileMq.addEventListener("change", syncToggleState);
+        } else if (typeof mobileMq.addListener === "function") {
+            mobileMq.addListener(syncToggleState);
+        }
     }
 
     function initModuleTransition() {
