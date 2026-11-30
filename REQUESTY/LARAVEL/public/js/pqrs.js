@@ -59,13 +59,13 @@
                 return;
             }
             listaContenedor.innerHTML = lista.map((item) => `
-                <article style="padding:12px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:10px;">
-                    <div style="display:flex; justify-content:space-between; gap:8px;">
+                <article style="padding:12px 14px; border:1.5px solid var(--color-highlight); background:var(--color-bg-primary); color:var(--color-sidebar); border-radius:10px; margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
                         <strong>#${Number(item.id_pqrs)} · ${window.RequestyAPI.escaparHTML(item.tipo)}</strong>
-                        <span>${window.RequestyAPI.escaparHTML(item.estado)}</span>
+                        <span style="padding:3px 10px; border-radius:999px; background:var(--color-highlight); color:var(--color-sidebar); font-size:12px; font-weight:700;">${window.RequestyAPI.escaparHTML(item.estado)}</span>
                     </div>
-                    <p style="margin:6px 0;">${window.RequestyAPI.escaparHTML(item.descripcion)}</p>
-                    <small>${window.RequestyAPI.escaparHTML(item.cliente_nombre || "Cliente")} · ${new Date(item.fecha).toLocaleString("es-CO")}</small>
+                    <p style="margin:6px 0; color:var(--color-sidebar);">${window.RequestyAPI.escaparHTML(item.descripcion)}</p>
+                    <small style="color:var(--color-accent-dark);">${window.RequestyAPI.escaparHTML(item.cliente_nombre || "Cliente")} · ${new Date(item.fecha).toLocaleString("es-CO")}</small>
                 </article>
             `).join("");
         } catch (err) {

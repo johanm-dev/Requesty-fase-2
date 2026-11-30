@@ -303,7 +303,7 @@
                             const irCaja = pendientePago
                                 ? `<a class="seguimiento-ir-caja" href="/caja?pedido=${Number(ped.id_pedido)}">Ir a caja para pagar</a>`
                                 : "";
-                            return `<article class="seguimiento-pedido"><strong>Pedido #${Number(ped.id_pedido)}</strong><span>Mesa ${esc(ped.numero_mesa || "—")} · $${formatearPrecio(ped.total)}</span><span class="seguimiento-estado">${esc(est)}</span>${irCaja}</article>`;
+                            return `<article class="seguimiento-pedido"><strong>Pedido #${Number(ped.id_pedido)}</strong><span>Mesa ${esc(ped.numero_mesa || "—")} · $${formatearPrecio(ped.total)}</span><span class="seguimiento-estado ${est === "Listo para servir" ? "estado-listo" : (est === "Cancelado" ? "estado-cancelado" : "")}">${esc(est)}</span>${irCaja}</article>`;
                         }).join("")
                         : "<p>Aún no tienes pedidos registrados.</p>";
                 } else {

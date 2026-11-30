@@ -221,7 +221,7 @@
         if (!tbody) return;
         tbody.innerHTML = facturasCache.length ? facturasCache.map((f) => {
             const anularBtn = f.estado_dian === "ACEPTADA"
-                ? `<button type="button" class="btn-secondary" data-anular-factura="${Number(f.id_factura)}">Anular</button>`
+                ? `<button type="button" class="btn-action" style="margin-top:8px; padding:6px 14px; font-size:12px;" data-anular-factura="${Number(f.id_factura)}">Anular</button>`
                 : "";
             return `<tr>
                 <td><strong>${esc(f.numero_factura)}</strong></td>

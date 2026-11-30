@@ -54,14 +54,57 @@
                 datasets: [{
                     label: "Ventas ($)",
                     data,
-                    borderColor: "#9D2227",
-                    backgroundColor: "rgba(157, 34, 39, 0.08)",
+                    borderColor: "#E4B353",
+                    backgroundColor: "rgba(228, 179, 83, 0.08)",
                     borderWidth: 3,
                     fill: true,
-                    tension: 0.4
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointBackgroundColor: "#C99B45",
+                    pointBorderColor: "#FFFFFF",
+                    pointBorderWidth: 2,
+                    pointHoverRadius: 7,
+                    pointHoverBackgroundColor: "#C99B45"
                 }]
             },
-            options: { responsive: true, maintainAspectRatio: false }
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: {
+                            color: "#333333",
+                            font: { size: 12, weight: "bold" },
+                            padding: 15,
+                            usePointStyle: true
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#777777",
+                            callback: function (value) {
+                                return "$" + (value / 1000).toFixed(0) + "k";
+                            }
+                        },
+                        grid: {
+                            color: "rgba(215, 180, 161, 0.2)",
+                            drawBorder: false
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: "#777777"
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
         });
     }
 
@@ -162,21 +205,37 @@
             const txt = `${p.nombre} ${(p.ingredientes || []).join(" ")}`.toLowerCase();
             return catOk && txt.includes(busquedaMenu);
         });
-        document.getElementById("contador-productos").textContent = `${visibles.length} producto(s)`;
+        document.getElementById("contador-productos").textContent = `${visibles.length} producto${visibles.length === 1 ? "" : "s"}`;
         cont.innerHTML = visibles.length ? visibles.map((p) => {
-            const recTxt = (p.receta || []).map((r) => `${r.nombre}: ${r.cantidad} ${r.unidad_medida}`).join(", ") || "Sin receta";
-            return `<article class="producto">
+            const disponibleStock = p.disponible_stock !== false && p.disponible !== false;
+            const agotados = Array.isArray(p.ingredientes_agotados) ? p.ingredientes_agotados : [];
+            const estadoProducto = !p.disponible
+                ? "Inactivo"
+                : agotados.length
+                    ? `No disponible · Agotado: ${agotados.join(", ")}`
+                    : "Disponible";
+            const claseEstado = !disponibleStock ? "estado-no-disponible" : "estado-disponible";
+            const imgSrc = String(p.imagen || "").trim();
+            const imgHtml = imgSrc
+                ? `<img class="imagen-producto" src="${esc(imgSrc)}" alt="${esc(p.nombre)}" loading="lazy">`
+                : "";
+            const ingTxt = (p.ingredientes || []).join(", ") || (p.receta || []).map((r) => `${r.nombre}: ${r.cantidad} ${r.unidad_medida}`).join(", ") || "Sin ingredientes";
+            return `<article class="producto ${p.disponible ? "" : "producto-inactivo"}">
+                ${imgHtml}
                 <span class="categoria">${esc(p.categoria)}</span>
                 <h3>${esc(p.nombre)}</h3>
-                <p class="ingredientes"><strong>Receta BD:</strong> ${esc(recTxt)}</p>
+                <p class="ingredientes"><strong>Ingredientes:</strong> ${esc(ingTxt)}</p>
                 <p class="precio">${formatoDinero(p.precio)}</p>
-                <p><small>Estado: ${p.disponible ? "Activo" : "Inactivo"}</small></p>
+                <p class="estado-producto ${claseEstado}">${esc(estadoProducto)}</p>
                 <div class="acciones-producto">
                     <button type="button" class="editar" data-accion="editar" data-id="${Number(p.id_producto)}">Editar</button>
-                    <button type="button" data-accion="estado" data-id="${Number(p.id_producto)}">${p.disponible ? "Desactivar" : "Activar"}</button>
+                    <button type="button" class="boton-secundario" data-accion="estado" data-id="${Number(p.id_producto)}">${p.disponible ? "Inactivar" : "Activar"}</button>
                 </div>
             </article>`;
-        }).join("") : "<p>No hay productos.</p>";
+        }).join("") : "<p>No hay productos en esta categoría.</p>";
+        cont.querySelectorAll("img.imagen-producto").forEach((img) => {
+            img.addEventListener("error", () => img.remove(), { once: true });
+        });
     }
 
     function parseRecetaInputs() {
@@ -282,6 +341,15 @@
         }
     }
 
+    function badgeEstadoPqrs(estado) {
+        const st = String(estado || "").toUpperCase();
+        if (st === "ABIERTA" || st === "PENDIENTE") return '<span class="badge badge-pendiente">Pendiente</span>';
+        if (st === "EN_PROCESO" || st.includes("REVISION")) return '<span class="badge badge-revision">En revisión</span>';
+        if (st === "RESUELTA") return '<span class="badge badge-resuelta">Resuelta</span>';
+        if (st === "CERRADA") return '<span class="badge badge-cerrada">Cerrada</span>';
+        return `<span class="badge">${esc(estado)}</span>`;
+    }
+
     function renderPqrsTabla() {
         const tbody = document.getElementById("tabla-pqrs");
         const term = (document.getElementById("buscar")?.value || "").trim().toLowerCase();
@@ -295,13 +363,13 @@
         document.getElementById("mensaje-vacio").style.display = visibles.length ? "none" : "block";
         tbody.innerHTML = visibles.map((p) => `<tr>
             <td>#${Number(p.id_pqrs)}</td>
-            <td>${esc(p.tipo)}</td>
+            <td><span class="tipo-chip">${esc(p.tipo)}</span></td>
             <td>${esc(p.cliente_nombre || "Cliente")}</td>
             <td>${p.id_pedido ? `#${Number(p.id_pedido)}` : "—"}</td>
-            <td>${esc(p.descripcion)}</td>
+            <td class="celda-descripcion">${esc(p.descripcion)}</td>
             <td>${esc(new Date(p.fecha).toLocaleDateString("es-CO"))}</td>
-            <td>${esc(p.estado)}</td>
-            <td><button type="button" class="btn-accion" data-pqrs-id="${Number(p.id_pqrs)}">Gestionar</button></td>
+            <td>${badgeEstadoPqrs(p.estado)}</td>
+            <td><button type="button" class="btn-ver" data-pqrs-id="${Number(p.id_pqrs)}">Ver / Estado</button></td>
         </tr>`).join("");
     }
 
@@ -397,7 +465,10 @@
     });
 
     // ---------- NAVEGACIÓN DE SUB-VISTAS EN REPORTES ----------
-    function mostrarVista(vistaId) {
+    function mostrarVista(vistaId, conTransicion = true) {
+        if (conTransicion && typeof window.mostrarTransicionModulo === "function") {
+            window.mostrarTransicionModulo(520);
+        }
         ["vista-reportes", "vista-menu", "vista-inventario", "vista-pqrs", "vista-cuentas", "vista-asistencia"].forEach((id) => {
             document.getElementById(id)?.classList.toggle("oculto", id !== vistaId);
         });
@@ -421,13 +492,13 @@
         }
     }
 
-    function comprobarHash() {
+    function comprobarHash(conTransicion = false) {
         const hash = (location.hash || "").toLowerCase();
-        if (hash === "#cuentas") mostrarVista("vista-cuentas");
-        else if (hash === "#inventario") mostrarVista("vista-inventario");
-        else if (hash === "#menu") mostrarVista("vista-menu");
-        else if (hash === "#pqrs") mostrarVista("vista-pqrs");
-        else if (hash === "#asistencia") mostrarVista("vista-asistencia");
+        if (hash === "#cuentas") mostrarVista("vista-cuentas", conTransicion);
+        else if (hash === "#inventario") mostrarVista("vista-inventario", conTransicion);
+        else if (hash === "#menu") mostrarVista("vista-menu", conTransicion);
+        else if (hash === "#pqrs") mostrarVista("vista-pqrs", conTransicion);
+        else if (hash === "#asistencia") mostrarVista("vista-asistencia", conTransicion);
     }
 
     document.getElementById("btn-generar-reporte")?.addEventListener("click", () => cargarReporte(true));
@@ -444,12 +515,12 @@
     document.getElementById("btn-volver-cuentas-top")?.addEventListener("click", () => mostrarVista("vista-reportes"));
     document.getElementById("btn-ver-asistencia")?.addEventListener("click", () => mostrarVista("vista-asistencia"));
     document.getElementById("btn-volver-asistencia")?.addEventListener("click", () => mostrarVista("vista-reportes"));
-    window.addEventListener("hashchange", comprobarHash);
+    window.addEventListener("hashchange", () => comprobarHash(true));
 
     initializeDates();
     const iniciar = async () => {
         await cargarReporte(false);
-        comprobarHash();
+        comprobarHash(false);
     };
     if (window.RequestyAPI.leerSesion()) {
         iniciar();

@@ -68,11 +68,11 @@
 
                             <div class="form-group dropdown-pago">
                                 <label for="discount-select">Descuento autorizado (opcional)</label>
-                                <div class="select-wrapper" style="display:flex; gap:8px;">
+                                <div class="select-wrapper" style="display:flex; gap:8px; align-items:center;">
                                     <select id="discount-select">
                                         <option value="">Sin descuento</option>
                                     </select>
-                                    <button type="button" id="btn-aplicar-descuento" class="btn-secondary">Aplicar</button>
+                                    <button type="button" id="btn-aplicar-descuento" class="btn-action" style="flex-shrink:0;">Aplicar</button>
                                 </div>
                             </div>
 
