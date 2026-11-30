@@ -84,8 +84,12 @@
         const idCliente = rol === "CLIENTE" ? null : Number(selectCliente?.value || 0);
         const idPedidoRaw = selectPedido?.value || "";
 
-        if (!tipo || descripcion.length < 5 || (rol === "CLIENTE" && nombreCliente.length < 2) || (rol !== "CLIENTE" && !idCliente)) {
-            mostrarMensaje("Completa tipo, nombre del cliente y descripción (mínimo 5 caracteres).", true);
+        const clienteValido = rol === "CLIENTE" ? nombreCliente.length >= 2 : Boolean(idCliente);
+        if (!tipo || descripcion.length < 5 || !clienteValido) {
+            const mensajeError = rol === "CLIENTE"
+                ? "Completa tu nombre, tipo y descripción (mínimo 5 caracteres)."
+                : "Completa tipo, cliente y descripción (mínimo 5 caracteres).";
+            mostrarMensaje(mensajeError, true);
             return;
         }
 
