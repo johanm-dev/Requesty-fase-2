@@ -28,13 +28,96 @@ class OperacionApiController extends Controller
             }
             FileRateLimiter::check($request, 'api_write:' . (int) $user['id'], 60, 60);
             $input = DtoValidator::parseJsonInput($request, [
-                'numero_mesa', 'numeros_mesa', 'estado', 'ocupantes', 'id_cliente', 'cliente_nombre', 'cliente_correo', 'cliente_telefono', 'motivo_inactiva', 'fecha_reserva',
+                'numero_mesa', 'numeros_mesa', 'estado', 'capacidad', 'ocupantes', 'id_cliente', 'cliente_nombre', 'cliente_correo', 'cliente_telefono', 'motivo_inactiva', 'fecha_reserva',
             ]);
             $estado = DtoValidator::requireEnum($input, 'estado', ['DISPONIBLE', 'OCUPADA', 'RESERVADA', 'INACTIVA']);
             $motivoInactiva = DtoValidator::optionalString($input, 'motivo_inactiva', 300);
 
             if (!empty($input['numeros_mesa']) && is_array($input['numeros_mesa'])) {
                 $numeros = array_values(array_unique(array_map('intval', $input['numeros_mesa'])));
+                foreach ($numeros as $nChk) {
+                    $mChk = $mesaModel->findByNumero((int) $nChk);
+                    if ($mChk && strtoupper((string) ($mChk['estado'] ?? '')) === 'RESERVADA') {
+                        throw new \App\Exceptions\DomainConflictException("La mesa #{$nChk} está reservada y no se puede modificar.");
+                    }
+                }
+                if ($estado === 'OCUPADA') {
+                    $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
+                    if ($idCliente === null && !empty($input['cliente_correo'])) {
+                        $cli = (new Cliente())->findOrCreateByEmail(
+                            DtoValidator::optionalString($input, 'cliente_nombre', 100) ?? '',
+                            DtoValidator::requireEmail($input, 'cliente_correo'),
+                            DtoValidator::optionalString($input, 'cliente_telefono', 20)
+                        );
+                        $idCliente = (int) $cli['id_cliente'];
+                    }
+                    $ocupantesRestantes = DtoValidator::optionalInt($input, 'ocupantes', 1, 200) ?? count($numeros);
+                    $capacidadCada = DtoValidator::optionalInt($input, 'capacidad', 1, 12);
+                    foreach ($numeros as $idx => $nAsig) {
+                        $mActual = $mesaModel->findByNumero((int) $nAsig);
+                        $capMesa = $capacidadCada !== null ? $capacidadCada : (int) ($mActual['capacidad'] ?? 4);
+                        $ocMesa = ($idx === count($numeros) - 1)
+                            ? max(1, min($capMesa, $ocupantesRestantes))
+                            : max(1, min($capMesa, max(1, $ocupantesRestantes - (count($numeros) - 1 - $idx))));
+                        $ocupantesRestantes = max(1, $ocupantesRestantes - $ocMesa);
+                        $mesaModel->assign((int) $nAsig, $ocMesa, $idCliente, $capacidadCada);
+                    }
+                    ActivityLogger::record((int) $user['id'], 'Mesas #' . implode(',', $numeros) . ' ocupadas', 'MESAS', $request);
+
+                    return response()->json(['success' => true]);
+                }
+                if ($estado === 'RESERVADA') {
+                    $fechaRaw = DtoValidator::requireString($input, 'fecha_reserva', 10, 40);
+                    $tz = new \DateTimeZone('America/Bogota');
+                    try {
+                        $dtReserva = (new \DateTimeImmutable($fechaRaw))->setTimezone($tz);
+                    } catch (\Throwable) {
+                        throw new DomainValidationException('Formato de fecha y hora de reserva inválido.');
+                    }
+                    $ahora = new \DateTimeImmutable('now', $tz);
+                    $inicioHoy = $ahora->setTime(0, 0, 0);
+                    $finMax = $inicioHoy->modify('+15 days')->setTime(23, 59, 59);
+                    if ($dtReserva < $inicioHoy || $dtReserva > $finMax) {
+                        throw new DomainValidationException('La reserva solo puede realizarse desde hoy y hasta máximo 15 días.');
+                    }
+                    if ($dtReserva->format('Y-m-d') === $ahora->format('Y-m-d') && $dtReserva < $ahora->modify('-1 minute')) {
+                        throw new DomainValidationException('No puedes seleccionar una hora que ya pasó en el día de hoy.');
+                    }
+                    $minutosDia = ((int) $dtReserva->format('G') * 60) + (int) $dtReserva->format('i');
+                    if ($minutosDia < (8 * 60) || $minutosDia > (18 * 60)) {
+                        throw new DomainValidationException('El horario permitido de reserva es únicamente de 8:00 AM a 6:00 PM.');
+                    }
+                    $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
+                    if ($idCliente === null && !empty($input['cliente_correo'])) {
+                        $cli = (new Cliente())->findOrCreateByEmail(
+                            DtoValidator::optionalString($input, 'cliente_nombre', 100) ?? '',
+                            DtoValidator::requireEmail($input, 'cliente_correo'),
+                            DtoValidator::optionalString($input, 'cliente_telefono', 20)
+                        );
+                        $idCliente = (int) $cli['id_cliente'];
+                    }
+                    $ocupantesRestantes = DtoValidator::optionalInt($input, 'ocupantes', 1, 200) ?? count($numeros);
+                    foreach ($numeros as $idx => $nRes) {
+                        $mActual = $mesaModel->findByNumero((int) $nRes);
+                        $capMesa = (int) ($mActual['capacidad'] ?? 4);
+                        $ocMesa = ($idx === count($numeros) - 1)
+                            ? max(1, min($capMesa, $ocupantesRestantes))
+                            : max(1, min($capMesa, max(1, $ocupantesRestantes - (count($numeros) - 1 - $idx))));
+                        $ocupantesRestantes = max(1, $ocupantesRestantes - $ocMesa);
+                        $mesaModel->reserve((int) $nRes, $dtReserva->format(\DateTimeInterface::ATOM), $ocMesa, $idCliente);
+                    }
+                    ActivityLogger::record((int) $user['id'], 'Mesas #' . implode(',', $numeros) . ' reservadas para ' . $dtReserva->format('Y-m-d H:i'), 'MESAS', $request);
+
+                    return response()->json(['success' => true]);
+                }
+                if ($estado === 'DISPONIBLE') {
+                    foreach ($numeros as $nRel) {
+                        $mesaModel->release((int) $nRel);
+                    }
+                    ActivityLogger::record((int) $user['id'], 'Mesas #' . implode(',', $numeros) . ' liberadas', 'MESAS', $request);
+
+                    return response()->json(['success' => true]);
+                }
                 $mesaModel->updateStatuses($numeros, $estado);
                 $extraLog = ($estado === 'INACTIVA' && $motivoInactiva) ? " ({$motivoInactiva})" : '';
                 ActivityLogger::record((int) $user['id'], 'Mesas #' . implode(',', $numeros) . " cambiadas a {$estado}{$extraLog}", 'MESAS', $request);
@@ -43,6 +126,10 @@ class OperacionApiController extends Controller
             }
 
             $num = DtoValidator::requireInt($input, 'numero_mesa');
+            $mesaExistente = $mesaModel->findByNumero($num);
+            if ($mesaExistente && strtoupper((string) ($mesaExistente['estado'] ?? '')) === 'RESERVADA') {
+                throw new \App\Exceptions\DomainConflictException("La mesa #{$num} está reservada y no se puede modificar.");
+            }
 
             if ($estado === 'DISPONIBLE') {
                 $mesa = $mesaModel->release($num);
@@ -60,10 +147,53 @@ class OperacionApiController extends Controller
                         DtoValidator::optionalString($input, 'cliente_telefono', 20)
                     );
                     $idCliente = (int) $cli['id_cliente'];
+                } elseif ($idCliente === null && $mesaExistente && !empty($mesaExistente['id_cliente_actual'])) {
+                    $idCliente = (int) $mesaExistente['id_cliente_actual'];
+                }
+                $capacidadNueva = DtoValidator::optionalInt($input, 'capacidad', 1, 12);
+                $ocupantes = DtoValidator::optionalInt($input, 'ocupantes', 1, 50) ?? 1;
+                $mesa = $mesaModel->assign($num, $ocupantes, $idCliente, $capacidadNueva);
+                ActivityLogger::record((int) $user['id'], "Mesa #{$num} ocupada ({$ocupantes} ocupante(s), cap. {$mesa['capacidad']})", 'MESAS', $request);
+
+                return response()->json(['success' => true, 'mesa' => $mesa]);
+            }
+
+            if ($estado === 'RESERVADA') {
+                $fechaRaw = DtoValidator::requireString($input, 'fecha_reserva', 10, 40);
+                $tz = new \DateTimeZone('America/Bogota');
+                try {
+                    $dtReserva = (new \DateTimeImmutable($fechaRaw))->setTimezone($tz);
+                } catch (\Throwable) {
+                    throw new DomainValidationException('Formato de fecha y hora de reserva inválido.');
+                }
+                $ahora = new \DateTimeImmutable('now', $tz);
+                $inicioHoy = $ahora->setTime(0, 0, 0);
+                $finMax = $inicioHoy->modify('+15 days')->setTime(23, 59, 59);
+
+                if ($dtReserva < $inicioHoy || $dtReserva > $finMax) {
+                    throw new DomainValidationException('La reserva solo puede realizarse desde hoy y hasta máximo 15 días.');
+                }
+                if ($dtReserva->format('Y-m-d') === $ahora->format('Y-m-d') && $dtReserva < $ahora->modify('-1 minute')) {
+                    throw new DomainValidationException('No puedes seleccionar una hora que ya pasó en el día de hoy.');
+                }
+
+                $minutosDia = ((int) $dtReserva->format('G') * 60) + (int) $dtReserva->format('i');
+                if ($minutosDia < (8 * 60) || $minutosDia > (18 * 60)) {
+                    throw new DomainValidationException('El horario permitido de reserva es únicamente de 8:00 AM a 6:00 PM.');
+                }
+
+                $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
+                if ($idCliente === null && !empty($input['cliente_correo'])) {
+                    $cli = (new Cliente())->findOrCreateByEmail(
+                        DtoValidator::optionalString($input, 'cliente_nombre', 100) ?? '',
+                        DtoValidator::requireEmail($input, 'cliente_correo'),
+                        DtoValidator::optionalString($input, 'cliente_telefono', 20)
+                    );
+                    $idCliente = (int) $cli['id_cliente'];
                 }
                 $ocupantes = DtoValidator::optionalInt($input, 'ocupantes', 1, 50) ?? 1;
-                $mesa = $mesaModel->assign($num, $ocupantes, $idCliente);
-                ActivityLogger::record((int) $user['id'], "Mesa #{$num} asignada a {$ocupantes} ocupante(s)", 'MESAS', $request);
+                $mesa = $mesaModel->reserve($num, $dtReserva->format(\DateTimeInterface::ATOM), $ocupantes, $idCliente);
+                ActivityLogger::record((int) $user['id'], "Mesa #{$num} reservada para " . $dtReserva->format('Y-m-d H:i'), 'MESAS', $request);
 
                 return response()->json(['success' => true, 'mesa' => $mesa]);
             }

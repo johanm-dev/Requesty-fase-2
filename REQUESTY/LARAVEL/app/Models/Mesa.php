@@ -33,24 +33,67 @@ class Mesa extends BasePgModel
         );
     }
 
-    public function assign(int $numeroMesa, int $ocupantes, ?int $idCliente): array
+    public function assign(int $numeroMesa, int $ocupantes, ?int $idCliente, ?int $capacidad = null): array
     {
         $mesa = $this->findByNumero($numeroMesa);
         if (!$mesa) {
             throw new DomainValidationException('La mesa especificada no existe.');
         }
-        if ($ocupantes < 1 || $ocupantes > (int) $mesa['capacidad']) {
-            throw new DomainValidationException("La capacidad de la mesa {$numeroMesa} es de 1 a {$mesa['capacidad']} personas.");
+        $nuevaCapacidad = $capacidad !== null ? $capacidad : (int) $mesa['capacidad'];
+        if ($nuevaCapacidad < 1 || $nuevaCapacidad > 12) {
+            throw new DomainValidationException('La capacidad debe estar entre 1 y 12 puestos.');
         }
+        if ($ocupantes < 1 || $ocupantes > $nuevaCapacidad) {
+            throw new DomainValidationException("La capacidad de la mesa {$numeroMesa} es de 1 a {$nuevaCapacidad} personas.");
+        }
+        $estabaOcupada = strtoupper((string) ($mesa['estado'] ?? '')) === 'OCUPADA';
         $this->execute(
             "UPDATE mesa
                 SET estado = 'OCUPADA',
+                    capacidad = :cap,
                     ocupantes_actuales = :oc,
-                    hora_ocupacion = NOW(),
+                    hora_ocupacion = CASE WHEN :estaba = 1 AND hora_ocupacion IS NOT NULL THEN hora_ocupacion ELSE NOW() END,
+                    id_cliente_actual = :cli
+              WHERE numero_mesa = :num",
+            [
+                ':cap' => $nuevaCapacidad,
+                ':oc' => $ocupantes,
+                ':estaba' => $estabaOcupada ? 1 : 0,
+                ':cli' => $idCliente,
+                ':num' => $numeroMesa,
+            ]
+        );
+
+        return $this->fetchOne(
+            'SELECT m.*, c.nombre AS cliente_nombre, c.correo AS cliente_correo
+             FROM mesa m
+             LEFT JOIN vw_clientes_publico c ON c.id_cliente = m.id_cliente_actual
+             WHERE m.numero_mesa = :num',
+            [':num' => $numeroMesa]
+        ) ?? $mesa;
+    }
+
+    public function reserve(int $numeroMesa, string $fechaReservaIso, int $ocupantes, ?int $idCliente): array
+    {
+        $mesa = $this->findByNumero($numeroMesa);
+        if (!$mesa) {
+            throw new DomainValidationException('La mesa especificada no existe.');
+        }
+        $cap = (int) $mesa['capacidad'];
+        if ($ocupantes < 1 || $ocupantes > $cap) {
+            throw new DomainValidationException("La capacidad de la mesa {$numeroMesa} es de 1 a {$cap} personas.");
+        }
+
+        $this->execute(
+            "UPDATE mesa
+                SET estado = 'RESERVADA',
+                    ocupantes_actuales = :oc,
+                    hora_ocupacion = :fecha_res,
                     id_cliente_actual = :cli
               WHERE numero_mesa = :num",
             [
                 ':oc' => $ocupantes,
+                ':fecha_res' => $fechaReservaIso,
                 ':cli' => $idCliente,
                 ':num' => $numeroMesa,
             ]

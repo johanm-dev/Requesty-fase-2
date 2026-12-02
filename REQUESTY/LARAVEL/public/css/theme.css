@@ -802,75 +802,128 @@
    Requesty: Rojo Actual (#8A3539), Negro (#160B0F) y Dorado (#C99B45)
    ======================================================== */
 
-/* 1. CAJAS DE RESUMEN Y STATS ICONICAS (MESAS, REPORTES, CUENTAS) */
+/* 1. CUADROS DE RESUMEN COMPACTOS Y DIFERENCIADOS POR COLOR */
 .mesas-stats .stat-card,
 .kpi-container .kpi-card,
 .resumen-cuentas > div {
     position: relative !important;
-    background: var(--palette-card, #FFFFFF) !important;
-    border-radius: 14px !important;
-    padding: 18px 22px !important;
-    border: 2px solid rgba(201, 155, 69, 0.35) !important;
-    box-shadow: 0 4px 16px rgba(31, 17, 22, 0.06) !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    min-height: auto !important;
+    border: 1px solid #D1D5DB !important;
+    background: #F8FAFC !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
-    gap: 4px !important;
-    transition: transform 0.24s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.24s ease !important;
+    gap: 2px !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.mesas-stats .stat-card::after,
+.kpi-container .kpi-card::after,
+.resumen-cuentas > div::after {
+    display: none !important;
+    content: none !important;
 }
 
 .mesas-stats .stat-card:hover,
 .kpi-container .kpi-card:hover,
 .resumen-cuentas > div:hover {
-    transform: translateY(-3px) !important;
-    box-shadow: 0 10px 24px rgba(31, 17, 22, 0.12) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08) !important;
 }
 
-/* Bordes y estados icónicos tipo Cocina */
+/* Tinte Verde: Disponibles, Productos top, Cuentas activas */
 .stat-card-disponibles,
-.kpi-container .kpi-card:nth-child(3) {
-    border: 2px solid #2E7D32 !important;
-    box-shadow: 0 4px 18px rgba(46, 125, 50, 0.14) !important;
+.kpi-container .kpi-card:nth-child(3),
+.resumen-cuentas > div:nth-child(2) {
+    background: #ECFDF5 !important;
+    border: 1px solid #86EFAC !important;
 }
 
+/* Tinte Vino/Rojo: Ocupadas, Pedidos */
 .stat-card-ocupadas,
 .kpi-container .kpi-card:nth-child(2) {
-    border: 2px solid #8A3539 !important;
-    box-shadow: 0 4px 18px rgba(138, 53, 57, 0.16) !important;
+    background: #FEF2F2 !important;
+    border: 1px solid #FCA5A5 !important;
 }
 
+/* Tinte Ámbar/Dorado: Ventas, Total de cuentas */
 .kpi-container .kpi-card:nth-child(1),
 .resumen-cuentas > div:first-child {
-    border: 2px solid var(--palette-gold, #C99B45) !important;
-    box-shadow: 0 4px 18px rgba(201, 155, 69, 0.16) !important;
+    background: #FFFBEB !important;
+    border: 1px solid #FCD34D !important;
 }
 
-.kpi-container .kpi-card:nth-child(4) {
-    border: 2px solid #6E262B !important;
-    box-shadow: 0 4px 18px rgba(110, 38, 43, 0.14) !important;
+/* Tinte Gris/Pizarra: Inactivas, Horas pico */
+.stat-card-inactivas,
+.kpi-container .kpi-card:nth-child(4),
+.resumen-cuentas > div:nth-child(3) {
+    background: #F1F5F9 !important;
+    border: 1px solid #CBD5E1 !important;
 }
 
-/* Tipografía de números y títulos de resumen */
+/* Tipografía compacta de números y títulos de resumen */
 .stat-value,
-.kpi-value {
-    font-size: 32px !important;
-    font-weight: 900 !important;
-    color: #160B0F !important;
-    line-height: 1.1 !important;
-    letter-spacing: -0.5px !important;
+.kpi-value,
+.resumen-cuentas strong {
+    font-size: 21px !important;
+    font-weight: 800 !important;
+    color: #1E293B !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.3px !important;
+    margin: 0 !important;
 }
 
 .stat-label,
-.kpi-label {
+.kpi-label,
+.resumen-cuentas span {
     font-size: 11px !important;
-    font-weight: 800 !important;
-    color: var(--palette-gold-hover, #B08536) !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.8px !important;
+    letter-spacing: 0.5px !important;
+    margin: 0 !important;
 }
 
-.stat-card-disponibles .stat-label { color: #166534 !important; }
-.stat-card-ocupadas .stat-label { color: #8A3539 !important; }
+.stat-card-disponibles .stat-label,
+.kpi-container .kpi-card:nth-child(3) .kpi-label,
+.resumen-cuentas > div:nth-child(2) span {
+    color: #166534 !important;
+}
+.stat-card-disponibles .stat-value,
+.resumen-cuentas > div:nth-child(2) strong {
+    color: #14532D !important;
+}
+
+.stat-card-ocupadas .stat-label,
+.kpi-container .kpi-card:nth-child(2) .kpi-label {
+    color: #991B1B !important;
+}
+.stat-card-ocupadas .stat-value,
+.kpi-container .kpi-card:nth-child(2) .kpi-value {
+    color: #7F1D1D !important;
+}
+
+.kpi-container .kpi-card:nth-child(1) .kpi-label,
+.resumen-cuentas > div:first-child span {
+    color: #92400E !important;
+}
+.kpi-container .kpi-card:nth-child(1) .kpi-value,
+.resumen-cuentas > div:first-child strong {
+    color: #78350F !important;
+}
+
+.stat-card-inactivas .stat-label,
+.kpi-container .kpi-card:nth-child(4) .kpi-label,
+.resumen-cuentas > div:nth-child(3) span {
+    color: #475569 !important;
+}
+.stat-card-inactivas .stat-value,
+.resumen-cuentas > div:nth-child(3) strong {
+    color: #334155 !important;
+}
 
 /* 2. BARRAS DE FILTROS EN PÍLDORAS (MESAS, PEDIDOS, CAJA) */
 .mesas-filters,
@@ -1127,32 +1180,63 @@ main > header nav button.active {
 :root[data-theme="dark"] .mesas-stats .stat-card,
 :root[data-theme="dark"] .kpi-container .kpi-card,
 :root[data-theme="dark"] .resumen-cuentas > div {
-    background: var(--palette-card, #341C25) !important;
-    border-color: rgba(201, 155, 69, 0.28) !important;
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35) !important;
+    background: rgba(148, 163, 184, 0.12) !important;
+    border: 1px solid rgba(148, 163, 184, 0.3) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
 }
 
 :root[data-theme="dark"] .stat-card-disponibles,
-:root[data-theme="dark"] .kpi-container .kpi-card:nth-child(3) {
-    border: 2px solid #2E7D32 !important;
-    box-shadow: 0 6px 20px rgba(46, 125, 50, 0.25) !important;
+:root[data-theme="dark"] .kpi-container .kpi-card:nth-child(3),
+:root[data-theme="dark"] .resumen-cuentas > div:nth-child(2) {
+    background: rgba(22, 163, 74, 0.18) !important;
+    border: 1px solid rgba(134, 239, 172, 0.38) !important;
 }
 
 :root[data-theme="dark"] .stat-card-ocupadas,
 :root[data-theme="dark"] .kpi-container .kpi-card:nth-child(2) {
-    border: 2px solid #A8484D !important;
-    box-shadow: 0 6px 20px rgba(168, 72, 77, 0.25) !important;
+    background: rgba(185, 28, 28, 0.22) !important;
+    border: 1px solid rgba(252, 165, 165, 0.38) !important;
 }
 
 :root[data-theme="dark"] .kpi-container .kpi-card:nth-child(1),
 :root[data-theme="dark"] .resumen-cuentas > div:first-child {
-    border: 2px solid var(--palette-gold, #E4B353) !important;
-    box-shadow: 0 6px 20px rgba(228, 179, 83, 0.25) !important;
+    background: rgba(217, 119, 6, 0.2) !important;
+    border: 1px solid rgba(252, 211, 77, 0.38) !important;
+}
+
+:root[data-theme="dark"] .stat-card-inactivas,
+:root[data-theme="dark"] .kpi-container .kpi-card:nth-child(4),
+:root[data-theme="dark"] .resumen-cuentas > div:nth-child(3) {
+    background: rgba(100, 116, 139, 0.22) !important;
+    border: 1px solid rgba(203, 213, 225, 0.32) !important;
 }
 
 :root[data-theme="dark"] .stat-value,
-:root[data-theme="dark"] .kpi-value {
+:root[data-theme="dark"] .kpi-value,
+:root[data-theme="dark"] .resumen-cuentas strong {
     color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .stat-card-disponibles .stat-label,
+:root[data-theme="dark"] .kpi-container .kpi-card:nth-child(3) .kpi-label,
+:root[data-theme="dark"] .resumen-cuentas > div:nth-child(2) span {
+    color: #86EFAC !important;
+}
+
+:root[data-theme="dark"] .stat-card-ocupadas .stat-label,
+:root[data-theme="dark"] .kpi-container .kpi-card:nth-child(2) .kpi-label {
+    color: #FCA5A5 !important;
+}
+
+:root[data-theme="dark"] .kpi-container .kpi-card:nth-child(1) .kpi-label,
+:root[data-theme="dark"] .resumen-cuentas > div:first-child span {
+    color: #FDE68A !important;
+}
+
+:root[data-theme="dark"] .stat-card-inactivas .stat-label,
+:root[data-theme="dark"] .kpi-container .kpi-card:nth-child(4) .kpi-label,
+:root[data-theme="dark"] .resumen-cuentas > div:nth-child(3) span {
+    color: #CBD5E1 !important;
 }
 
 :root[data-theme="dark"] .mesas-filters,

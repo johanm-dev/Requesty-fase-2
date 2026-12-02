@@ -385,14 +385,14 @@
 
 .mesas-page .mesas-controls {
     display: grid;
-    gap: 14px;
-    margin-bottom: 18px;
+    gap: 12px;
+    margin-bottom: 16px;
 }
 
 .mesas-page .mesas-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 12px;
     margin-bottom: 0;
 }
 
@@ -404,27 +404,114 @@
     gap: 12px;
 }
 
+.mesas-page .stat-card {
+    position: relative;
+    min-height: auto;
+    overflow: hidden;
+    padding: 10px 14px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.mesas-page .stat-card::after {
+    display: none;
+    content: none;
+}
+
+.mesas-page .stat-card-disponibles {
+    background: #ECFDF5;
+    border: 1px solid #86EFAC;
+}
+
+.mesas-page .stat-card-ocupadas {
+    background: #FEF2F2;
+    border: 1px solid #FCA5A5;
+}
+
 .mesas-page .stat-card-inactivas {
-    border: 2px solid #6B7280 !important;
-    box-shadow: 0 4px 18px rgba(107, 114, 128, 0.16) !important;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
 }
 
-.mesas-page .stat-card-inactivas .stat-label {
-    color: #4B5563 !important;
+.mesas-page .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
 }
 
-:root[data-theme="dark"] .mesas-page .stat-card-inactivas {
-    border: 2px solid #9CA3AF !important;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
-}
-
-:root[data-theme="dark"] .mesas-page .stat-card-inactivas .stat-label {
-    color: #D1D5DB !important;
+.mesas-page .stat-value {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.15;
 }
 
 #modalMesa .info-item[hidden],
+#modalMesa #editarCapacidadWrap[hidden],
+#modalMesa .mesa-reserva-aviso[hidden],
+#modalMesa #btnAccion[hidden],
+#modalMesa #btnEditarOcupada[hidden],
+#modalMesa #btnCancelarEdicionOcupada[hidden],
 #modalMesa #btnLiberarMesa[hidden] {
     display: none !important;
+}
+
+#modalMesa .mesa-reserva-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+#modalMesa .mesa-reserva-campos > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#modalMesa .mesa-reserva-regla {
+    color: #64737B;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+#modalMesa .mesa-reserva-aviso {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #FCD34D;
+    background: #FFFBEB;
+    color: #92400E;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+:root[data-theme="dark"] #modalMesa .mesa-reserva-aviso {
+    border-color: rgba(252, 211, 77, 0.4);
+    background: rgba(217, 119, 6, 0.2);
+    color: #FDE68A;
+}
+
+:root[data-theme="dark"] #modalMesa .mesa-reserva-regla {
+    color: #CBD5E1;
+}
+
+#modalMesa input:disabled,
+#modalMesa select:disabled,
+#modalMesa textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: #ECEFF1;
+}
+
+:root[data-theme="dark"] #modalMesa input:disabled,
+:root[data-theme="dark"] #modalMesa select:disabled,
+:root[data-theme="dark"] #modalMesa textarea:disabled {
+    background: rgba(255, 255, 255, 0.04);
+    color: #94A3B8;
 }
 
 #modalMesa textarea {
@@ -443,58 +530,6 @@
     border-color: var(--color-primary);
     outline: none;
     box-shadow: 0 0 0 3px rgba(155,60,64,.2);
-}
-
-.mesas-page .mesas-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 0;
-}
-
-.mesas-page .stat-card {
-    position: relative;
-    min-height: 112px;
-    overflow: hidden;
-    padding: 20px 24px;
-    border: 1px solid rgba(155, 60, 64, .46);
-    border-radius: 16px;
-    background: linear-gradient(135deg, rgba(255,255,255,.96), rgba(193,118,121,.78));
-    box-shadow: 0 10px 24px rgba(31, 37, 41, .08);
-    backdrop-filter: blur(8px);
-}
-
-.mesas-page .stat-card::after {
-    position: absolute;
-    top: -38px;
-    right: -24px;
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(155,60,64,.24), transparent 70%);
-    content: "";
-    pointer-events: none;
-}
-
-.mesas-page .stat-label,
-.mesas-page .stat-value {
-    position: relative;
-    z-index: 1;
-    color: var(--palette-ink);
-}
-
-.mesas-page .stat-label {
-    font-size: 15px;
-    font-weight: 600;
-}
-
-.mesas-page .stat-value {
-    font-size: clamp(32px, 3.2vw, 42px);
-    line-height: 1.15;
-}
-
-.mesas-page .stat-card-ocupadas {
-    border-color: rgba(155, 60, 64, .72);
-    background: linear-gradient(135deg, rgba(255,255,255,.97), rgba(193,118,121,.42));
 }
 
 .mesas-page .mesas-filters {
@@ -1155,12 +1190,17 @@
 
 @media (max-width: 480px) {
     .mesas-page .mesas-stats {
+        grid-template-columns: minmax(0, 1fr);
         gap: 8px;
     }
 
     .mesas-page .stat-card {
-        min-height: 94px;
-        padding: 14px;
+        min-height: auto;
+        padding: 9px 12px;
+    }
+
+    #modalMesa .mesa-reserva-campos {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .mesas-page .stat-label {

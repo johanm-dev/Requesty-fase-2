@@ -51,100 +51,104 @@
 }
 
 /* ========================================================
-   3 CAJAS DE RESUMEN KDS
+   3 CUADROS DE RESUMEN COMPACTOS POR COLOR
    ======================================================== */
 .cocina-resumen {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
     padding: 0;
 }
 
 .tarjeta-resumen.kds-caja-iconica {
-    background: var(--palette-card, #FFFFFF);
-    border-radius: 14px;
-    padding: 16px 20px;
-    box-shadow: 0 6px 20px rgba(31, 17, 22, 0.08);
+    border-radius: 10px;
+    padding: 10px 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     position: relative;
     overflow: hidden;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .tarjeta-resumen.kds-caja-iconica:hover {
-    transform: translateY(-3px);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
 }
 
 .tarjeta-resumen.kds-caja-iconica.pendiente {
-    border: 2px solid var(--palette-gold, #C99B45);
-    box-shadow: 0 8px 24px rgba(201, 155, 69, 0.22);
+    background: #FFFBEB;
+    border: 1px solid #FCD34D;
 }
 
 .tarjeta-resumen.kds-caja-iconica.preparacion {
-    border: 2px solid #8A3539;
-    box-shadow: 0 8px 24px rgba(138, 53, 57, 0.25);
+    background: #FEF2F2;
+    border: 1px solid #FCA5A5;
 }
 
 .tarjeta-resumen.kds-caja-iconica.listo {
-    border: 2px solid #2E7D32;
-    box-shadow: 0 8px 24px rgba(46, 125, 50, 0.22);
+    background: #ECFDF5;
+    border: 1px solid #86EFAC;
 }
 
 .caja-icono-wrap {
-    width: 52px;
-    height: 52px;
-    flex: 0 0 52px;
-    border-radius: 12px;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
+    font-size: 16px;
     color: #FFFFFF;
 }
 
 .caja-icono-wrap.icono-pendiente {
-    background: linear-gradient(135deg, #F5CE7A 0%, #D4A346 50%, #B08536 100%);
-    box-shadow: 0 6px 18px rgba(201, 155, 69, 0.5);
+    background: #D97706;
+    box-shadow: none;
 }
 
 .caja-icono-wrap.icono-preparacion {
-    background: linear-gradient(135deg, #DC2626 0%, #963C40 50%, #6E262B 100%);
-    box-shadow: 0 6px 18px rgba(185, 28, 28, 0.5);
+    background: #B91C1C;
+    box-shadow: none;
 }
 
 .caja-icono-wrap.icono-listo {
-    background: linear-gradient(135deg, #22C55E 0%, #16A34A 50%, #15803D 100%);
-    box-shadow: 0 6px 18px rgba(34, 197, 94, 0.45);
+    background: #16A34A;
+    box-shadow: none;
 }
 
 .caja-info {
     display: flex;
     flex-direction: column;
     flex: 1;
+    gap: 1px;
 }
 
 .caja-info .numero-resumen {
-    font-size: 34px;
-    font-weight: 900;
-    line-height: 1;
-    color: var(--palette-dark, #1F1116);
-    letter-spacing: -0.5px;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #1E293B;
+    letter-spacing: -0.3px;
 }
 
 .caja-info .texto-resumen {
-    font-size: 13px;
-    font-weight: 800;
-    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 1px;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
 }
 
-.tarjeta-resumen.kds-caja-iconica.pendiente .texto-resumen { color: var(--palette-gold-hover, #B08536); }
-.tarjeta-resumen.kds-caja-iconica.preparacion .texto-resumen { color: #8A3539; }
-.tarjeta-resumen.kds-caja-iconica.listo .texto-resumen { color: #2E7D32; }
+.tarjeta-resumen.kds-caja-iconica.pendiente .texto-resumen { color: #92400E; }
+.tarjeta-resumen.kds-caja-iconica.pendiente .numero-resumen { color: #78350F; }
+.tarjeta-resumen.kds-caja-iconica.preparacion .texto-resumen { color: #991B1B; }
+.tarjeta-resumen.kds-caja-iconica.preparacion .numero-resumen { color: #7F1D1D; }
+.tarjeta-resumen.kds-caja-iconica.listo .texto-resumen { color: #166534; }
+.tarjeta-resumen.kds-caja-iconica.listo .numero-resumen { color: #14532D; }
 
 /* ========================================================
    FILTRO DE MESAS
@@ -725,11 +729,32 @@
    MODO OSCURO
    ======================================================== */
 :root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica {
-    background: var(--palette-card, #341C25);
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-:root[data-theme="dark"] .caja-info .numero-resumen {
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.pendiente {
+    background: rgba(217, 119, 6, 0.2);
+    border-color: rgba(252, 211, 77, 0.38);
+}
+
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.preparacion {
+    background: rgba(185, 28, 28, 0.22);
+    border-color: rgba(252, 165, 165, 0.38);
+}
+
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.listo {
+    background: rgba(22, 163, 74, 0.18);
+    border-color: rgba(134, 239, 172, 0.38);
+}
+
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.pendiente .texto-resumen { color: #FDE68A; }
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.preparacion .texto-resumen { color: #FCA5A5; }
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.listo .texto-resumen { color: #86EFAC; }
+
+:root[data-theme="dark"] .caja-info .numero-resumen,
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.pendiente .numero-resumen,
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.preparacion .numero-resumen,
+:root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.listo .numero-resumen {
     color: #FFFFFF;
 }
 

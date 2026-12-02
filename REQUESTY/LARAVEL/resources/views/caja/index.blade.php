@@ -308,7 +308,7 @@
     </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}?v=4"></script>
-<script src="{{ asset('js/caja.js') }}?v=4"></script>
+<script src="{{ asset('js/auth.js') }}?v=5"></script>
+<script src="{{ asset('js/caja.js') }}?v=5"></script>
 </body>
 </html>

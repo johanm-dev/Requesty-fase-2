@@ -133,44 +133,55 @@
 
 .kpi-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px;
-    margin-bottom: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
 }
 .kpi-card {
-    background-color: var(--color-card-bg);
-    border: 1.5px solid var(--color-accent);
-    border-radius: var(--radius-lg);
-    padding: 16px 20px;
-    box-shadow: var(--shadow-md);
+    background-color: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 10px 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 .kpi-label {
-    font-size: var(--font-md);
-    font-weight: bold;
-    color: var(--color-accent-dark);
-    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 .kpi-value {
-    font-size: var(--font-3xl);
-    font-weight: bold;
-    color: var(--color-sidebar);
-    margin-bottom: 8px;
+    font-size: 21px;
+    font-weight: 800;
+    color: #1E293B;
+    margin-bottom: 4px;
+    line-height: 1.15;
 }
 .kpi-change {
     display: inline-block;
-    background-color: var(--color-highlight);
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: var(--font-sm);
-    font-weight: bold;
-    color: var(--color-success);
+    background-color: rgba(255, 255, 255, 0.65);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #334155;
+}
+:root[data-theme="dark"] .kpi-change {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #E2E8F0;
 }
 .kpi-list-item {
-    font-size: var(--font-sm);
-    color: var(--color-sidebar);
-    padding: 5px 0;
-    font-weight: bold;
-    border-bottom: 1px dashed rgba(201, 155, 69, 0.22);
+    font-size: 12px;
+    color: #1E293B;
+    padding: 3px 0;
+    font-weight: 600;
+    border-bottom: 1px dashed rgba(100, 116, 139, 0.25);
+}
+:root[data-theme="dark"] .kpi-list-item {
+    color: #F1F5F9;
+    border-bottom-color: rgba(203, 213, 225, 0.22);
 }
 .kpi-list-item:last-child {
     border-bottom: 0;

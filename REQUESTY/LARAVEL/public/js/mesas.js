@@ -9,6 +9,7 @@
     let modoCombinacion = false;
     let mesasSeleccionadas = new Set();
     let unidadSeleccionada = null;
+    let editandoMesaOcupada = false;
     let alertaOcupacionActiva = null;
     let alertaOcupacionDescartada = null;
 
@@ -38,19 +39,23 @@
         const tsOcupacion = mesa.hora_ocupacion ? Date.parse(mesa.hora_ocupacion) : (previa?.ocupadaDesde || 0);
         const ocupadaDesde = estado === "ocupada" && Number.isFinite(tsOcupacion) ? tsOcupacion : 0;
         const tiempoSeg = ocupadaDesde > 0 ? Math.max(0, Math.floor((Date.now() - ocupadaDesde) / 1000)) : 0;
+        const conCliente = estado === "ocupada" || estado === "reservada";
+        const fechaResServidor = estado === "reservada" && mesa.hora_ocupacion
+            ? normalizarFechaReserva(String(mesa.hora_ocupacion))
+            : "";
 
         return {
             id: Number(mesa.id_mesa ?? mesa.id ?? numero),
             numero,
             capacidad: Math.max(1, Number(mesa.capacidad) || 4),
             estado,
-            clientes: estado === "ocupada" ? Math.max(0, Number(mesa.ocupantes_actuales ?? previa?.clientes) || 0) : 0,
+            clientes: conCliente ? Math.max(0, Number(mesa.ocupantes_actuales ?? previa?.clientes) || 0) : 0,
             pedidos: Math.max(0, Number(mesa.pedidos_activos ?? previa?.pedidos) || 0),
             tiempo: tiempoSeg,
             ocupadaDesde,
-            clienteNombre: estado === "ocupada" ? String(mesa.cliente_nombre ?? previa?.clienteNombre ?? "") : "",
-            clienteCorreo: estado === "ocupada" ? String(mesa.cliente_correo ?? previa?.clienteCorreo ?? "") : "",
-            fechaReserva: estado === "reservada" ? normalizarFechaReserva(previa?.fechaReserva || "") : "",
+            clienteNombre: conCliente ? String(mesa.cliente_nombre ?? previa?.clienteNombre ?? "") : "",
+            clienteCorreo: conCliente ? String(mesa.cliente_correo ?? previa?.clienteCorreo ?? "") : "",
+            fechaReserva: estado === "reservada" ? (fechaResServidor || normalizarFechaReserva(previa?.fechaReserva || "")) : "",
             motivoInactiva: estado === "inactiva" ? String(mesa.motivo_inactiva ?? previa?.motivoInactiva ?? "") : ""
         };
     }
@@ -143,11 +148,19 @@
         elemento("btnCancelarModalMesa")?.addEventListener("click", cerrarModalMesa);
         elemento("modalOverlay")?.addEventListener("click", cerrarModalMesa);
         elemento("btnAccion")?.addEventListener("click", accionMesa);
+        elemento("btnEditarOcupada")?.addEventListener("click", activarEdicionOcupada);
+        elemento("btnCancelarEdicionOcupada")?.addEventListener("click", cancelarEdicionOcupada);
         elemento("btnLiberarMesa")?.addEventListener("click", liberarMesaSeleccionada);
         elemento("selectEstadoMesa")?.addEventListener("change", actualizarCamposEstadoMesa);
+        elemento("inputCapacidadMesa")?.addEventListener("input", sincronizarCapacidadEdicion);
         elemento("inputClientes")?.addEventListener("input", limpiarErrorAsignacion);
         elemento("inputCorreoCliente")?.addEventListener("input", limpiarErrorAsignacion);
-        elemento("inputFechaReserva")?.addEventListener("input", limpiarErrorReserva);
+        elemento("inputDiaReserva")?.addEventListener("change", manejarCambioDiaReserva);
+        elemento("inputDiaReserva")?.addEventListener("input", manejarCambioDiaReserva);
+        elemento("selectHoraReserva")?.addEventListener("change", () => {
+            limpiarErrorReserva();
+            evaluarBloqueoReservaUI();
+        });
         elemento("inputMotivoInactiva")?.addEventListener("input", limpiarErrorInactiva);
 
         if (window.requestyPuedeCrearMesa && elemento("btnAgregarMesa")) {
@@ -486,53 +499,112 @@
 
     function abrirModalMesa(unidad) {
         unidadSeleccionada = unidad;
+        editandoMesaOcupada = false;
         const cliente = [...new Set(unidad.miembros.map((m) => m.clienteNombre).filter(Boolean))].join(", ");
         const correo = [...new Set(unidad.miembros.map((m) => m.clienteCorreo).filter(Boolean))].join(", ");
         const datosCliente = [cliente, correo].filter(Boolean).join(" · ");
 
         elemento("modalTitle").textContent = unidad.nombre;
-        elemento("modalCapacidad").textContent = `${unidad.capacidad} puestos`;
+        if (elemento("modalEstadoTexto")) elemento("modalEstadoTexto").textContent = etiquetaEstado(unidad.estado);
+        elemento("modalCapacidad").textContent = `${unidad.capacidad} ${unidad.capacidad === 1 ? "puesto" : "puestos"}`;
         if (elemento("modalClientes")) elemento("modalClientes").textContent = unidad.clientes ? String(unidad.clientes) : "-";
         if (elemento("modalTiempo")) elemento("modalTiempo").textContent = unidad.tiempo ? formatearTiempo(unidad.tiempo) : "-";
         if (elemento("modalPedidos")) elemento("modalPedidos").textContent = String(unidad.pedidos);
         if (elemento("modalClienteAsignado")) elemento("modalClienteAsignado").textContent = datosCliente || "-";
-        if (elemento("clienteAsignadoGroup")) elemento("clienteAsignadoGroup").hidden = !datosCliente;
-        if (elemento("fechaReservaActualGroup")) elemento("fechaReservaActualGroup").hidden = unidad.estado !== "reservada";
-        if (elemento("fechaReservaActual")) {
-            elemento("fechaReservaActual").textContent = unidad.fechaReserva
-                ? formatearFechaReserva(unidad.fechaReserva)
-                : "Fecha pendiente";
-        }
+
         elemento("errorClientes").hidden = true;
         elemento("errorReserva").hidden = true;
         if (elemento("errorInactiva")) elemento("errorInactiva").hidden = true;
         elemento("errorEstadoMesa").hidden = true;
-        elemento("btnAccion").hidden = false;
-        elemento("btnAccion").disabled = false;
-        if (elemento("btnLiberarMesa")) {
-            elemento("btnLiberarMesa").hidden = unidad.estado === "libre";
-        }
+
         elemento("modalMesa").classList.toggle("mesa-modal-ocupada", unidad.estado === "ocupada");
         elemento("modalMesa").classList.toggle("mesa-modal-libre", unidad.estado === "libre");
+        elemento("modalMesa").classList.toggle("mesa-modal-reservada", unidad.estado === "reservada");
 
         const selectEstado = elemento("selectEstadoMesa");
-        const estadoPreseleccionado = ["ocupada", "reservada", "inactiva"].includes(unidad.estado)
-            ? unidad.estado
-            : "ocupada";
-        selectEstado.value = estadoPreseleccionado;
+        selectEstado.value = unidad.estado === "inactiva" ? "inactiva" : "ocupada";
+
+        const esUnidadSimple = unidad.miembros.length === 1;
+        const inputCap = elemento("inputCapacidadMesa");
+        if (inputCap) {
+            inputCap.value = String(esUnidadSimple ? unidad.miembros[0].capacidad : unidad.capacidad);
+            inputCap.disabled = !esUnidadSimple;
+        }
+        if (elemento("labelCapacidadMesa")) {
+            elemento("labelCapacidadMesa").textContent = esUnidadSimple
+                ? "Capacidad de puestos (1–12)"
+                : "Capacidad combinada (separa la mesa para editar puestos individuales)";
+        }
 
         const inputClientes = elemento("inputClientes");
         inputClientes.max = String(unidad.capacidad);
         inputClientes.value = String(Math.max(1, unidad.clientes || 1));
+        actualizarEtiquetaMaxClientes(unidad.capacidad);
         elemento("inputNombreCliente").value = unidad.clienteNombre || "";
         elemento("inputCorreoCliente").value = unidad.clienteCorreo || "";
-        actualizarMinimoFechaReserva();
-        elemento("inputFechaReserva").value = unidad.fechaReserva ? fechaReservaParaInput(unidad.fechaReserva) : "";
+
+        configurarVentanaReserva(unidad.fechaReserva || "");
+
         if (elemento("inputMotivoInactiva")) {
             elemento("inputMotivoInactiva").value = unidad.motivoInactiva || "";
         }
+        if (elemento("fechaReservaActual")) {
+            elemento("fechaReservaActual").textContent = unidad.fechaReserva
+                ? formatearFechaReserva(unidad.fechaReserva)
+                : "Fecha registrada";
+        }
+
         actualizarCamposEstadoMesa();
         abrirDialogo("modalMesa", "modalOverlay");
+    }
+
+    function actualizarEtiquetaMaxClientes(capacidadMax) {
+        const lbl = elemento("labelInputClientes");
+        if (lbl) {
+            lbl.textContent = `Número de clientes (máx. ${capacidadMax})`;
+        }
+    }
+
+    function activarEdicionOcupada() {
+        if (!unidadSeleccionada || unidadSeleccionada.estado !== "ocupada") return;
+        editandoMesaOcupada = true;
+        sincronizarCapacidadEdicion();
+        actualizarCamposEstadoMesa();
+        elemento("inputClientes")?.focus();
+    }
+
+    function cancelarEdicionOcupada() {
+        if (!unidadSeleccionada) return;
+        editandoMesaOcupada = false;
+        const esUnidadSimple = unidadSeleccionada.miembros.length === 1;
+        if (elemento("inputCapacidadMesa")) {
+            elemento("inputCapacidadMesa").value = String(esUnidadSimple ? unidadSeleccionada.miembros[0].capacidad : unidadSeleccionada.capacidad);
+        }
+        if (elemento("inputClientes")) {
+            elemento("inputClientes").max = String(unidadSeleccionada.capacidad);
+            elemento("inputClientes").value = String(Math.max(1, unidadSeleccionada.clientes || 1));
+        }
+        actualizarEtiquetaMaxClientes(unidadSeleccionada.capacidad);
+        actualizarCamposEstadoMesa();
+    }
+
+    function sincronizarCapacidadEdicion() {
+        if (!unidadSeleccionada) return;
+        limpiarErrorAsignacion();
+        const esUnidadSimple = unidadSeleccionada.miembros.length === 1;
+        if (!esUnidadSimple) {
+            actualizarEtiquetaMaxClientes(unidadSeleccionada.capacidad);
+            return;
+        }
+        const capVal = Number(elemento("inputCapacidadMesa")?.value || unidadSeleccionada.capacidad);
+        const capSegura = Number.isInteger(capVal) ? Math.min(12, Math.max(1, capVal)) : unidadSeleccionada.capacidad;
+        if (elemento("inputClientes")) {
+            elemento("inputClientes").max = String(capSegura);
+            if (Number(elemento("inputClientes").value) > capSegura) {
+                elemento("inputClientes").value = String(capSegura);
+            }
+        }
+        actualizarEtiquetaMaxClientes(capSegura);
     }
 
     function abrirDialogo(modalId, overlayId) {
@@ -548,6 +620,7 @@
         elemento("modalMesa").hidden = true;
         elemento("modalOverlay").hidden = true;
         unidadSeleccionada = null;
+        editandoMesaOcupada = false;
         actualizarEstadoScroll();
     }
 
@@ -567,53 +640,187 @@
         elemento("errorInactiva").textContent = "";
     }
 
+    function setCamposFormularioAsignacionDeshabilitados(bloqueado) {
+        ["inputClientes", "inputNombreCliente", "inputCorreoCliente"].forEach((id) => {
+            if (elemento(id)) elemento(id).disabled = Boolean(bloqueado);
+        });
+    }
+
     function actualizarCamposEstadoMesa() {
         if (!unidadSeleccionada) return;
-        const estado = elemento("selectEstadoMesa").value || "ocupada";
         elemento("errorClientes").hidden = true;
         elemento("errorReserva").hidden = true;
         if (elemento("errorInactiva")) elemento("errorInactiva").hidden = true;
         elemento("errorEstadoMesa").hidden = true;
 
-        const esOcupada = estado === "ocupada";
-        const esReservada = estado === "reservada";
-        const esInactiva = estado === "inactiva";
-
-        if (elemento("clientesInfoGroup")) elemento("clientesInfoGroup").hidden = esInactiva;
-        if (elemento("tiempoInfoGroup")) elemento("tiempoInfoGroup").hidden = esInactiva;
-        if (elemento("pedidosInfoGroup")) elemento("pedidosInfoGroup").hidden = esInactiva;
-
-        elemento("asignarInputGroup").hidden = !(esOcupada || esReservada);
+        const estadoReal = unidadSeleccionada.estado;
         const tieneClienteAsignado = Boolean(unidadSeleccionada.clienteNombre || unidadSeleccionada.clienteCorreo);
-        if (elemento("clienteAsignadoGroup")) {
-            elemento("clienteAsignadoGroup").hidden = !tieneClienteAsignado || esInactiva;
+        const setHidden = (id, oculto) => {
+            const el = elemento(id);
+            if (el) el.hidden = Boolean(oculto);
+        };
+
+        // 1) MESA RESERVADA: estrictamente solo lectura, no se puede modificar nada
+        if (estadoReal === "reservada") {
+            setHidden("estadoSelectGroup", true);
+            setHidden("estadoInfoGroup", false);
+            setHidden("capacidadInfoGroup", false);
+            setHidden("clientesInfoGroup", false);
+            setHidden("tiempoInfoGroup", true);
+            setHidden("pedidosInfoGroup", true);
+            setHidden("clienteAsignadoGroup", !tieneClienteAsignado);
+            setHidden("fechaReservaActualGroup", false);
+            setHidden("avisoMesaReservada", false);
+            setHidden("reservaInputGroup", true);
+            setHidden("asignarInputGroup", true);
+            setHidden("editarCapacidadWrap", true);
+            setHidden("inactivaInputGroup", true);
+            setHidden("btnAccion", true);
+            setHidden("btnEditarOcupada", true);
+            setHidden("btnCancelarEdicionOcupada", true);
+            setHidden("btnLiberarMesa", true);
+            return;
         }
-        elemento("reservaInputGroup").hidden = !esReservada;
-        if (elemento("fechaReservaActualGroup")) {
-            elemento("fechaReservaActualGroup").hidden = !esReservada || !unidadSeleccionada.fechaReserva;
+
+        setHidden("avisoMesaReservada", true);
+        setHidden("fechaReservaActualGroup", true);
+
+        // 2) MESA YA OCUPADA: vista solo información + botón para editar capacidad y clientes
+        if (estadoReal === "ocupada") {
+            setHidden("estadoSelectGroup", true);
+            setHidden("reservaInputGroup", true);
+            setHidden("inactivaInputGroup", true);
+
+            if (!editandoMesaOcupada) {
+                setHidden("estadoInfoGroup", false);
+                setHidden("capacidadInfoGroup", false);
+                setHidden("clientesInfoGroup", false);
+                setHidden("tiempoInfoGroup", false);
+                setHidden("pedidosInfoGroup", false);
+                setHidden("clienteAsignadoGroup", !tieneClienteAsignado);
+                setHidden("asignarInputGroup", true);
+                setHidden("editarCapacidadWrap", true);
+
+                setHidden("btnAccion", true);
+                setHidden("btnEditarOcupada", false);
+                setHidden("btnCancelarEdicionOcupada", true);
+                setHidden("btnLiberarMesa", false);
+            } else {
+                setHidden("estadoInfoGroup", true);
+                setHidden("capacidadInfoGroup", true);
+                setHidden("clientesInfoGroup", true);
+                setHidden("tiempoInfoGroup", true);
+                setHidden("pedidosInfoGroup", true);
+                setHidden("clienteAsignadoGroup", true);
+                setHidden("asignarInputGroup", false);
+                setHidden("editarCapacidadWrap", false);
+                setCamposFormularioAsignacionDeshabilitados(false);
+
+                const boton = elemento("btnAccion");
+                boton.hidden = false;
+                boton.disabled = false;
+                boton.textContent = "Guardar cambios";
+                setHidden("btnEditarOcupada", true);
+                setHidden("btnCancelarEdicionOcupada", false);
+                setHidden("btnLiberarMesa", true);
+            }
+            return;
         }
-        if (elemento("inactivaInputGroup")) {
-            elemento("inactivaInputGroup").hidden = !esInactiva;
-        }
+
+        // 3) MESA DISPONIBLE ("libre") o INACTIVA ("inactiva") o MIXTA:
+        // Ocultar siempre los recuadros redundantes con "-" antes de ocupar la mesa
+        setHidden("estadoSelectGroup", false);
+        setHidden("estadoInfoGroup", true);
+        setHidden("clientesInfoGroup", true);
+        setHidden("tiempoInfoGroup", true);
+        setHidden("pedidosInfoGroup", true);
+        setHidden("clienteAsignadoGroup", true);
+        setHidden("editarCapacidadWrap", true);
+        setHidden("btnEditarOcupada", true);
+        setHidden("btnCancelarEdicionOcupada", true);
+        setHidden("btnLiberarMesa", estadoReal === "libre");
+
+        const estadoElegido = elemento("selectEstadoMesa").value || "ocupada";
+        const esOcupada = estadoElegido === "ocupada";
+        const esReservada = estadoElegido === "reservada";
+        const esInactiva = estadoElegido === "inactiva";
+
+        // En Ocupada o Reservada desde mesa disponible: solo formulario (sin cuadros redundantes)
+        // En Inactiva: mantiene Capacidad y reemplaza el resto por justificación
+        setHidden("capacidadInfoGroup", !esInactiva);
+        setHidden("asignarInputGroup", !(esOcupada || esReservada));
+        setHidden("reservaInputGroup", !esReservada);
+        setHidden("inactivaInputGroup", !esInactiva);
 
         const boton = elemento("btnAccion");
-        boton.hidden = !estado;
+        boton.hidden = false;
+
         if (esOcupada) {
-            boton.textContent = unidadSeleccionada.estado === "ocupada" ? "Guardar cambios" : "Asignar mesa";
+            setCamposFormularioAsignacionDeshabilitados(false);
+            actualizarEtiquetaMaxClientes(unidadSeleccionada.capacidad);
+            boton.disabled = false;
+            boton.textContent = "Asignar mesa";
         } else if (esReservada) {
-            boton.textContent = unidadSeleccionada.estado === "reservada" ? "Guardar reserva" : "Reservar mesa";
+            actualizarEtiquetaMaxClientes(unidadSeleccionada.capacidad);
+            boton.textContent = "Reservar mesa";
+            evaluarBloqueoReservaUI();
         } else if (esInactiva) {
+            setCamposFormularioAsignacionDeshabilitados(false);
+            boton.disabled = false;
             boton.textContent = "Desactivar mesa";
         }
     }
 
     async function liberarMesaSeleccionada() {
-        if (!unidadSeleccionada) return;
+        if (!unidadSeleccionada || unidadSeleccionada.estado === "reservada") return;
         await guardarEstadoMesa(unidadSeleccionada, "libre", {});
     }
 
     async function accionMesa() {
-        if (!unidadSeleccionada) return;
+        if (!unidadSeleccionada || unidadSeleccionada.estado === "reservada") return;
+
+        // Modo edición de mesa ya ocupada (capacidad + clientes)
+        if (unidadSeleccionada.estado === "ocupada" && editandoMesaOcupada) {
+            const errorCli = elemento("errorClientes");
+            errorCli.hidden = true;
+            errorCli.textContent = "";
+
+            const esUnidadSimple = unidadSeleccionada.miembros.length === 1;
+            const nuevaCapacidad = esUnidadSimple
+                ? Number(elemento("inputCapacidadMesa")?.value || unidadSeleccionada.capacidad)
+                : unidadSeleccionada.capacidad;
+
+            if (esUnidadSimple && (!Number.isInteger(nuevaCapacidad) || nuevaCapacidad < 1 || nuevaCapacidad > 12)) {
+                errorCli.textContent = "La capacidad debe estar entre 1 y 12 puestos.";
+                errorCli.hidden = false;
+                return;
+            }
+
+            const cantidad = Number(elemento("inputClientes").value || 1);
+            const nombre = elemento("inputNombreCliente").value.trim();
+            const correo = elemento("inputCorreoCliente").value.trim().toLocaleLowerCase("es");
+
+            if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > nuevaCapacidad) {
+                errorCli.textContent = `Ingresa una cantidad de clientes entre 1 y ${nuevaCapacidad}.`;
+                errorCli.hidden = false;
+                return;
+            }
+            if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+                errorCli.textContent = "El correo ingresado no tiene un formato válido.";
+                errorCli.hidden = false;
+                return;
+            }
+
+            await guardarEstadoMesa(unidadSeleccionada, "ocupada", {
+                capacidad: esUnidadSimple ? nuevaCapacidad : null,
+                clientes: cantidad,
+                nombre,
+                correo,
+                esEdicion: true
+            });
+            return;
+        }
+
         const estado = elemento("selectEstadoMesa").value;
         const error = estado === "ocupada"
             ? elemento("errorClientes")
@@ -652,17 +859,14 @@
         }
 
         if (estado === "reservada") {
-            const entradaFecha = elemento("inputFechaReserva").value;
-            const fechaMinima = actualizarMinimoFechaReserva();
-            const fechaSeleccionada = new Date(entradaFecha);
-            const fechaReserva = normalizarFechaReserva(entradaFecha);
-            if (!fechaReserva || fechaSeleccionada.getTime() < fechaMinima.getTime()) {
-                error.textContent = "Selecciona una fecha y hora actuales o futuras para la reserva.";
+            const validacion = obtenerReservaValidada();
+            if (!validacion.valida) {
+                error.textContent = validacion.mensaje;
                 error.hidden = false;
                 return;
             }
             await guardarEstadoMesa(unidadSeleccionada, estado, {
-                fechaReserva,
+                fechaReserva: validacion.fechaIso,
                 clientes: cantidad,
                 nombre,
                 correo
@@ -691,7 +895,7 @@
             inactiva: "INACTIVA"
         };
         const boton = elemento("btnAccion");
-        boton.disabled = true;
+        if (boton) boton.disabled = true;
         try {
             const numeros = unidad.miembros.map((m) => m.numero);
             if (numeros.length === 1) {
@@ -701,6 +905,7 @@
                 };
                 if (estado === "ocupada") {
                     payload.ocupantes = datos.clientes || 1;
+                    if (datos.capacidad) payload.capacidad = datos.capacidad;
                     if (datos.nombre) payload.cliente_nombre = datos.nombre;
                     if (datos.correo) payload.cliente_correo = datos.correo;
                 }
@@ -709,6 +914,9 @@
                 }
                 if (estado === "reservada" && datos.fechaReserva) {
                     payload.fecha_reserva = datos.fechaReserva;
+                    payload.ocupantes = datos.clientes || 1;
+                    if (datos.nombre) payload.cliente_nombre = datos.nombre;
+                    if (datos.correo) payload.cliente_correo = datos.correo;
                 }
                 await window.RequestyAPI.post("api/mesas", payload);
             } else {
@@ -716,6 +924,17 @@
                     numeros_mesa: numeros,
                     estado: estadosApi[estado]
                 };
+                if (estado === "ocupada") {
+                    payload.ocupantes = datos.clientes || 1;
+                    if (datos.nombre) payload.cliente_nombre = datos.nombre;
+                    if (datos.correo) payload.cliente_correo = datos.correo;
+                }
+                if (estado === "reservada" && datos.fechaReserva) {
+                    payload.fecha_reserva = datos.fechaReserva;
+                    payload.ocupantes = datos.clientes || 1;
+                    if (datos.nombre) payload.cliente_nombre = datos.nombre;
+                    if (datos.correo) payload.cliente_correo = datos.correo;
+                }
                 if (estado === "inactiva" && datos.motivoInactiva) {
                     payload.motivo_inactiva = datos.motivoInactiva;
                 }
@@ -727,6 +946,9 @@
             unidad.miembros.forEach((mesa) => {
                 mesa.estado = estado;
                 if (estado === "ocupada") {
+                    if (datos.capacidad && unidad.miembros.length === 1) {
+                        mesa.capacidad = datos.capacidad;
+                    }
                     mesa.clientes = Math.min(mesa.capacidad, clientesRestantes);
                     clientesRestantes -= mesa.clientes;
                     mesa.ocupadaDesde = mesa.ocupadaDesde || ahora;
@@ -751,7 +973,11 @@
             renderizarMesas();
             actualizarStats();
             if (estado === "ocupada") {
-                mostrarToast(`${unidad.nombre} asignada a ${datos.clientes} cliente(s).`);
+                mostrarToast(
+                    datos.esEdicion
+                        ? `${unidad.nombre} actualizada (${datos.clientes} cliente(s)).`
+                        : `${unidad.nombre} asignada a ${datos.clientes} cliente(s).`
+                );
             } else if (estado === "reservada") {
                 mostrarToast(`${unidad.nombre} reservada para ${formatearFechaReserva(datos.fechaReserva)}.`);
             } else if (estado === "libre") {
@@ -771,7 +997,7 @@
             error.hidden = false;
             mostrarToast(error.textContent, "error");
         } finally {
-            boton.disabled = false;
+            if (boton) boton.disabled = false;
         }
     }
 
@@ -781,23 +1007,218 @@
         return Number.isNaN(fecha.getTime()) ? "" : fecha.toISOString();
     }
 
-    function fechaReservaParaInput(valor) {
-        const fecha = new Date(valor);
-        if (Number.isNaN(fecha.getTime())) return "";
-        return fechaHoraLocalParaInput(fecha);
-    }
-
-    function actualizarMinimoFechaReserva() {
-        const primerMinutoValido = new Date(Math.ceil(Date.now() / 60000) * 60000);
-        if (elemento("inputFechaReserva")) {
-            elemento("inputFechaReserva").min = fechaHoraLocalParaInput(primerMinutoValido);
-        }
-        return primerMinutoValido;
-    }
-
-    function fechaHoraLocalParaInput(fecha) {
+    function formatearFechaYmdLocal(fecha) {
         const pad = (valor) => String(valor).padStart(2, "0");
-        return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())}T${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
+        return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())}`;
+    }
+
+    function obtenerLimitesReserva() {
+        const ahora = new Date();
+        const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), 0, 0, 0, 0);
+        const maxFecha = new Date(hoy);
+        maxFecha.setDate(maxFecha.getDate() + 15);
+
+        const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes();
+        // Si hoy ya pasaron las 6:00 PM (18:00), hoy queda bloqueado y el primer día seleccionable es mañana
+        const minFecha = new Date(hoy);
+        if (minutosAhora > 18 * 60) {
+            minFecha.setDate(minFecha.getDate() + 1);
+        }
+
+        return {
+            ahora,
+            hoyYmd: formatearFechaYmdLocal(hoy),
+            minYmd: formatearFechaYmdLocal(minFecha),
+            maxYmd: formatearFechaYmdLocal(maxFecha),
+            minutosAhora
+        };
+    }
+
+    function formatearEtiquetaHora12(minutosTotales) {
+        const h24 = Math.floor(minutosTotales / 60);
+        const min = minutosTotales % 60;
+        const h12 = h24 % 12 || 12;
+        const periodo = h24 < 12 ? "AM" : "PM";
+        return `${String(h12).padStart(2, "0")}:${String(min).padStart(2, "0")} ${periodo}`;
+    }
+
+    function poblarOpcionesHoraReserva(diaYmd, horaPreferida = "") {
+        const selectHora = elemento("selectHoraReserva");
+        if (!selectHora) return false;
+        const limites = obtenerLimitesReserva();
+        selectHora.replaceChildren();
+
+        const fueraDeRangoFecha = !diaYmd || diaYmd < limites.minYmd || diaYmd > limites.maxYmd;
+        if (fueraDeRangoFecha) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "Horario bloqueado (fecha fuera de rango)";
+            selectHora.appendChild(opt);
+            selectHora.disabled = true;
+            return false;
+        }
+
+        const esHoy = diaYmd === limites.hoyYmd;
+        let primeraDisponible = "";
+
+        // Horario estrictamente de 8:00 AM (480 min) a 6:00 PM (1080 min) del mismo día
+        for (let min = 8 * 60; min <= 18 * 60; min += 30) {
+            const hh = String(Math.floor(min / 60)).padStart(2, "0");
+            const mm = String(min % 60).padStart(2, "0");
+            const valor = `${hh}:${mm}`;
+            const yaPasoHoy = esHoy && min < limites.minutosAhora;
+
+            const opt = document.createElement("option");
+            opt.value = valor;
+            opt.textContent = formatearEtiquetaHora12(min) + (yaPasoHoy ? " (ya pasó)" : "");
+            opt.disabled = yaPasoHoy;
+            if (!yaPasoHoy && !primeraDisponible) {
+                primeraDisponible = valor;
+            }
+            selectHora.appendChild(opt);
+        }
+
+        if (!primeraDisponible) {
+            selectHora.disabled = true;
+            return false;
+        }
+
+        selectHora.disabled = false;
+        if (horaPreferida && Array.from(selectHora.options).some((o) => o.value === horaPreferida && !o.disabled)) {
+            selectHora.value = horaPreferida;
+        } else {
+            selectHora.value = primeraDisponible;
+        }
+        return true;
+    }
+
+    function configurarVentanaReserva(fechaIsoPrevia = "") {
+        const inputDia = elemento("inputDiaReserva");
+        if (!inputDia) return;
+        const limites = obtenerLimitesReserva();
+        inputDia.min = limites.minYmd;
+        inputDia.max = limites.maxYmd;
+
+        let diaInicial = limites.minYmd;
+        let horaInicial = "";
+        if (fechaIsoPrevia) {
+            const dPrev = new Date(fechaIsoPrevia);
+            if (!Number.isNaN(dPrev.getTime())) {
+                const ymdPrev = formatearFechaYmdLocal(dPrev);
+                if (ymdPrev >= limites.minYmd && ymdPrev <= limites.maxYmd) {
+                    diaInicial = ymdPrev;
+                    horaInicial = `${String(dPrev.getHours()).padStart(2, "0")}:${String(dPrev.getMinutes()).padStart(2, "0")}`;
+                }
+            }
+        }
+        inputDia.value = diaInicial;
+        poblarOpcionesHoraReserva(diaInicial, horaInicial);
+    }
+
+    function manejarCambioDiaReserva() {
+        limpiarErrorReserva();
+        const dia = elemento("inputDiaReserva")?.value || "";
+        const horaActual = elemento("selectHoraReserva")?.value || "";
+        poblarOpcionesHoraReserva(dia, horaActual);
+        evaluarBloqueoReservaUI();
+    }
+
+    function evaluarBloqueoReservaUI() {
+        if (!unidadSeleccionada || unidadSeleccionada.estado !== "libre" && unidadSeleccionada.estado !== "inactiva" && unidadSeleccionada.estado !== "mixta") {
+            return;
+        }
+        if (elemento("selectEstadoMesa")?.value !== "reservada") {
+            setCamposFormularioAsignacionDeshabilitados(false);
+            return;
+        }
+
+        const validacion = obtenerReservaValidada();
+        const boton = elemento("btnAccion");
+        const errorRes = elemento("errorReserva");
+
+        if (!validacion.valida) {
+            // Bloquear formulario y botón si la fecha ya pasó, supera los 15 días o está fuera de 8:00 AM - 6:00 PM
+            setCamposFormularioAsignacionDeshabilitados(true);
+            if (boton) boton.disabled = true;
+            if (errorRes) {
+                errorRes.textContent = validacion.mensaje;
+                errorRes.hidden = false;
+            }
+        } else {
+            setCamposFormularioAsignacionDeshabilitados(false);
+            if (boton) boton.disabled = false;
+            if (errorRes) {
+                errorRes.hidden = true;
+                errorRes.textContent = "";
+            }
+        }
+    }
+
+    function obtenerReservaValidada() {
+        const dia = (elemento("inputDiaReserva")?.value || "").trim();
+        const hora = (elemento("selectHoraReserva")?.value || "").trim();
+        const limites = obtenerLimitesReserva();
+
+        if (!dia) {
+            return {
+                valida: false,
+                mensaje: "Selecciona una fecha válida (desde hoy hasta máximo 15 días)."
+            };
+        }
+        if (dia < limites.hoyYmd) {
+            return {
+                valida: false,
+                mensaje: "Fecha bloqueada: no se pueden realizar reservas en días pasados."
+            };
+        }
+        if (dia < limites.minYmd) {
+            return {
+                valida: false,
+                mensaje: "El horario de hoy (8:00 AM – 6:00 PM) ya cerró. Selecciona desde mañana hasta máximo 15 días."
+            };
+        }
+        if (dia > limites.maxYmd) {
+            return {
+                valida: false,
+                mensaje: "Fecha bloqueada: solo se permiten reservas con un máximo de 15 días desde el día actual."
+            };
+        }
+        if (!hora || !/^\d{2}:\d{2}$/.test(hora)) {
+            return {
+                valida: false,
+                mensaje: "Selecciona una hora permitida entre 8:00 AM y 6:00 PM."
+            };
+        }
+
+        const [hh, mm] = hora.split(":").map(Number);
+        const totalMin = hh * 60 + mm;
+        if (totalMin < 8 * 60 || totalMin > 18 * 60) {
+            return {
+                valida: false,
+                mensaje: "Horario bloqueado: solo se permiten reservas entre las 8:00 AM y las 6:00 PM del mismo día."
+            };
+        }
+
+        const [anio, mes, diaNum] = dia.split("-").map(Number);
+        const fechaConstruida = new Date(anio, mes - 1, diaNum, hh, mm, 0, 0);
+        if (Number.isNaN(fechaConstruida.getTime())) {
+            return {
+                valida: false,
+                mensaje: "La fecha u hora seleccionada no es válida."
+            };
+        }
+        if (dia === limites.hoyYmd && totalMin < limites.minutosAhora) {
+            return {
+                valida: false,
+                mensaje: "Esa hora ya pasó en el día de hoy. Elige un horario disponible entre 8:00 AM y 6:00 PM."
+            };
+        }
+
+        return {
+            valida: true,
+            fechaIso: fechaConstruida.toISOString(),
+            mensaje: ""
+        };
     }
 
     function formatearFechaReserva(valor) {
@@ -810,7 +1231,8 @@
         const periodo = hora24 < 12 ? "AM" : "PM";
         const dia = String(fecha.getDate()).padStart(2, "0");
         const mes = String(fecha.getMonth() + 1).padStart(2, "0");
-        return `${hora}:${minutos} ${periodo} ${dia}/${mes}`;
+        const anio = fecha.getFullYear();
+        return `${hora}:${minutos} ${periodo} · ${dia}/${mes}/${anio}`;
     }
 
     function abrirModalNuevaMesa() {

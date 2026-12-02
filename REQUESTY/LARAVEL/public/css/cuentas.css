@@ -60,16 +60,18 @@
 
 .resumen-cuentas {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
 }
 
 .resumen-cuentas > div {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 20px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 10px 14px;
+    border-radius: 10px;
 }
 
 .resumen-cuentas > div:last-child {
@@ -77,13 +79,18 @@
 }
 
 .resumen-cuentas span {
-    color: var(--color-accent-dark);
-    font-size: var(--font-md);
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .resumen-cuentas strong {
-    color: var(--color-sidebar);
-    font-size: var(--font-2xl);
+    color: #1E293B;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.15;
 }
 
 .tabla-seccion {

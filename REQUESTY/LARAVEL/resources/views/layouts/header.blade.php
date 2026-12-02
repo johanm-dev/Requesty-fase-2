@@ -9,22 +9,22 @@
     <link rel="canonical" href="{{ url()->current() }}">
     <title>{{ $pageTitle ?? 'Requesty' }}</title>
 
-    <script src="{{ asset('js/theme.js') }}?v=4"></script>
+    <script src="{{ asset('js/theme.js') }}?v=5"></script>
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
 
     <!-- Fuentes e Iconos -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Estilos Base del Sistema -->
-    <link rel="stylesheet" href="{{ asset('css/base.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/base.css') }}?v=5">
 
     @if (!empty($extraCss))
         @foreach ((array) $extraCss as $css)
-            <link rel="stylesheet" href="{{ asset($css) }}?v=4">
+            <link rel="stylesheet" href="{{ asset($css) }}?v=5">
         @endforeach
     @endif
 
-    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v=5">
 
     @if (!empty($extraHeadScripts))
         @foreach ((array) $extraHeadScripts as $scriptUrl)

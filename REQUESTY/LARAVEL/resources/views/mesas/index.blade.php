@@ -81,7 +81,7 @@
             <button class="modal-close" type="button" id="btnCerrarModalMesa" aria-label="Cerrar">&times;</button>
         </header>
         <div class="modal-body">
-            <div class="info-item">
+            <div class="info-item mesa-info-wide" id="estadoSelectGroup">
                 <label for="selectEstadoMesa" class="info-label">Estado de la mesa</label>
                 <select id="selectEstadoMesa">
                     <option value="ocupada" selected>Ocupada</option>
@@ -89,7 +89,11 @@
                     <option value="inactiva">Inactiva</option>
                 </select>
             </div>
-            <div class="info-item">
+            <div class="info-item" id="estadoInfoGroup" hidden>
+                <span class="info-label">Estado</span>
+                <strong class="info-value" id="modalEstadoTexto">-</strong>
+            </div>
+            <div class="info-item" id="capacidadInfoGroup">
                 <span class="info-label">Capacidad</span>
                 <strong class="info-value" id="modalCapacidad">0 puestos</strong>
             </div>
@@ -105,27 +109,43 @@
                 <span class="info-label">Pedidos activos</span>
                 <strong class="info-value" id="modalPedidos">0</strong>
             </div>
-            <div class="info-item" id="clienteAsignadoGroup" hidden>
+            <div class="info-item mesa-info-wide" id="clienteAsignadoGroup" hidden>
                 <span class="info-label">Cliente asignado</span>
                 <strong class="info-value" id="modalClienteAsignado">-</strong>
             </div>
             <div class="info-item mesa-info-wide" id="fechaReservaActualGroup" hidden>
-                <span class="info-label">Fecha de reserva</span>
+                <span class="info-label">Fecha y hora reservada</span>
                 <strong class="info-value" id="fechaReservaActual">-</strong>
             </div>
-            <div class="info-item mesa-asignacion" id="asignarInputGroup">
-                <label for="inputClientes" class="info-label">Número de clientes</label>
+            <p class="mesa-reserva-aviso mesa-info-wide" id="avisoMesaReservada" hidden>
+                Esta mesa se encuentra reservada y no admite modificaciones.
+            </p>
+            <div class="info-item mesa-info-wide mesa-asignacion" id="reservaInputGroup" hidden>
+                <div class="mesa-reserva-campos">
+                    <div>
+                        <label for="inputDiaReserva" class="info-label">Fecha de reserva (máx. 15 días desde hoy)</label>
+                        <input type="date" id="inputDiaReserva">
+                    </div>
+                    <div>
+                        <label for="selectHoraReserva" class="info-label">Hora permitida (8:00 AM – 6:00 PM)</label>
+                        <select id="selectHoraReserva"></select>
+                    </div>
+                </div>
+                <small class="mesa-reserva-regla" id="reglaVentanaReserva">Solo se permiten reservas desde hoy hasta 15 días, entre 8:00 AM y 6:00 PM.</small>
+                <span class="form-error" id="errorReserva" role="alert" hidden></span>
+            </div>
+            <div class="info-item mesa-info-wide mesa-asignacion" id="asignarInputGroup">
+                <div id="editarCapacidadWrap" hidden>
+                    <label for="inputCapacidadMesa" class="info-label" id="labelCapacidadMesa">Capacidad de puestos (1–12)</label>
+                    <input type="number" id="inputCapacidadMesa" min="1" max="12" value="4">
+                </div>
+                <label for="inputClientes" class="info-label" id="labelInputClientes">Número de clientes</label>
                 <input type="number" id="inputClientes" min="1" value="1" required>
                 <label for="inputNombreCliente" class="info-label">Nombre del cliente (opcional)</label>
                 <input type="text" id="inputNombreCliente" maxlength="100" autocomplete="name" placeholder="Ej. Carlos Ramírez">
                 <label for="inputCorreoCliente" class="info-label">Correo del cliente (opcional)</label>
                 <input type="email" id="inputCorreoCliente" maxlength="254" autocomplete="email" placeholder="cliente@correo.com">
                 <span class="form-error" id="errorClientes" role="alert" hidden></span>
-            </div>
-            <div class="info-item mesa-info-wide mesa-asignacion" id="reservaInputGroup" hidden>
-                <label for="inputFechaReserva" class="info-label">Fecha y hora de reserva (HH:MM AM/PM DD/MM)</label>
-                <input type="datetime-local" id="inputFechaReserva" step="60">
-                <span class="form-error" id="errorReserva" role="alert" hidden></span>
             </div>
             <div class="info-item mesa-info-wide mesa-asignacion" id="inactivaInputGroup" hidden>
                 <label for="inputMotivoInactiva" class="info-label">Justificación de inactividad *</label>
@@ -136,6 +156,8 @@
         </div>
         <footer class="modal-actions">
             <button class="btn-primary" type="button" id="btnAccion">Asignar mesa</button>
+            <button class="btn-primary" type="button" id="btnEditarOcupada" hidden>Editar capacidad y clientes</button>
+            <button class="btn-secondary" type="button" id="btnCancelarEdicionOcupada" hidden>Cancelar edición</button>
             <button class="btn-secondary" type="button" id="btnLiberarMesa" hidden>Liberar mesa</button>
             <button class="btn-secondary" type="button" id="btnCancelarModalMesa">Cerrar</button>
         </footer>
@@ -171,7 +193,7 @@
 <div id="mesasBootData" hidden
      data-mesas="{{ json_encode(array_values($mesas ?? []), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}"
      data-puede-crear="{{ !empty($puedeCrearMesas) ? '1' : '0' }}"></div>
-<script src="{{ asset('js/auth.js') }}?v=4"></script>
-<script src="{{ asset('js/mesas.js') }}?v=4"></script>
+<script src="{{ asset('js/auth.js') }}?v=5"></script>
+<script src="{{ asset('js/mesas.js') }}?v=5"></script>
 </body>
 </html>

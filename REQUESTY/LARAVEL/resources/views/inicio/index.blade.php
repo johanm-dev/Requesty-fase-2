@@ -8,10 +8,10 @@
 <meta name="robots" content="{{ empty(request()->query()) ? 'index, follow' : 'noindex, nofollow, noarchive' }}">
 <link rel="canonical" href="{{ url()->current() }}">
 <title>{{ $pageTitle ?? 'Requesty - Sobre Nosotros | Gestión inteligente para restaurantes' }}</title>
-    <script src="{{ asset('js/theme.js') }}?v=4"></script>
+    <script src="{{ asset('js/theme.js') }}?v=5"></script>
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v=5">
 </head>
 <body>
 
@@ -196,6 +196,6 @@
   <p class="copia">© {{ date('Y') }} Requesty. Ejemplo de diseño para el proyecto.</p>
 </footer>
 
-    <script src="{{ asset('assets/js/app.js') }}?v=4"></script>
+    <script src="{{ asset('assets/js/app.js') }}?v=5"></script>
 </body>
 </html>

@@ -108,8 +108,8 @@
     </div>
 </dialog>
 
-<script src="{{ asset('js/auth.js') }}?v=4"></script>
-<script src="{{ asset('js/inventario.js') }}?v=4"></script>
-<script src="{{ asset('js/catalogo-cliente.js') }}?v=4"></script>
+<script src="{{ asset('js/auth.js') }}?v=5"></script>
+<script src="{{ asset('js/inventario.js') }}?v=5"></script>
+<script src="{{ asset('js/catalogo-cliente.js') }}?v=5"></script>
 </body>
 </html>

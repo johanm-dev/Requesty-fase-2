@@ -113,11 +113,11 @@
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Tarjetas de estadísticas */
+/* Tarjetas de estadísticas compactas por color */
 .caja-stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 12px;
 }
 
 .caja-stat {
@@ -125,62 +125,77 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 5px;
-    overflow: hidden;
-    padding: 16px 18px;
-    border: 1px solid rgba(201, 155, 69, 0.32);
-    border-left: 4px solid var(--palette-gold, #C99B45);
-    border-radius: 14px;
-    background: var(--palette-card, #FFFFFF);
-    box-shadow: 0 4px 16px rgba(31, 17, 22, 0.06);
+    justify-content: center;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    background: #F1F5F9;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 .caja-stat::after {
-    position: absolute;
-    top: -38px;
-    right: -28px;
-    width: 112px;
-    height: 112px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(201, 155, 69, 0.18), transparent 68%);
-    content: "";
-    pointer-events: none;
+    display: none;
+    content: none;
+}
+
+.caja-stat-gold {
+    background: #FFFBEB;
+    border-color: #FCD34D;
 }
 
 .caja-stat-red {
-    border-left-color: var(--palette-red, #8A3539);
+    background: #FEF2F2;
+    border-color: #FCA5A5;
 }
 
 .caja-stat-green {
-    border-left-color: var(--color-success, #2E7D32);
+    background: #ECFDF5;
+    border-color: #86EFAC;
 }
 
 .caja-stat-label {
     position: relative;
     z-index: 1;
-    color: var(--palette-gold-hover, #B08536);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
 }
 
+.caja-stat-gold .caja-stat-label {
+    color: #92400E;
+}
+
 .caja-stat-red .caja-stat-label {
-    color: var(--palette-red, #8A3539);
+    color: #991B1B;
 }
 
 .caja-stat-green .caja-stat-label {
-    color: var(--color-success, #2E7D32);
+    color: #166534;
 }
 
 .caja-stat-value {
     position: relative;
     z-index: 1;
-    color: var(--palette-text, #1F1116);
-    font-size: 26px;
-    font-weight: 900;
-    line-height: 1.1;
-    letter-spacing: -0.4px;
+    color: #1E293B;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.3px;
+}
+
+.caja-stat-gold .caja-stat-value {
+    color: #78350F;
+}
+
+.caja-stat-red .caja-stat-value {
+    color: #7F1D1D;
+}
+
+.caja-stat-green .caja-stat-value {
+    color: #14532D;
 }
 
 /* Tarjetas base */
@@ -897,7 +912,47 @@
     color: var(--palette-muted, #C5B4B7);
 }
 
+:root[data-theme="dark"] .caja-stat {
+    background: rgba(100, 116, 139, 0.22);
+    border-color: rgba(203, 213, 225, 0.32);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme="dark"] .caja-stat .caja-stat-label {
+    color: #CBD5E1;
+}
+
+:root[data-theme="dark"] .caja-stat-gold {
+    background: rgba(217, 119, 6, 0.2);
+    border-color: rgba(252, 211, 77, 0.38);
+}
+
+:root[data-theme="dark"] .caja-stat-gold .caja-stat-label {
+    color: #FDE68A;
+}
+
+:root[data-theme="dark"] .caja-stat-red {
+    background: rgba(185, 28, 28, 0.22);
+    border-color: rgba(252, 165, 165, 0.38);
+}
+
+:root[data-theme="dark"] .caja-stat-red .caja-stat-label {
+    color: #FCA5A5;
+}
+
+:root[data-theme="dark"] .caja-stat-green {
+    background: rgba(22, 163, 74, 0.18);
+    border-color: rgba(134, 239, 172, 0.38);
+}
+
+:root[data-theme="dark"] .caja-stat-green .caja-stat-label {
+    color: #86EFAC;
+}
+
 :root[data-theme="dark"] .caja-stat-value,
+:root[data-theme="dark"] .caja-stat-gold .caja-stat-value,
+:root[data-theme="dark"] .caja-stat-red .caja-stat-value,
+:root[data-theme="dark"] .caja-stat-green .caja-stat-value,
 :root[data-theme="dark"] .caja-card-head h2,
 :root[data-theme="dark"] .caja-empty-state h3,
 :root[data-theme="dark"] .caja-total-line strong,

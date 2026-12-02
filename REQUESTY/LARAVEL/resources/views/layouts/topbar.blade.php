@@ -119,4 +119,4 @@
     </div>
 </div>
 
-<script src="{{ asset('js/sidebar.js') }}?v=4"></script>
+<script src="{{ asset('js/sidebar.js') }}?v=5"></script>
