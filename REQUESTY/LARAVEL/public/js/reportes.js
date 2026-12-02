@@ -308,11 +308,13 @@
         e.preventDefault();
         const msg = document.getElementById("mensaje-menu");
         msg.textContent = "";
+        const imgActiva = document.getElementById("imagen-activa")?.checked !== false;
+        const imgVal = document.getElementById("imagen-producto").value.trim();
         const payload = {
             nombre: document.getElementById("nombre").value.trim(),
             precio: Number(document.getElementById("precio").value || 0),
             categoria: document.getElementById("categoria").value,
-            imagen: document.getElementById("imagen-producto").value.trim() || null,
+            imagen: imgActiva && imgVal ? imgVal : null,
             receta: parseRecetaInputs()
         };
         try {
@@ -326,6 +328,8 @@
             }
             productoEditandoId = null;
             document.getElementById("formulario-producto").reset();
+            const wrapPrev = document.getElementById("previsualizacion-imagen");
+            if (wrapPrev) wrapPrev.hidden = true;
             document.getElementById("guardar-producto").innerHTML = '<i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar producto';
             document.getElementById("cancelar-edicion").classList.add("oculto");
             await cargarMenuAdmin(true);
@@ -342,14 +346,32 @@
         if (!prod) return;
         if (btn.dataset.accion === "editar") {
             productoEditandoId = id;
-            document.getElementById("nombre").value = prod.nombre;
-            document.getElementById("precio").value = Number(prod.precio);
-            document.getElementById("categoria").value = prod.categoria;
-            document.getElementById("imagen-producto").value = prod.imagen || "";
+            const formEl = document.getElementById("formulario-producto");
+            document.getElementById("nombre").value = prod.nombre || "";
+            document.getElementById("precio").value = Number(prod.precio || 0);
+            const catSel = document.getElementById("categoria");
+            if (catSel && prod.categoria) {
+                if (![...catSel.options].some((o) => o.value === prod.categoria)) {
+                    const opt = document.createElement("option");
+                    opt.value = prod.categoria;
+                    opt.textContent = prod.categoria;
+                    catSel.appendChild(opt);
+                }
+                catSel.value = prod.categoria;
+            }
+            const imgInput = document.getElementById("imagen-producto");
+            imgInput.value = prod.imagen || "";
+            const imgCheck = document.getElementById("imagen-activa");
+            if (imgCheck) imgCheck.checked = Boolean(prod.imagen);
+            imgInput.dispatchEvent(new Event("input"));
             document.getElementById("ingredientes").value = (prod.ingredientes || []).join(", ");
             document.getElementById("receta").value = (prod.receta || []).map((r) => `${r.nombre}: ${r.cantidad}`).join(", ");
             document.getElementById("guardar-producto").innerHTML = '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar cambios';
             document.getElementById("cancelar-edicion").classList.remove("oculto");
+            const msg = document.getElementById("mensaje-menu");
+            if (msg) msg.textContent = `Editando "${prod.nombre}". Modifica los campos y pulsa Guardar cambios.`;
+            formEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+            document.getElementById("nombre")?.focus();
         }
         if (btn.dataset.accion === "estado") {
             await window.RequestyAPI.put("api/productos", { id_producto: id, disponible: !prod.disponible });

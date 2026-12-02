@@ -384,12 +384,42 @@
 }
 
 .mesas-page .mesas-controls {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.mesas-page .mesas-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 0;
+}
+
+.mesas-page .mesas-toolbar-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 18px;
+    gap: 12px;
+}
+
+.mesas-page .stat-card-inactivas {
+    border: 2px solid #6B7280 !important;
+    box-shadow: 0 4px 18px rgba(107, 114, 128, 0.16) !important;
+}
+
+.mesas-page .stat-card-inactivas .stat-label {
+    color: #4B5563 !important;
+}
+
+:root[data-theme="dark"] .mesas-page .stat-card-inactivas {
+    border: 2px solid #9CA3AF !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+:root[data-theme="dark"] .mesas-page .stat-card-inactivas .stat-label {
+    color: #D1D5DB !important;
 }
 
 #modalMesa .info-item[hidden],

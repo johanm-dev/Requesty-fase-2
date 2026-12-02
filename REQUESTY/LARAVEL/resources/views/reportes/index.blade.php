@@ -122,7 +122,7 @@
                             <div class="campo"><label for="nombre">Nombre del plato</label><input id="nombre" required placeholder="Ej. Pasta carbonara"></div>
                             <div class="campo"><label for="precio">Precio</label><input id="precio" type="number" min="0" step="1" placeholder="15000"></div>
                             <div class="campo"><label for="categoria">Categoría</label><select id="categoria" required></select></div>
-                            <div class="campo campo-imagen"><label for="imagen-producto">Enlace directo de imagen</label><input id="imagen-producto" type="url" placeholder="https://sitio.com/imagen.jpg" autocomplete="url"><small>Usa el enlace al archivo JPG, PNG o WebP, no el enlace a una publicación o página.</small></div>
+                            <div class="campo campo-imagen"><label for="imagen-producto">Enlace o ruta de imagen</label><input id="imagen-producto" type="text" placeholder="https://sitio.com/imagen.jpg o img/tarjeta/plato.jpg" autocomplete="off"><small>Usa el enlace al archivo JPG, PNG o WebP, o la ruta local en img/tarjeta/.</small></div>
                             <div id="previsualizacion-imagen" class="previsualizacion-imagen" hidden>
                                 <img id="vista-previa-imagen" alt="Vista previa de la imagen del plato" hidden>
                                 <p id="estado-imagen" aria-live="polite"></p>

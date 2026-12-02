@@ -217,6 +217,7 @@
         const unidades = obtenerUnidades();
         if (filtroActual === "libres") return unidades.filter((u) => u.estado === "libre");
         if (filtroActual === "ocupadas") return unidades.filter((u) => u.estado === "ocupada");
+        if (filtroActual === "inactivas") return unidades.filter((u) => u.estado === "inactiva");
         return unidades;
     }
 
@@ -340,10 +341,12 @@
         const activas = mesas.filter((mesa) => mesa.estado !== "inactiva");
         const disponibles = activas.filter((mesa) => mesa.estado === "libre").length;
         const ocupadas = activas.filter((mesa) => mesa.estado === "ocupada").length;
+        const inactivas = mesas.filter((mesa) => mesa.estado === "inactiva").length;
         const porcentaje = activas.length ? Math.round((ocupadas / activas.length) * 100) : 0;
 
         if (elemento("mesasDisponibles")) elemento("mesasDisponibles").textContent = String(disponibles);
         if (elemento("mesasOcupadas")) elemento("mesasOcupadas").textContent = String(ocupadas);
+        if (elemento("mesasInactivas")) elemento("mesasInactivas").textContent = String(inactivas);
         if (elemento("tasaOcupacion")) elemento("tasaOcupacion").textContent = `${porcentaje}%`;
         evaluarAlertaOcupacion(ocupadas, activas.length, porcentaje);
     }

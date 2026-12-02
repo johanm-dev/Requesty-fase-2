@@ -10,17 +10,34 @@
                 <h1 class="page-title">Mesas</h1>
             </header>
 
-            <section class="mesas-controls" aria-label="Filtros y ocupación">
-                <p class="mesas-ocupacion-nota" style="margin:0;">
-                    <span>Ocupación de restaurante:</span>
-                    <strong id="tasaOcupacion">0%</strong>
-                    <span style="margin-left:8px; font-weight:600; opacity:0.9;">(<strong id="mesasDisponibles" style="font-size:inherit;">0</strong> libres · <strong id="mesasOcupadas" style="font-size:inherit;">0</strong> ocupadas)</span>
-                </p>
+            <section class="mesas-controls" aria-label="Resumen de ocupación">
+                <div class="mesas-stats">
+                    <article class="stat-card stat-card-disponibles">
+                        <span class="stat-label">Mesas Disponibles</span>
+                        <strong class="stat-value" id="mesasDisponibles">0</strong>
+                    </article>
+                    <article class="stat-card stat-card-ocupadas">
+                        <span class="stat-label">Mesas Ocupadas</span>
+                        <strong class="stat-value" id="mesasOcupadas">0</strong>
+                    </article>
+                    <article class="stat-card stat-card-inactivas">
+                        <span class="stat-label">Mesas Inactivas</span>
+                        <strong class="stat-value" id="mesasInactivas">0</strong>
+                    </article>
+                </div>
 
-                <div class="mesas-filters" role="group" aria-label="Filtrar mesas">
-                    <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">Todas</button>
-                    <button class="filter-btn" type="button" data-filter="libres" aria-pressed="false">Libres</button>
-                    <button class="filter-btn" type="button" data-filter="ocupadas" aria-pressed="false">Ocupadas</button>
+                <div class="mesas-toolbar-row">
+                    <p class="mesas-ocupacion-nota" style="margin:0;">
+                        <span>Ocupación de restaurante:</span>
+                        <strong id="tasaOcupacion">0%</strong>
+                    </p>
+
+                    <div class="mesas-filters" role="group" aria-label="Filtrar mesas">
+                        <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">Todas</button>
+                        <button class="filter-btn" type="button" data-filter="libres" aria-pressed="false">Libres</button>
+                        <button class="filter-btn" type="button" data-filter="ocupadas" aria-pressed="false">Ocupadas</button>
+                        <button class="filter-btn" type="button" data-filter="inactivas" aria-pressed="false">Inactivas</button>
+                    </div>
                 </div>
             </section>
 
