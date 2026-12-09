@@ -802,7 +802,7 @@
    Requesty: Rojo Actual (#8A3539), Negro (#160B0F) y Dorado (#C99B45)
    ======================================================== */
 
-/* 1. CUADROS DE RESUMEN COMPACTOS Y DIFERENCIADOS POR COLOR */
+/* 1. CUADROS DE RESUMEN MINIMALISTAS (SIN FONDO DE COLOR, SOLO BORDE ASIGNADO) */
 .mesas-stats .stat-card,
 .kpi-container .kpi-card,
 .resumen-cuentas > div {
@@ -810,14 +810,14 @@
     border-radius: 10px !important;
     padding: 10px 14px !important;
     min-height: auto !important;
-    border: 1px solid #D1D5DB !important;
-    background: #F8FAFC !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+    border: 1.5px solid #94A3B8 !important;
+    background: transparent !important;
+    box-shadow: none !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
     gap: 2px !important;
-    transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+    transition: border-color 0.16s ease, transform 0.16s ease !important;
 }
 
 .mesas-stats .stat-card::after,
@@ -831,37 +831,37 @@
 .kpi-container .kpi-card:hover,
 .resumen-cuentas > div:hover {
     transform: translateY(-1px) !important;
-    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08) !important;
+    box-shadow: none !important;
 }
 
-/* Tinte Verde: Disponibles, Productos top, Cuentas activas */
+/* Borde Verde: Disponibles, Productos top, Cuentas activas */
 .stat-card-disponibles,
 .kpi-container .kpi-card:nth-child(3),
 .resumen-cuentas > div:nth-child(2) {
-    background: #ECFDF5 !important;
-    border: 1px solid #86EFAC !important;
+    background: transparent !important;
+    border: 1.5px solid #16A34A !important;
 }
 
-/* Tinte Vino/Rojo: Ocupadas, Pedidos */
+/* Borde Vino/Rojo: Ocupadas, Pedidos */
 .stat-card-ocupadas,
 .kpi-container .kpi-card:nth-child(2) {
-    background: #FEF2F2 !important;
-    border: 1px solid #FCA5A5 !important;
+    background: transparent !important;
+    border: 1.5px solid #C83742 !important;
 }
 
-/* Tinte Ámbar/Dorado: Ventas, Total de cuentas */
+/* Borde Ámbar/Dorado: Ventas, Total de cuentas */
 .kpi-container .kpi-card:nth-child(1),
 .resumen-cuentas > div:first-child {
-    background: #FFFBEB !important;
-    border: 1px solid #FCD34D !important;
+    background: transparent !important;
+    border: 1.5px solid #D97706 !important;
 }
 
-/* Tinte Gris/Pizarra: Inactivas, Horas pico */
+/* Borde Gris/Pizarra: Inactivas, Horas pico */
 .stat-card-inactivas,
 .kpi-container .kpi-card:nth-child(4),
 .resumen-cuentas > div:nth-child(3) {
-    background: #F1F5F9 !important;
-    border: 1px solid #CBD5E1 !important;
+    background: transparent !important;
+    border: 1.5px solid #64748B !important;
 }
 
 /* Tipografía compacta de números y títulos de resumen */
@@ -890,29 +890,29 @@
 .stat-card-disponibles .stat-label,
 .kpi-container .kpi-card:nth-child(3) .kpi-label,
 .resumen-cuentas > div:nth-child(2) span {
-    color: #166534 !important;
+    color: #15803D !important;
 }
 .stat-card-disponibles .stat-value,
 .resumen-cuentas > div:nth-child(2) strong {
-    color: #14532D !important;
+    color: #160B0F !important;
 }
 
 .stat-card-ocupadas .stat-label,
 .kpi-container .kpi-card:nth-child(2) .kpi-label {
-    color: #991B1B !important;
+    color: #B4232C !important;
 }
 .stat-card-ocupadas .stat-value,
 .kpi-container .kpi-card:nth-child(2) .kpi-value {
-    color: #7F1D1D !important;
+    color: #160B0F !important;
 }
 
 .kpi-container .kpi-card:nth-child(1) .kpi-label,
 .resumen-cuentas > div:first-child span {
-    color: #92400E !important;
+    color: #B45309 !important;
 }
 .kpi-container .kpi-card:nth-child(1) .kpi-value,
 .resumen-cuentas > div:first-child strong {
-    color: #78350F !important;
+    color: #160B0F !important;
 }
 
 .stat-card-inactivas .stat-label,
@@ -922,7 +922,7 @@
 }
 .stat-card-inactivas .stat-value,
 .resumen-cuentas > div:nth-child(3) strong {
-    color: #334155 !important;
+    color: #160B0F !important;
 }
 
 /* 2. BARRAS DE FILTROS EN PÍLDORAS (MESAS, PEDIDOS, CAJA) */
@@ -1180,35 +1180,35 @@ main > header nav button.active {
 :root[data-theme="dark"] .mesas-stats .stat-card,
 :root[data-theme="dark"] .kpi-container .kpi-card,
 :root[data-theme="dark"] .resumen-cuentas > div {
-    background: rgba(148, 163, 184, 0.12) !important;
-    border: 1px solid rgba(148, 163, 184, 0.3) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+    background: transparent !important;
+    border: 1.5px solid #94A3B8 !important;
+    box-shadow: none !important;
 }
 
 :root[data-theme="dark"] .stat-card-disponibles,
 :root[data-theme="dark"] .kpi-container .kpi-card:nth-child(3),
 :root[data-theme="dark"] .resumen-cuentas > div:nth-child(2) {
-    background: rgba(22, 163, 74, 0.18) !important;
-    border: 1px solid rgba(134, 239, 172, 0.38) !important;
+    background: transparent !important;
+    border: 1.5px solid #22C55E !important;
 }
 
 :root[data-theme="dark"] .stat-card-ocupadas,
 :root[data-theme="dark"] .kpi-container .kpi-card:nth-child(2) {
-    background: rgba(185, 28, 28, 0.22) !important;
-    border: 1px solid rgba(252, 165, 165, 0.38) !important;
+    background: transparent !important;
+    border: 1.5px solid #E14B56 !important;
 }
 
 :root[data-theme="dark"] .kpi-container .kpi-card:nth-child(1),
 :root[data-theme="dark"] .resumen-cuentas > div:first-child {
-    background: rgba(217, 119, 6, 0.2) !important;
-    border: 1px solid rgba(252, 211, 77, 0.38) !important;
+    background: transparent !important;
+    border: 1.5px solid #E4B353 !important;
 }
 
 :root[data-theme="dark"] .stat-card-inactivas,
 :root[data-theme="dark"] .kpi-container .kpi-card:nth-child(4),
 :root[data-theme="dark"] .resumen-cuentas > div:nth-child(3) {
-    background: rgba(100, 116, 139, 0.22) !important;
-    border: 1px solid rgba(203, 213, 225, 0.32) !important;
+    background: transparent !important;
+    border: 1.5px solid #94A3B8 !important;
 }
 
 :root[data-theme="dark"] .stat-value,
@@ -1605,6 +1605,978 @@ main > header nav button.active {
 
 :root[data-theme="dark"] .tarjeta-resumen.kds-caja-iconica.listo .texto-resumen {
     color: #86EFAC !important;
+}
+
+/* ========================================================
+   8. ESTILO SOBRIO Y CRISTAL SEMITRANSPARENTE EN MESAS,
+      RESERVAS MÚLTIPLES, HORARIO Y CAMPANA DE AVISOS ADMIN
+   ======================================================== */
+:root {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+/* Cabecera superior: acciones y campana de avisos para ADMIN alineadas al borde derecho */
+.app-page-header {
+    justify-content: space-between;
+    padding-right: 12px !important;
+}
+
+.app-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.app-header-actions .theme-toggle-header {
+    margin-left: 0;
+}
+
+html.nav-expanded .app-header-actions .btn-theme-toggle.theme-toggle-header {
+    width: 40px;
+    flex: 0 0 40px;
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+}
+
+.admin-notif-wrap {
+    position: relative;
+}
+
+.btn-admin-notif {
+    position: relative;
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1.5px solid rgba(201, 155, 69, 0.42);
+    background: var(--palette-card, #FFFFFF);
+    color: var(--palette-text, #1F1116);
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-admin-notif:hover {
+    transform: translateY(-1px);
+    border-color: var(--palette-gold, #C99B45);
+}
+
+.btn-admin-notif.has-unread {
+    border-color: #B91C1C;
+    box-shadow: 0 2px 8px rgba(185, 28, 28, 0.18);
+}
+
+.btn-admin-notif.notif-pulse {
+    animation: rqNotifRing 0.55s ease-in-out 2;
+}
+
+@keyframes rqNotifRing {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-14deg); }
+    75% { transform: rotate(14deg); }
+}
+
+.admin-notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #B91C1C;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+.admin-notif-badge[hidden],
+.admin-notif-panel[hidden] {
+    display: none !important;
+}
+
+.admin-notif-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 1500;
+    width: min(360px, calc(100vw - 24px));
+    max-height: 400px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    border: 1px solid #D8E0E5;
+    background: #FFFFFF;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+}
+
+.admin-notif-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    font-size: 12.5px;
+    color: #1F1116;
+}
+
+.btn-notif-clear {
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(138, 53, 57, 0.35);
+    background: transparent;
+    color: #8A3539;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-notif-clear:hover {
+    background: #8A3539;
+    color: #FFFFFF;
+}
+
+.admin-notif-list {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-notif-empty {
+    padding: 16px 10px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #64748B;
+}
+
+.admin-notif-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border-left: 3px solid #2563EB;
+    background: #EFF6FF;
+    color: #1E293B;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.admin-notif-item.is-alert {
+    border-left-color: #B91C1C;
+    background: #FEF2F2;
+    color: #7F1D1D;
+    font-weight: 600;
+}
+
+.admin-notif-time {
+    font-size: 10.5px;
+    opacity: 0.78;
+}
+
+:root[data-theme="dark"] .btn-admin-notif {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #F5CE7A;
+}
+
+:root[data-theme="dark"] .btn-admin-notif.has-unread {
+    border-color: #E06C75;
+    box-shadow: none;
+}
+
+:root[data-theme="dark"] .admin-notif-panel {
+    background: rgba(28, 15, 21, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .admin-notif-head {
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+}
+
+:root[data-theme="dark"] .btn-notif-clear {
+    border-color: rgba(228, 179, 83, 0.38);
+    color: #F5CE7A;
+}
+
+:root[data-theme="dark"] .admin-notif-empty {
+    color: #CBD5E1;
+}
+
+:root[data-theme="dark"] .admin-notif-item {
+    background: rgba(59, 130, 246, 0.14);
+    border-left-color: #60A5FA;
+    color: #E2E8F0;
+}
+
+:root[data-theme="dark"] .admin-notif-item.is-alert {
+    background: rgba(185, 28, 28, 0.2);
+    border-left-color: #E06C75;
+    color: #FECACA;
+}
+
+/* Resumen superior de Mesas (Disponibles / Ocupadas / Inactivas) */
+.mesas-page .mesas-stats {
+    gap: 12px;
+}
+
+.mesas-page .stat-card {
+    display: grid !important;
+    min-height: 52px !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 8px 15px !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.mesas-page .stat-label {
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+}
+
+.mesas-page .stat-value {
+    font-size: 22px !important;
+    line-height: 1 !important;
+}
+
+/* Estructura base de las tarjetas del plano de Mesas */
+.mesas-page .mesa-card {
+    min-height: 206px;
+    padding: 12px 14px !important;
+    border-radius: 15px !important;
+    border-width: 1px !important;
+    border-left-width: 1px !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+.mesas-page .mesa-card:hover {
+    transform: translateY(-2px) !important;
+}
+
+.mesas-page .mesa-card-main {
+    align-items: stretch !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+}
+
+.mesas-page .mesa-card-top,
+.mesas-page .mesa-card-bottom {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.mesas-page .mesa-number {
+    margin: 0;
+    font-size: 15.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.15px !important;
+}
+
+.mesas-page .mesa-status {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    border: 1px solid transparent !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap;
+}
+
+.mesas-page .mesa-table-stage {
+    height: 112px;
+    overflow: visible;
+}
+
+.mesas-page .mesa-seat {
+    font-size: 18px;
+    filter: none !important;
+    transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.mesas-page .mesa-table-surface {
+    font-size: 15px;
+    font-weight: 800;
+    border-width: 1.75px !important;
+    box-shadow: none !important;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.mesas-page .mesa-card-bottom {
+    padding-top: 7px;
+    border-top: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.mesas-page .mesa-capacity,
+.mesas-page .mesa-card-meta {
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mesas-page .mesa-card-meta {
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 62%;
+}
+
+/* Mensaje de Próxima Reserva siempre visible en la vista rápida */
+.mesas-page .mesa-next-reservation {
+    display: block;
+    width: 100%;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    color: #1D4ED8;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==================== MODO CLARO CON MAYOR PRESENCIA Y CONTRASTE (SIN NEÓN) ==================== */
+:root:not([data-theme="dark"]) .mesas-page .mesas-grid {
+    background-color: #DFE9EE !important;
+    border: 1px solid #C6D5DD !important;
+}
+
+/* Estados superiores minimalistas en Modo Claro: sin fondo, solo borde del color asignado */
+:root:not([data-theme="dark"]) .mesas-page .stat-card-disponibles {
+    background: transparent !important;
+    border: 1.5px solid #16A34A !important;
+    box-shadow: none !important;
+    color: #160B0F !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .stat-card-disponibles .stat-label {
+    color: #15803D !important;
+}
+
+:root:not([data-theme="dark"]) .mesas-page .stat-card-ocupadas {
+    background: transparent !important;
+    border: 1.5px solid #B4232C !important;
+    box-shadow: none !important;
+    color: #160B0F !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .stat-card-ocupadas .stat-label {
+    color: #B4232C !important;
+}
+
+:root:not([data-theme="dark"]) .mesas-page .stat-card-inactivas {
+    background: transparent !important;
+    border: 1.5px solid #64748B !important;
+    box-shadow: none !important;
+    color: #160B0F !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .stat-card-inactivas .stat-label {
+    color: #475569 !important;
+}
+
+/* Recuadro bien diferenciado del fondo en modo claro, sin teñir la tarjeta */
+:root:not([data-theme="dark"]) .mesas-page .mesa-card,
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.libre,
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.ocupada,
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.reservada,
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.inactiva,
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.mesa-mixta {
+    background: #FFFFFF !important;
+    border: 1.5px solid #B8C7D1 !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.1), 0 2px 5px rgba(15, 23, 42, 0.05) !important;
+    color: #160B0F !important;
+}
+
+:root:not([data-theme="dark"]) .mesas-page .mesa-card:hover {
+    border-color: #7C93A3 !important;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.15) !important;
+}
+
+:root:not([data-theme="dark"]) .mesas-page .mesa-number {
+    color: #160B0F !important;
+}
+
+:root:not([data-theme="dark"]) .mesas-page .mesa-capacity,
+:root:not([data-theme="dark"]) .mesas-page .mesa-card-meta {
+    color: #334155 !important;
+}
+
+/* Detalles con más color en Modo Claro (estado sólido + mesa y sillas definidos) */
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.libre .mesa-table-surface {
+    background: #BBF7D0 !important;
+    border: 2px solid #15803D !important;
+    color: #052E16 !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.libre .mesa-seat {
+    color: #15803D !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.libre .mesa-status {
+    background: #16A34A !important;
+    border-color: #15803D !important;
+    color: #FFFFFF !important;
+}
+
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.ocupada .mesa-table-surface {
+    background: #F5C2C7 !important;
+    border: 2px solid #9B2C34 !important;
+    color: #4A1015 !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.ocupada .mesa-seat {
+    color: #B4232C !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.ocupada .mesa-status {
+    background: #B4232C !important;
+    border-color: #8A1C24 !important;
+    color: #FFFFFF !important;
+}
+
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.reservada .mesa-table-surface {
+    background: #BFDBFE !important;
+    border: 2px solid #1D4ED8 !important;
+    color: #172554 !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.reservada .mesa-seat {
+    color: #1D4ED8 !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.reservada .mesa-status {
+    background: #2563EB !important;
+    border-color: #1D4ED8 !important;
+    color: #FFFFFF !important;
+}
+
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.inactiva .mesa-table-surface,
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.mesa-mixta .mesa-table-surface {
+    background: #CBD5E1 !important;
+    border: 2px solid #475569 !important;
+    color: #1E293B !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.inactiva .mesa-seat,
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.mesa-mixta .mesa-seat {
+    color: #475569 !important;
+}
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.inactiva .mesa-status,
+:root:not([data-theme="dark"]) .mesas-page .mesa-card.mesa-mixta .mesa-status {
+    background: #475569 !important;
+    border-color: #334155 !important;
+    color: #FFFFFF !important;
+}
+
+/* ==================== MODO OSCURO: CRISTAL SEMITRANSPARENTE CON SEPARACIÓN CLARA ==================== */
+:root[data-theme="dark"] .mesas-page .mesas-grid {
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    background-color: #12080D !important;
+    background-image:
+        radial-gradient(circle at 14% 16%, rgba(168, 72, 77, 0.18), transparent 46%),
+        radial-gradient(circle at 86% 84%, rgba(59, 130, 246, 0.15), transparent 48%),
+        linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px !important;
+    box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Estados superiores minimalistas en Modo Oscuro: sin fondo, solo recuadro del color asignado */
+:root[data-theme="dark"] .mesas-page .stat-card-disponibles,
+:root[data-theme="dark"] .mesas-page .stat-card-ocupadas,
+:root[data-theme="dark"] .mesas-page .stat-card-inactivas {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .mesas-page .stat-card-disponibles {
+    border: 1.5px solid #22C55E !important;
+}
+:root[data-theme="dark"] .mesas-page .stat-card-disponibles .stat-label {
+    color: #4ADE80 !important;
+}
+
+:root[data-theme="dark"] .mesas-page .stat-card-ocupadas {
+    border: 1.5px solid #E14B56 !important;
+}
+:root[data-theme="dark"] .mesas-page .stat-card-ocupadas .stat-label {
+    color: #F87171 !important;
+}
+
+:root[data-theme="dark"] .mesas-page .stat-card-inactivas {
+    border: 1.5px solid #94A3B8 !important;
+}
+:root[data-theme="dark"] .mesas-page .stat-card-inactivas .stat-label {
+    color: #CBD5E1 !important;
+}
+
+/* Recuadro de mesa semitransparente con más cuerpo y separación respecto al fondo oscuro,
+   manteniendo el tono neutro de cristal y dando color rico a los detalles */
+:root[data-theme="dark"] .mesas-page .mesa-card,
+:root[data-theme="dark"] .mesas-page .mesa-card.libre,
+:root[data-theme="dark"] .mesas-page .mesa-card.ocupada,
+:root[data-theme="dark"] .mesas-page .mesa-card.reservada,
+:root[data-theme="dark"] .mesas-page .mesa-card.inactiva,
+:root[data-theme="dark"] .mesas-page .mesa-card.mesa-mixta {
+    background: linear-gradient(150deg, rgba(66, 40, 52, 0.68) 0%, rgba(39, 22, 31, 0.54) 100%) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-card:hover {
+    background: linear-gradient(150deg, rgba(82, 50, 64, 0.78) 0%, rgba(48, 28, 38, 0.64) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.38) !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-number {
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-capacity,
+:root[data-theme="dark"] .mesas-page .mesa-card-meta {
+    color: #E2E8F0 !important;
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-card-bottom {
+    border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-next-reservation {
+    background: rgba(37, 99, 235, 0.28);
+    border-color: rgba(96, 165, 250, 0.55);
+    color: #DBEAFE;
+    box-shadow: none;
+}
+
+/* Detalles con más color y presencia en Modo Oscuro (estado sólido + mesa y sillas vivos sin neón) */
+:root[data-theme="dark"] .mesas-page .mesa-card.libre .mesa-table-surface {
+    background: rgba(34, 197, 94, 0.28) !important;
+    border: 2px solid #22C55E !important;
+    color: #FFFFFF !important;
+}
+:root[data-theme="dark"] .mesas-page .mesa-card.libre .mesa-seat {
+    color: #34D399 !important;
+}
+:root[data-theme="dark"] .mesas-page .mesa-card.libre .mesa-status {
+    background: #16A34A !important;
+    border-color: #4ADE80 !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-card.ocupada .mesa-table-surface {
+    background: rgba(225, 75, 86, 0.3) !important;
+    border: 2px solid #E14B56 !important;
+    color: #FFFFFF !important;
+}
+:root[data-theme="dark"] .mesas-page .mesa-card.ocupada .mesa-seat {
+    color: #F87171 !important;
+}
+:root[data-theme="dark"] .mesas-page .mesa-card.ocupada .mesa-status {
+    background: #C83742 !important;
+    border-color: #F87171 !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-card.reservada .mesa-table-surface {
+    background: rgba(59, 130, 246, 0.3) !important;
+    border: 2px solid #3B82F6 !important;
+    color: #FFFFFF !important;
+}
+:root[data-theme="dark"] .mesas-page .mesa-card.reservada .mesa-seat {
+    color: #60A5FA !important;
+}
+:root[data-theme="dark"] .mesas-page .mesa-card.reservada .mesa-status {
+    background: #2563EB !important;
+    border-color: #93C5FD !important;
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-card.inactiva .mesa-table-surface,
+:root[data-theme="dark"] .mesas-page .mesa-card.mesa-mixta .mesa-table-surface {
+    background: rgba(148, 163, 184, 0.24) !important;
+    border: 2px solid #94A3B8 !important;
+    color: #FFFFFF !important;
+}
+:root[data-theme="dark"] .mesas-page .mesa-card.inactiva .mesa-seat,
+:root[data-theme="dark"] .mesas-page .mesa-card.mesa-mixta .mesa-seat {
+    color: #94A3B8 !important;
+}
+:root[data-theme="dark"] .mesas-page .mesa-card.inactiva .mesa-status,
+:root[data-theme="dark"] .mesas-page .mesa-card.mesa-mixta .mesa-status {
+    background: #475569 !important;
+    border-color: #94A3B8 !important;
+    color: #F8FAFC !important;
+}
+
+.mesas-page .mesa-card.seleccionada {
+    border-color: #C99B45 !important;
+    box-shadow: 0 0 0 2px rgba(201, 155, 69, 0.35) !important;
+}
+
+:root[data-theme="dark"] .mesas-page .mesa-card.seleccionada {
+    border-color: rgba(228, 179, 83, 0.85) !important;
+    box-shadow: 0 0 0 2px rgba(228, 179, 83, 0.32), 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Modal de Mesa y Modal de Horario: cuadros 100% extendidos sin huecos ni doble recuadro */
+:root[data-theme="dark"] #modalHorarioRestaurante {
+    background: #2E1822 !important;
+    border: 1.5px solid rgba(228, 179, 83, 0.38) !important;
+    color: #F5EBEA !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+}
+
+:root[data-theme="dark"] #modalHorarioRestaurante .modal-header {
+    background: #24121A !important;
+    border-bottom-color: rgba(228, 179, 83, 0.24) !important;
+}
+
+:root[data-theme="dark"] #modalHorarioRestaurante .modal-header h2 {
+    color: #FFFFFF !important;
+}
+
+:root[data-theme="dark"] #modalHorarioRestaurante .info-label {
+    color: #E4B353 !important;
+}
+
+:root[data-theme="dark"] #modalHorarioRestaurante input {
+    background: #1D0E15 !important;
+    border-color: rgba(228, 179, 83, 0.38) !important;
+    color: #F5EBEA !important;
+    color-scheme: dark;
+}
+
+:root[data-theme="dark"] #modalHorarioRestaurante .modal-close {
+    background: rgba(228, 179, 83, 0.16) !important;
+    color: #F5CE7A !important;
+}
+
+.mesa-horario-preview {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1E3A8A;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+:root[data-theme="dark"] .mesa-horario-preview {
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(96, 165, 250, 0.38);
+    color: #BFDBFE;
+}
+
+#modalMesa .mesa-form-grid,
+#modalMesa .mesa-reserva-campos {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 10px 12px;
+}
+
+#modalMesa .mesa-field-unit,
+#modalHorarioRestaurante .mesa-field-unit {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    align-content: start;
+    gap: 5px;
+}
+
+#modalMesa .mesa-info-wide,
+#modalMesa .mesa-inactive-reason {
+    width: 100%;
+    min-width: 0;
+}
+
+#modalMesa .mesa-inactive-reason .info-value {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+#modalMesa .mesa-reserva-motivo-field,
+#modalMesa #nombreClienteWrap {
+    grid-column: 1 / -1;
+}
+
+/* Apartado de múltiples reservas dentro del modal de la mesa */
+#modalMesa .mesa-reservas-box {
+    gap: 8px;
+}
+
+#modalMesa .mesa-reservas-head {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#modalMesa .mesa-reserva-cuenta {
+    font-size: 12px;
+    color: #2563EB;
+}
+
+:root[data-theme="dark"] #modalMesa .mesa-reserva-cuenta {
+    color: #93C5FD;
+}
+
+#modalMesa .mesa-reservas-lista {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 210px;
+    overflow-y: auto;
+}
+
+.mesa-reserva-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+}
+
+.mesa-reserva-item.is-nearest {
+    border-color: #60A5FA;
+    background: #EFF6FF;
+}
+
+:root[data-theme="dark"] .mesa-reserva-item {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="dark"] .mesa-reserva-item.is-nearest {
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(96, 165, 250, 0.45);
+}
+
+.mesa-reserva-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mesa-reserva-item-when {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+}
+
+.mesa-nearest-pill {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #2563EB;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+:root[data-theme="dark"] .mesa-nearest-pill {
+    background: #3B82F6;
+    color: #FFFFFF;
+}
+
+.mesa-reserva-guests {
+    font-size: 11.5px;
+    font-weight: 800;
+    opacity: 0.88;
+}
+
+.mesa-reserva-item-client {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mesa-reserva-item-motivo {
+    font-size: 11.5px;
+    opacity: 0.82;
+}
+
+.mesa-reserva-item-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.btn-reserva-mini {
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    border-radius: 7px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+}
+
+.btn-reserva-arrive {
+    border: 1px solid #15803D;
+    background: #16A34A;
+    color: #FFFFFF;
+}
+
+.btn-reserva-cancel {
+    border: 1px solid #DC2626;
+    background: transparent;
+    color: #DC2626;
+}
+
+:root[data-theme="dark"] .btn-reserva-cancel {
+    border-color: #E06C75;
+    color: #FCA5A5;
+}
+
+#modalMesa .mesa-date-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    gap: 6px;
+}
+
+#modalMesa input[type="date"] {
+    color-scheme: light;
+}
+
+#modalMesa input[type="date"]::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+#modalMesa .mesa-client-stepper {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    align-items: center;
+    gap: 6px;
+}
+
+#modalMesa .mesa-client-stepper input {
+    min-width: 0;
+    text-align: center;
+    appearance: textfield;
+}
+
+#modalMesa .mesa-client-stepper input::-webkit-inner-spin-button,
+#modalMesa .mesa-client-stepper input::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+#modalMesa .mesa-stepper-btn,
+#modalMesa .mesa-calendar-btn {
+    display: grid;
+    width: 40px;
+    min-height: 40px;
+    place-items: center;
+    border: 1px solid #8A3539;
+    border-radius: 9px;
+    background: #8A3539;
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#modalMesa .mesa-calendar-btn {
+    width: auto;
+    font-size: 15px;
+}
+
+#modalMesa .mesa-stepper-btn:disabled {
+    opacity: .42;
+    cursor: not-allowed;
+}
+
+:root[data-theme="dark"] #modalMesa .mesa-stepper-btn,
+:root[data-theme="dark"] #modalMesa .mesa-calendar-btn {
+    border-color: rgba(228, 179, 83, 0.45) !important;
+    background: rgba(228, 179, 83, 0.16) !important;
+    color: #F5CE7A !important;
+}
+
+:root[data-theme="dark"] #modalMesa input[type="date"] {
+    color-scheme: dark;
+}
+
+/* Visibilidad global de flechas numéricas e iconos de fecha/hora en modo oscuro */
+input[type="number"]::-webkit-inner-spin-button {
+    opacity: 1;
+    cursor: pointer;
+}
+
+:root[data-theme="dark"] input[type="date"],
+:root[data-theme="dark"] input[type="time"],
+:root[data-theme="dark"] input[type="datetime-local"],
+:root[data-theme="dark"] input[type="number"],
+:root[data-theme="dark"] select {
+    color-scheme: dark;
+}
+
+@media (max-width: 480px) {
+    .mesas-page .stat-card {
+        min-height: 54px !important;
+    }
+
+    .mesas-page .mesa-card {
+        min-height: 194px;
+    }
+
+    #modalMesa .mesa-form-grid,
+    #modalMesa .mesa-reserva-campos,
+    #modalHorarioRestaurante .modal-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #modalMesa #nombreClienteWrap {
+        grid-column: auto;
+    }
 }
 
 

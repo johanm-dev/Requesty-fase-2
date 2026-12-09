@@ -46,7 +46,7 @@ class Caja extends BasePgModel
     public function findPedidoForPago(int $idPedido): ?array
     {
         return $this->fetchOne(
-            "SELECT p.id_pedido, p.estado, p.total,
+            "SELECT p.id_pedido, p.id_cliente, p.estado, p.total,
                     COALESCE((SELECT SUM(pg.valor) FROM pago pg WHERE pg.id_pedido = p.id_pedido AND pg.estado = 'COMPLETADO'), 0)::NUMERIC(12,2) AS pagado
              FROM pedido p
              WHERE p.id_pedido = :id
@@ -213,7 +213,7 @@ class Caja extends BasePgModel
         $limit = max(1, min($limit, 200));
         $offset = max(0, $offset);
         $sql = "SELECT f.*, p.id_mesero, p.id_cliente, p.estado AS pedido_estado,
-                       c.nombre AS cliente_nombre, c.correo AS cliente_correo,
+                       c.nombre AS cliente_nombre, c.correo AS cliente_correo, c.telefono AS cliente_telefono,
                        m.numero_mesa, u.nombre AS mesero_nombre, u.correo AS mesero_correo,
                        (SELECT STRING_AGG(pg.metodo_pago::TEXT, ', ' ORDER BY pg.id_pago)
                           FROM pago pg WHERE pg.id_pedido = f.id_pedido AND pg.estado = 'COMPLETADO') AS metodo_pago,
@@ -249,7 +249,7 @@ class Caja extends BasePgModel
     {
         return $this->fetchOne(
             'SELECT f.*, p.id_mesero, p.id_cliente,
-                    c.nombre AS cliente_nombre, c.correo AS cliente_correo,
+                    c.nombre AS cliente_nombre, c.correo AS cliente_correo, c.telefono AS cliente_telefono,
                     m.numero_mesa, u.nombre AS mesero_nombre
              FROM factura f
              JOIN pedido p ON f.id_pedido = p.id_pedido

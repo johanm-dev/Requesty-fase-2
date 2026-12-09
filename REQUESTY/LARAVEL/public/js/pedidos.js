@@ -24,6 +24,7 @@
     const productSelect = document.getElementById("productSelect");
     const orderCartItems = document.getElementById("orderCartItems");
     const customerEmailInput = document.getElementById("customerEmailInput");
+    const customerPhoneInput = document.getElementById("customerPhoneInput");
     const customerNameInput = document.getElementById("customerNameInput");
 
     const orderStep1 = document.getElementById("orderStep1");
@@ -370,19 +371,29 @@
             summaryCustomerText.textContent = customerNameInput?.value.trim() || "Cliente";
         }
         const correo = customerEmailInput?.value.trim() || "";
+        const telefono = customerPhoneInput?.value.trim() || "";
+        const contactoResumen = [telefono, correo].filter(Boolean).join(" · ");
         if (summaryEmailPill && summaryEmailText) {
-            summaryEmailPill.hidden = !correo;
-            summaryEmailText.textContent = correo;
+            summaryEmailPill.hidden = !contactoResumen;
+            summaryEmailText.textContent = contactoResumen;
         }
     }
 
-    const regexSoloLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{2,100}$/;
-    const regexCorreoCertificado = /^[a-zA-Z0-9._%+-]+@(gmail|hotmail|outlook|yahoo|icloud|live|msn|protonmail|aol|zoho|[a-zA-Z0-9-]{2,})\.(com|co|net|org|edu|gov|mil|es|mx|ar|cl|pe|info|io|me|biz|us|uk)(\.[a-zA-Z]{2,3})?$/i;
+    const regexSoloLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'.-]{2,100}$/;
+    const regexCorreoValido = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+    const regexTelefonoValido = /^\+?\d{7,15}$/;
 
     customerNameInput?.addEventListener("input", () => {
-        const limpio = customerNameInput.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "");
+        const limpio = customerNameInput.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'.-]/g, "");
         if (customerNameInput.value !== limpio) {
             customerNameInput.value = limpio;
+        }
+    });
+
+    customerPhoneInput?.addEventListener("input", () => {
+        const limpio = customerPhoneInput.value.replace(/[^\d+]/g, "");
+        if (customerPhoneInput.value !== limpio) {
+            customerPhoneInput.value = limpio;
         }
     });
 
@@ -405,20 +416,32 @@
         if (!customerNameInput?.value.trim()) {
             const opt = tableInput?.selectedOptions?.[0];
             if (opt?.dataset?.clienteNombre) {
-                customerNameInput.value = opt.dataset.clienteNombre.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "");
+                customerNameInput.value = opt.dataset.clienteNombre.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'.-]/g, "");
             }
         }
 
         const nombreVal = (customerNameInput?.value || "").trim();
         if (!nombreVal || !regexSoloLetras.test(nombreVal)) {
-            if (step1ErrorMsg) step1ErrorMsg.textContent = "El nombre del cliente es obligatorio y solo debe contener letras.";
+            if (step1ErrorMsg) step1ErrorMsg.textContent = "El nombre del cliente es obligatorio (solo letras).";
             customerNameInput?.focus();
             return false;
         }
 
+        const telVal = (customerPhoneInput?.value || "").trim().replace(/[\s\-().]+/g, "");
         const correoVal = (customerEmailInput?.value || "").trim();
-        if (!correoVal || !regexCorreoCertificado.test(correoVal)) {
-            if (step1ErrorMsg) step1ErrorMsg.textContent = "Ingresa un correo válido con @ y dominio certificado (.com, .co, etc., ej. usuario@gmail.com).";
+
+        if (!telVal && !correoVal) {
+            if (step1ErrorMsg) step1ErrorMsg.textContent = "Ingresa al menos el teléfono o el correo del cliente (o ambos).";
+            customerPhoneInput?.focus();
+            return false;
+        }
+        if (telVal && !regexTelefonoValido.test(telVal)) {
+            if (step1ErrorMsg) step1ErrorMsg.textContent = "El teléfono debe contener entre 7 y 15 dígitos numéricos.";
+            customerPhoneInput?.focus();
+            return false;
+        }
+        if (correoVal && !regexCorreoValido.test(correoVal)) {
+            if (step1ErrorMsg) step1ErrorMsg.textContent = "Ingresa un correo electrónico con formato válido.";
             customerEmailInput?.focus();
             return false;
         }
@@ -478,7 +501,7 @@
         const esMesero = rol === "MESERO";
         const lista = mesasCache.filter((m) => !esMesero || m.estado === "OCUPADA");
         tableInput.innerHTML = `<option value="">${esMesero ? "Mesa ocupada..." : "Seleccionar mesa..."}</option>` +
-            lista.map((m) => `<option value="${Number(m.id_mesa)}" data-numero-mesa="${Number(m.numero_mesa)}" data-cliente-nombre="${esc(m.cliente_nombre || "")}" data-cliente-correo="${esc(m.cliente_correo || "")}">Mesa ${Number(m.numero_mesa)} · ${esc(m.estado)}${m.cliente_nombre ? ` · ${esc(m.cliente_nombre)}` : ""}</option>`).join("");
+            lista.map((m) => `<option value="${Number(m.id_mesa)}" data-numero-mesa="${Number(m.numero_mesa)}" data-cliente-nombre="${esc(m.cliente_nombre || "")}" data-cliente-correo="${esc(m.cliente_correo || "")}" data-cliente-telefono="${esc(m.cliente_telefono || "")}">Mesa ${Number(m.numero_mesa)} · ${esc(m.estado)}${m.cliente_nombre ? ` · ${esc(m.cliente_nombre)}` : ""}</option>`).join("");
         if (idMesaPre) {
             tableInput.value = String(idMesaPre);
         } else if (lista.length === 1 && !tableInput.value) {
@@ -493,8 +516,12 @@
         if (!opt || !opt.value) return;
         const nombreMesa = opt.dataset.clienteNombre || "";
         const correoMesa = opt.dataset.clienteCorreo || "";
+        const telMesa = opt.dataset.clienteTelefono || "";
         if (nombreMesa && (sobrescribir || !customerNameInput.value.trim())) {
             customerNameInput.value = nombreMesa;
+        }
+        if (customerPhoneInput && telMesa && (sobrescribir || !customerPhoneInput.value.trim())) {
+            customerPhoneInput.value = telMesa;
         }
         if (correoMesa && (sobrescribir || !customerEmailInput.value.trim())) {
             customerEmailInput.value = correoMesa;
@@ -826,8 +853,9 @@
         actualizarDestino();
         cargarMesasSelect(order.id_mesa || "");
         cargarProductosSelect();
-        customerNameInput.value = (order.cliente_nombre || "Cliente").replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "").trim() || "Cliente";
-        customerEmailInput.value = order.cliente_correo || "cliente@gmail.com";
+        customerNameInput.value = (order.cliente_nombre || "Cliente").replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'.-]/g, "").trim() || "Cliente";
+        if (customerPhoneInput) customerPhoneInput.value = order.cliente_telefono || "";
+        customerEmailInput.value = order.cliente_correo || "";
         destinationInput.value = String(order.observaciones || "").replace(/^Domicilio:\s*/i, "");
 
         draftItems = (order.items || []).map((it, idx) => {
@@ -910,6 +938,9 @@
                 await window.RequestyAPI.put("api/pedidos", {
                     id_pedido: idPed,
                     id_mesa: idMesa,
+                    cliente_nombre: customerNameInput.value.trim(),
+                    cliente_telefono: customerPhoneInput?.value.trim().replace(/[\s\-().]+/g, "") || null,
+                    cliente_correo: customerEmailInput.value.trim().toLowerCase() || null,
                     observaciones: obs,
                     items: itemsPayload
                 });
@@ -922,6 +953,7 @@
                 const resCreated = await window.RequestyAPI.post("api/pedidos", {
                     id_mesa: idMesa,
                     cliente_nombre: customerNameInput.value.trim() || null,
+                    cliente_telefono: customerPhoneInput?.value.trim().replace(/[\s\-().]+/g, "") || null,
                     cliente_correo: customerEmailInput.value.trim().toLowerCase() || null,
                     observaciones: obs,
                     items: itemsPayload

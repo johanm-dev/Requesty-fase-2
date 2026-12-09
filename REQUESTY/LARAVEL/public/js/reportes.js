@@ -175,7 +175,8 @@
                     const claseDian = estDian === "ACEPTADA" ? "badge-resuelta" : (estDian === "ANULADA" ? "badge-revision" : "badge-pendiente");
                     const mesaTxt = f.numero_mesa ? `Mesa ${esc(f.numero_mesa)}` : "Mostrador";
                     const clienteTxt = esc(f.cliente_nombre || "Mostrador");
-                    const correoTxt = f.cliente_correo ? `<br><small class="factura-sub-email">${esc(f.cliente_correo)}</small>` : "";
+                    const subContacto = [f.cliente_telefono, f.cliente_correo].filter(Boolean).map((v) => esc(v)).join(" · ");
+                    const correoTxt = subContacto ? `<br><small class="factura-sub-email">${subContacto}</small>` : "";
                     return `<tr>
                         <td><strong>${esc(f.numero_factura)}</strong></td>
                         <td><span class="tipo-chip">#${Number(f.id_pedido)}</span></td>

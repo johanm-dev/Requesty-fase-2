@@ -92,14 +92,18 @@
                             </div>
                         </div>
 
-                        <div class="caja-form-grid">
+                        <div class="caja-form-grid caja-client-grid">
                             <div class="caja-field">
-                                <label for="client-name">Nombre del cliente</label>
-                                <input type="text" id="client-name" autocomplete="name" placeholder="Escribe el nombre del cliente">
+                                <label for="client-name">Nombre *</label>
+                                <input type="text" id="client-name" maxlength="100" autocomplete="name" placeholder="Nombre del cliente" required>
                             </div>
                             <div class="caja-field">
-                                <label for="client-email">Correo del cliente</label>
-                                <input type="email" id="client-email" autocomplete="email" placeholder="cliente@correo.com">
+                                <label for="client-phone">Teléfono</label>
+                                <input type="tel" id="client-phone" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="Ej. 3001234567">
+                            </div>
+                            <div class="caja-field">
+                                <label for="client-email">Correo</label>
+                                <input type="email" id="client-email" maxlength="150" autocomplete="email" placeholder="cliente@correo.com">
                             </div>
                         </div>
                         <p class="caja-hint" id="cliente-auto-hint" hidden>
@@ -308,7 +312,7 @@
     </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}?v=5"></script>
-<script src="{{ asset('js/caja.js') }}?v=5"></script>
+<script src="{{ asset('js/auth.js') }}?v=12"></script>
+<script src="{{ asset('js/caja.js') }}?v=12"></script>
 </body>
 </html>

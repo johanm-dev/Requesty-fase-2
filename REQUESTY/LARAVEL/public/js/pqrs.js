@@ -2,12 +2,29 @@
 (function () {
     const form = document.getElementById("form-pqrs");
     const selectCliente = document.getElementById("id_cliente");
+    const wrapDatosCliente = document.getElementById("pqrs-datos-cliente-wrap");
     const inputNombreCliente = document.getElementById("cliente_nombre");
+    const inputTelCliente = document.getElementById("cliente_telefono");
+    const inputCorreoCliente = document.getElementById("cliente_correo");
     const selectPedido = document.getElementById("id_pedido");
     const mensaje = document.getElementById("pqrs-mensaje");
     const listaContenedor = document.getElementById("lista-pqrs-propios");
 
     if (!form) return;
+
+    inputNombreCliente?.addEventListener("input", () => {
+        const limpio = inputNombreCliente.value.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s'.-]/g, "");
+        if (inputNombreCliente.value !== limpio) inputNombreCliente.value = limpio;
+    });
+    inputTelCliente?.addEventListener("input", () => {
+        const limpio = inputTelCliente.value.replace(/[^\d+]/g, "");
+        if (inputTelCliente.value !== limpio) inputTelCliente.value = limpio;
+    });
+    selectCliente?.addEventListener("change", () => {
+        if (wrapDatosCliente) {
+            wrapDatosCliente.hidden = selectCliente.value !== "__nuevo__";
+        }
+    });
 
     function mostrarMensaje(texto, esError = false) {
         if (!mensaje) return;
@@ -25,14 +42,20 @@
             inicializadoBootPqrs = true;
 
             if (rol === "CLIENTE") {
+                if (wrapDatosCliente) wrapDatosCliente.hidden = false;
                 if (inputNombreCliente) inputNombreCliente.value = String(sesion?.nombre || "");
+                if (inputCorreoCliente && !inputCorreoCliente.value) inputCorreoCliente.value = String(sesion?.correo || "");
             } else {
                 const clientes = Array.isArray(boot?.clientes)
                     ? boot.clientes
                     : ((await window.RequestyAPI.get("api/clientes", null, { silent: true }))?.clientes || []);
                 if (selectCliente) {
                     selectCliente.innerHTML = '<option value="" disabled selected>Selecciona un cliente</option>' +
-                        clientes.map((c) => `<option value="${Number(c.id_cliente)}">${window.RequestyAPI.escaparHTML(c.nombre)}${c.correo ? ` (${window.RequestyAPI.escaparHTML(c.correo)})` : ""}</option>`).join("");
+                        '<option value="__nuevo__">+ Registrar datos del cliente</option>' +
+                        clientes.map((c) => {
+                            const contacto = [c.telefono, c.correo].filter(Boolean).map((v) => window.RequestyAPI.escaparHTML(v)).join(" · ");
+                            return `<option value="${Number(c.id_cliente)}">${window.RequestyAPI.escaparHTML(c.nombre)}${contacto ? ` (${contacto})` : ""}</option>`;
+                        }).join("");
                 }
             }
 
@@ -87,23 +110,53 @@
         const rol = String(sesion?.rol || "").toUpperCase();
         const tipo = document.getElementById("tipo")?.value || "";
         const descripcion = document.getElementById("descripcion")?.value.trim() || "";
+        const valorSelector = selectCliente?.value || "";
+        const usaDatosManual = rol === "CLIENTE" || valorSelector === "__nuevo__";
         const nombreCliente = inputNombreCliente?.value.trim() || "";
-        const idCliente = rol === "CLIENTE" ? null : Number(selectCliente?.value || 0);
+        const telCliente = (inputTelCliente?.value || "").trim().replace(/[\s\-().]+/g, "");
+        const correoCliente = (inputCorreoCliente?.value || "").trim().toLowerCase();
+        const idCliente = usaDatosManual ? null : Number(valorSelector || 0);
         const idPedidoRaw = selectPedido?.value || "";
 
-        const clienteValido = rol === "CLIENTE" ? nombreCliente.length >= 2 : Boolean(idCliente);
-        if (!tipo || descripcion.length < 5 || !clienteValido) {
-            const mensajeError = rol === "CLIENTE"
-                ? "Completa tu nombre, tipo y descripción (mínimo 5 caracteres)."
-                : "Completa tipo, cliente y descripción (mínimo 5 caracteres).";
-            mostrarMensaje(mensajeError, true);
+        if (!tipo || descripcion.length < 5) {
+            mostrarMensaje("Selecciona el tipo y escribe una descripción (mínimo 5 caracteres).", true);
+            return;
+        }
+
+        if (usaDatosManual) {
+            if (nombreCliente.length < 2 || !/^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s'.-]{2,100}$/.test(nombreCliente)) {
+                mostrarMensaje("El nombre del cliente es obligatorio (solo letras).", true);
+                inputNombreCliente?.focus();
+                return;
+            }
+            if (!telCliente && !correoCliente) {
+                mostrarMensaje("Ingresa al menos el teléfono o el correo del cliente (o ambos).", true);
+                inputTelCliente?.focus();
+                return;
+            }
+            if (telCliente && !/^\+?\d{7,15}$/.test(telCliente)) {
+                mostrarMensaje("El teléfono debe contener entre 7 y 15 dígitos numéricos.", true);
+                inputTelCliente?.focus();
+                return;
+            }
+            if (correoCliente && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correoCliente)) {
+                mostrarMensaje("El correo ingresado no tiene un formato válido.", true);
+                inputCorreoCliente?.focus();
+                return;
+            }
+        } else if (!idCliente) {
+            mostrarMensaje("Selecciona un cliente o registra sus datos.", true);
             return;
         }
 
         const payload = {
             tipo,
             descripcion,
-            ...(rol === "CLIENTE" ? { cliente_nombre: nombreCliente } : {}),
+            ...(usaDatosManual ? {
+                cliente_nombre: nombreCliente,
+                ...(telCliente ? { cliente_telefono: telCliente } : {}),
+                ...(correoCliente ? { cliente_correo: correoCliente } : {})
+            } : {}),
             ...(idCliente ? { id_cliente: idCliente } : {}),
             ...(idPedidoRaw ? { id_pedido: Number(idPedidoRaw) } : {})
         };
@@ -111,7 +164,13 @@
         try {
             await window.RequestyAPI.post("api/pqrs", payload);
             form.reset();
-            if (inputNombreCliente) inputNombreCliente.value = nombreCliente;
+            if (rol === "CLIENTE") {
+                if (inputNombreCliente) inputNombreCliente.value = nombreCliente;
+                if (inputTelCliente) inputTelCliente.value = telCliente;
+                if (inputCorreoCliente) inputCorreoCliente.value = correoCliente;
+            } else if (wrapDatosCliente) {
+                wrapDatosCliente.hidden = true;
+            }
             mostrarMensaje("PQRS registrado correctamente en PostgreSQL.");
             await cargarListaPqrs();
         } catch (err) {

@@ -11,6 +11,7 @@ use App\Models\Pedido;
 use App\Models\Pqrs;
 use App\Models\Producto;
 use App\Models\Reporte;
+use App\Models\ReservaMesa;
 use App\Models\Usuario;
 use App\Services\PgEncryptionContext;
 use Illuminate\Http\Request;
@@ -68,12 +69,16 @@ class ModuloWebController extends Controller
 
         if ($rol === 'CLIENTE') {
             $correo = strtolower(trim((string) ($user['correo'] ?? '')));
+            $cli = (new Cliente())->findByEmail($correo);
+            $idCli = $cli ? (int) $cli['id_cliente'] : 0;
             $mesas = array_values(array_filter(
                 $mesas,
-                static fn ($m) => $m['estado'] === 'OCUPADA' && strtolower(trim((string) ($m['cliente_correo'] ?? ''))) === $correo
+                static fn ($m) => $m['estado'] === 'OCUPADA' && (
+                    ($idCli > 0 && (int) ($m['id_cliente_actual'] ?? 0) === $idCli)
+                    || strtolower(trim((string) ($m['cliente_correo'] ?? ''))) === $correo
+                )
             ));
-            $cli = (new Cliente())->findByEmail($correo);
-            $pedidosCliente = $cli ? (new Pedido())->getAll(null, (int) $cli['id_cliente']) : [];
+            $pedidosCliente = $cli ? (new Pedido())->getAll(null, $idCli) : [];
         }
 
         return view('menu.index', [
@@ -138,16 +143,20 @@ class ModuloWebController extends Controller
     {
         $user = $request->attributes->get('requesty_user');
         $rol = strtoupper((string) ($user['rol'] ?? ''));
+        (new ReservaMesa())->cancelarNoAsistencias();
         $mesas = (new Mesa())->getAll();
+        $horario = \App\Services\HorarioRestauranteService::obtener();
 
         return view('mesas.index', [
             'pageTitle' => 'Gestion de Mesas - Requesty',
             'currentPage' => 'mesas',
             'mesas' => $mesas,
+            'horarioRestaurante' => $horario,
             'puedeCrearMesas' => in_array($rol, ['ADMIN', 'ADMINISTRADOR'], true),
             'user' => $user,
             'bootData' => [
                 'mesas' => $mesas,
+                'horario' => $horario,
             ],
         ]);
     }

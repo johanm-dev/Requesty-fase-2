@@ -77,14 +77,22 @@
               <!-- Columna Derecha: Datos del Cliente y Continuar -->
               <div class="q-col-right">
                 <div class="q-block q-client-block">
-                  <span class="q-block-title">Datos del Cliente</span>
-                  <div class="form-group">
-                    <label for="customerNameInput">Nombre del cliente (solo letras) *</label>
-                    <input type="text" id="customerNameInput" class="q-input" maxlength="100" placeholder="Ej. María Fernanda Gómez" autocomplete="off" required>
-                  </div>
-                  <div class="form-group">
-                    <label for="customerEmailInput">Correo electrónico *</label>
-                    <input type="email" id="customerEmailInput" class="q-input" maxlength="254" placeholder="ejemplo@gmail.com" autocomplete="off" required>
+                  <span class="q-block-title">Cliente</span>
+                  <div class="q-client-fields">
+                    <div class="form-group">
+                      <label for="customerNameInput">Nombre *</label>
+                      <input type="text" id="customerNameInput" class="q-input" maxlength="100" placeholder="Nombre del cliente" autocomplete="name" required>
+                    </div>
+                    <div class="q-contact-row">
+                      <div class="form-group">
+                        <label for="customerPhoneInput">Teléfono</label>
+                        <input type="tel" id="customerPhoneInput" class="q-input" inputmode="tel" maxlength="16" placeholder="Ej. 3001234567" autocomplete="tel">
+                      </div>
+                      <div class="form-group">
+                        <label for="customerEmailInput">Correo</label>
+                        <input type="email" id="customerEmailInput" class="q-input" maxlength="150" placeholder="cliente@correo.com" autocomplete="email">
+                      </div>
+                    </div>
                   </div>
 
                   <p id="step1ErrorMsg" class="step1-error-msg" role="alert" aria-live="polite"></p>
@@ -229,8 +237,8 @@
   </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}?v=5"></script>
-<script src="{{ asset('js/inventario.js') }}?v=5"></script>
-<script src="{{ asset('js/pedidos.js') }}?v=5"></script>
+<script src="{{ asset('js/auth.js') }}?v=12"></script>
+<script src="{{ asset('js/inventario.js') }}?v=12"></script>
+<script src="{{ asset('js/pedidos.js') }}?v=12"></script>
 </body>
 </html>

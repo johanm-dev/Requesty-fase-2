@@ -75,6 +75,68 @@ class DtoValidator
         return $email;
     }
 
+    public static function optionalEmail(array $data, string $field = 'correo'): ?string
+    {
+        $raw = self::optionalString($data, $field, 150);
+        if ($raw === null) {
+            return null;
+        }
+        $email = strtolower($raw);
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new DomainValidationException('Formato de correo electrónico inválido.');
+        }
+
+        return $email;
+    }
+
+    public static function optionalPhone(array $data, string $field = 'telefono'): ?string
+    {
+        $raw = self::optionalString($data, $field, 25);
+        if ($raw === null) {
+            return null;
+        }
+        $clean = preg_replace('/[\s\-().]+/', '', $raw) ?? '';
+        if (preg_match('/^\+?\d{7,15}$/', $clean) !== 1) {
+            throw new DomainValidationException('El teléfono debe contener entre 7 y 15 dígitos numéricos.');
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Valida la regla general del sistema para clientes:
+     * Nombre obligatorio + al menos Correo o Teléfono obligatorio (o ambos).
+     *
+     * @return array{nombre: string, correo: ?string, telefono: ?string}
+     */
+    public static function validateClientContact(
+        array $data,
+        string $nameField = 'cliente_nombre',
+        string $emailField = 'cliente_correo',
+        string $phoneField = 'cliente_telefono'
+    ): array {
+        $nombre = self::optionalString($data, $nameField, 100);
+        if ($nombre === null || mb_strlen($nombre, 'UTF-8') < 2) {
+            throw new DomainValidationException('El nombre del cliente es obligatorio (mínimo 2 caracteres).');
+        }
+        if (preg_match("/^[\p{L}\s'.-]+$/u", $nombre) !== 1) {
+            throw new DomainValidationException('El nombre del cliente solo debe contener letras y espacios.');
+        }
+
+        $correo = self::optionalEmail($data, $emailField);
+        $telefono = self::optionalPhone($data, $phoneField);
+
+        if ($correo === null && $telefono === null) {
+            throw new DomainValidationException('Debes ingresar al menos el correo o el teléfono del cliente (o ambos).');
+        }
+
+        return [
+            'nombre' => $nombre,
+            'correo' => $correo,
+            'telefono' => $telefono,
+        ];
+    }
+
     public static function requireInt(array $data, string $field, int $min = 1, int $max = PHP_INT_MAX): int
     {
         if (!isset($data[$field]) || filter_var($data[$field], FILTER_VALIDATE_INT) === false) {

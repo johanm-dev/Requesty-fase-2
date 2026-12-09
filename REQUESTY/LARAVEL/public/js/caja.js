@@ -70,6 +70,7 @@
                     id_mesa: pedido.id_mesa ? Number(pedido.id_mesa) : null,
                     numero_mesa: mesa?.numero_mesa ?? pedido.numero_mesa ?? null,
                     cliente_nombre: pedido.cliente_nombre || mesa?.cliente_nombre || "",
+                    cliente_telefono: pedido.cliente_telefono || mesa?.cliente_telefono || "",
                     cliente_correo: pedido.cliente_correo || mesa?.cliente_correo || "",
                     pedidos: [],
                     total: 0
@@ -81,6 +82,7 @@
             grupo.total += Number(pedido.saldo_pendiente ?? pedido.total ?? 0);
 
             if (!grupo.cliente_nombre) grupo.cliente_nombre = pedido.cliente_nombre || "";
+            if (!grupo.cliente_telefono) grupo.cliente_telefono = pedido.cliente_telefono || "";
             if (!grupo.cliente_correo) grupo.cliente_correo = pedido.cliente_correo || "";
         });
 
@@ -219,15 +221,18 @@
         }
 
         const nombre = pedidoSeleccionado.cliente_nombre || mesaSeleccionada?.cliente_nombre || "";
+        const telefono = pedidoSeleccionado.cliente_telefono || mesaSeleccionada?.cliente_telefono || "";
         const correo = pedidoSeleccionado.cliente_correo || mesaSeleccionada?.cliente_correo || "";
 
         const inputNombre = $("client-name");
+        const inputTelefono = $("client-phone");
         const inputCorreo = $("client-email");
         if (inputNombre) inputNombre.value = nombre;
+        if (inputTelefono) inputTelefono.value = telefono;
         if (inputCorreo) inputCorreo.value = correo;
 
         const hint = $("cliente-auto-hint");
-        if (hint) hint.hidden = !(nombre || correo);
+        if (hint) hint.hidden = !(nombre || telefono || correo);
 
         renderizarResumenPedido();
         actualizarTotales(pedidoSeleccionado);
@@ -246,6 +251,7 @@
             id_mesa: grupo.id_mesa,
             numero_mesa: grupo.numero_mesa,
             cliente_nombre: grupo.cliente_nombre,
+            cliente_telefono: grupo.cliente_telefono,
             cliente_correo: grupo.cliente_correo
         };
 
@@ -283,8 +289,10 @@
         }
 
         const inputNombre = $("client-name");
+        const inputTelefono = $("client-phone");
         const inputCorreo = $("client-email");
         if (inputNombre) inputNombre.value = "";
+        if (inputTelefono) inputTelefono.value = "";
         if (inputCorreo) inputCorreo.value = "";
 
         const hint = $("cliente-auto-hint");
@@ -385,7 +393,7 @@
                         <td>#${Number(factura.id_pedido)}</td>
                         <td>
                             ${esc(factura.cliente_nombre || "Mostrador")}
-                            <br><small>${esc(factura.cliente_correo || "")}</small>
+                            ${(factura.cliente_telefono || factura.cliente_correo) ? `<br><small>${esc([factura.cliente_telefono, factura.cliente_correo].filter(Boolean).join(" · "))}</small>` : ""}
                         </td>
                         <td>${esc(factura.numero_mesa ? `Mesa ${factura.numero_mesa}` : "Mostrador")}</td>
                         <td>${formatearDinero(factura.total)}</td>
@@ -569,6 +577,31 @@
             return;
         }
 
+        const nombreCliente = ($("client-name")?.value || "").trim();
+        const telefonoCliente = ($("client-phone")?.value || "").trim().replace(/[\s\-().]+/g, "");
+        const correoCliente = ($("client-email")?.value || "").trim().toLowerCase();
+
+        if (nombreCliente.length < 2 || !/^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s'.-]{2,100}$/.test(nombreCliente)) {
+            mostrarMensaje("El nombre del cliente es obligatorio (solo letras).", "error");
+            $("client-name")?.focus();
+            return;
+        }
+        if (!telefonoCliente && !correoCliente) {
+            mostrarMensaje("Ingresa al menos el teléfono o el correo del cliente (o ambos).", "error");
+            $("client-phone")?.focus();
+            return;
+        }
+        if (telefonoCliente && !/^\+?\d{7,15}$/.test(telefonoCliente)) {
+            mostrarMensaje("El teléfono debe contener entre 7 y 15 dígitos numéricos.", "error");
+            $("client-phone")?.focus();
+            return;
+        }
+        if (correoCliente && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correoCliente)) {
+            mostrarMensaje("El correo del cliente no tiene un formato válido.", "error");
+            $("client-email")?.focus();
+            return;
+        }
+
         const propina = Math.max(0, Number($("propina")?.value || 0));
         const metodo = $("payment-method")?.value || "EFECTIVO";
         const saldo = Number(pedidoSeleccionado.saldo_pendiente ?? pedidoSeleccionado.total);
@@ -582,7 +615,10 @@
                 estado: "COMPLETADO",
                 referencia: `POS-${Date.now()}`,
                 propina,
-                distribuir_mesero: propina > 0
+                distribuir_mesero: propina > 0,
+                cliente_nombre: nombreCliente,
+                ...(telefonoCliente ? { cliente_telefono: telefonoCliente } : {}),
+                ...(correoCliente ? { cliente_correo: correoCliente } : {})
             });
 
             await window.RequestyAPI.post("api/pedidos", {

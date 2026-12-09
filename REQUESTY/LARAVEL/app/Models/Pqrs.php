@@ -12,7 +12,7 @@ class Pqrs extends BasePgModel
         $offset = max(0, $offset);
         $sql = 'SELECT pq.id_pqrs, pq.tipo, pq.descripcion, pq.fecha, pq.estado,
                        pq.id_cliente, pq.id_pedido,
-                       c.nombre AS cliente_nombre, c.correo AS cliente_correo
+                       c.nombre AS cliente_nombre, c.correo AS cliente_correo, c.telefono AS cliente_telefono
                 FROM pqrs pq
                 LEFT JOIN vw_clientes_publico c ON pq.id_cliente = c.id_cliente';
         $params = [];
@@ -30,7 +30,7 @@ class Pqrs extends BasePgModel
     public function getById(int $id): ?array
     {
         return $this->fetchOne(
-            'SELECT pq.*, c.nombre AS cliente_nombre, c.correo AS cliente_correo
+            'SELECT pq.*, c.nombre AS cliente_nombre, c.correo AS cliente_correo, c.telefono AS cliente_telefono
              FROM pqrs pq
              LEFT JOIN vw_clientes_publico c ON pq.id_cliente = c.id_cliente
              WHERE pq.id_pqrs = :id LIMIT 1',

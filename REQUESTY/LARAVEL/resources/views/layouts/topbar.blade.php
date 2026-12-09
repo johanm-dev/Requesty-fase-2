@@ -85,10 +85,30 @@
         <img src="{{ asset('img/logo.png') }}" alt="Logo Requesty" class="app-header-logo">
         <span>Requesty</span>
     </a>
-    <button type="button" class="btn-theme-toggle theme-toggle-header" data-theme-toggle
-            title="Cambiar a modo oscuro" aria-label="Cambiar a modo oscuro" aria-pressed="false">
-        <i class="fa-solid fa-moon theme-toggle-icon" aria-hidden="true"></i>
-    </button>
+    <div class="app-header-actions">
+        @if (strtoupper((string) ($user['rol'] ?? '')) === 'ADMIN')
+            <div class="admin-notif-wrap" id="adminNotifWrap">
+                <button type="button" class="btn-admin-notif" id="btnAdminNotif"
+                        title="Notificaciones de reservas y mesas" aria-label="Notificaciones" aria-expanded="false">
+                    <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                    <span class="admin-notif-badge" id="badgeAdminNotif" hidden>0</span>
+                </button>
+                <div class="admin-notif-panel" id="panelAdminNotif" hidden role="region" aria-label="Avisos del sistema">
+                    <div class="admin-notif-head">
+                        <strong>Avisos al administrador</strong>
+                        <button type="button" class="btn-notif-clear" id="btnMarcarNotifLeidas">Marcar leídas</button>
+                    </div>
+                    <ul class="admin-notif-list" id="listaAdminNotif">
+                        <li class="admin-notif-empty">Sin avisos nuevos.</li>
+                    </ul>
+                </div>
+            </div>
+        @endif
+        <button type="button" class="btn-theme-toggle theme-toggle-header" data-theme-toggle
+                title="Cambiar a modo oscuro" aria-label="Cambiar a modo oscuro" aria-pressed="false">
+            <i class="fa-solid fa-moon theme-toggle-icon" aria-hidden="true"></i>
+        </button>
+    </div>
 </header>
 
 <!-- Modal de Confirmación de Cierre de Sesión -->
@@ -119,4 +139,4 @@
     </div>
 </div>
 
-<script src="{{ asset('js/sidebar.js') }}?v=5"></script>
+<script src="{{ asset('js/sidebar.js') }}?v=12"></script>

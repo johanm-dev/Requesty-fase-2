@@ -77,8 +77,8 @@
     </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}?v=5"></script>
-<script src="{{ asset('js/inventario.js') }}?v=5"></script>
-<script src="{{ asset('js/cocina.js') }}?v=5"></script>
+<script src="{{ asset('js/auth.js') }}?v=12"></script>
+<script src="{{ asset('js/inventario.js') }}?v=12"></script>
+<script src="{{ asset('js/cocina.js') }}?v=12"></script>
 </body>
 </html>

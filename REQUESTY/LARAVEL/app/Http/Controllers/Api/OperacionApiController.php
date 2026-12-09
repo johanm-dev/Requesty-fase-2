@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Cliente;
 use App\Models\Mesa;
 use App\Models\Pedido;
+use App\Models\ReservaMesa;
 use App\Services\ActivityLogger;
 use App\Services\DtoValidator;
 use App\Services\FileRateLimiter;
@@ -17,6 +18,11 @@ use Illuminate\Http\Request;
 class OperacionApiController extends Controller
 {
     public function mesas(Request $request): JsonResponse
+    {
+        return (new MesasApiController())->mesas($request);
+    }
+
+    private function mesasLegacy(Request $request): JsonResponse
     {
         $user = $request->attributes->get('requesty_user');
         $mesaModel = new Mesa();
@@ -28,7 +34,7 @@ class OperacionApiController extends Controller
             }
             FileRateLimiter::check($request, 'api_write:' . (int) $user['id'], 60, 60);
             $input = DtoValidator::parseJsonInput($request, [
-                'numero_mesa', 'numeros_mesa', 'estado', 'capacidad', 'ocupantes', 'id_cliente', 'cliente_nombre', 'cliente_correo', 'cliente_telefono', 'motivo_inactiva', 'fecha_reserva',
+                'numero_mesa', 'numeros_mesa', 'estado', 'capacidad', 'ocupantes', 'id_cliente', 'cliente_nombre', 'cliente_correo', 'cliente_telefono', 'motivo_inactiva', 'fecha_reserva', 'motivo_reserva',
             ]);
             $estado = DtoValidator::requireEnum($input, 'estado', ['DISPONIBLE', 'OCUPADA', 'RESERVADA', 'INACTIVA']);
             $motivoInactiva = DtoValidator::optionalString($input, 'motivo_inactiva', 300);
@@ -43,12 +49,9 @@ class OperacionApiController extends Controller
                 }
                 if ($estado === 'OCUPADA') {
                     $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
-                    if ($idCliente === null && !empty($input['cliente_correo'])) {
-                        $cli = (new Cliente())->findOrCreateByEmail(
-                            DtoValidator::optionalString($input, 'cliente_nombre', 100) ?? '',
-                            DtoValidator::requireEmail($input, 'cliente_correo'),
-                            DtoValidator::optionalString($input, 'cliente_telefono', 20)
-                        );
+                    if ($idCliente === null) {
+                        $contacto = DtoValidator::validateClientContact($input, 'cliente_nombre', 'cliente_correo', 'cliente_telefono');
+                        $cli = (new Cliente())->findOrCreateByContact($contacto['nombre'], $contacto['correo'], $contacto['telefono']);
                         $idCliente = (int) $cli['id_cliente'];
                     }
                     $ocupantesRestantes = DtoValidator::optionalInt($input, 'ocupantes', 1, 200) ?? count($numeros);
@@ -88,24 +91,21 @@ class OperacionApiController extends Controller
                         throw new DomainValidationException('El horario permitido de reserva es únicamente de 8:00 AM a 6:00 PM.');
                     }
                     $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
-                    if ($idCliente === null && !empty($input['cliente_correo'])) {
-                        $cli = (new Cliente())->findOrCreateByEmail(
-                            DtoValidator::optionalString($input, 'cliente_nombre', 100) ?? '',
-                            DtoValidator::requireEmail($input, 'cliente_correo'),
-                            DtoValidator::optionalString($input, 'cliente_telefono', 20)
-                        );
+                    if ($idCliente === null) {
+                        $contacto = DtoValidator::validateClientContact($input, 'cliente_nombre', 'cliente_correo', 'cliente_telefono');
+                        $cli = (new Cliente())->findOrCreateByContact($contacto['nombre'], $contacto['correo'], $contacto['telefono']);
                         $idCliente = (int) $cli['id_cliente'];
                     }
-                    $ocupantesRestantes = DtoValidator::optionalInt($input, 'ocupantes', 1, 200) ?? count($numeros);
-                    foreach ($numeros as $idx => $nRes) {
-                        $mActual = $mesaModel->findByNumero((int) $nRes);
-                        $capMesa = (int) ($mActual['capacidad'] ?? 4);
-                        $ocMesa = ($idx === count($numeros) - 1)
-                            ? max(1, min($capMesa, $ocupantesRestantes))
-                            : max(1, min($capMesa, max(1, $ocupantesRestantes - (count($numeros) - 1 - $idx))));
-                        $ocupantesRestantes = max(1, $ocupantesRestantes - $ocMesa);
-                        $mesaModel->reserve((int) $nRes, $dtReserva->format(\DateTimeInterface::ATOM), $ocMesa, $idCliente);
-                    }
+                    $ocupantes = DtoValidator::optionalInt($input, 'ocupantes', 1, 200) ?? count($numeros);
+                    $motivo = DtoValidator::requireString($input, 'motivo_reserva', 3, 500);
+                    (new ReservaMesa())->crear(
+                        $numeros,
+                        $dtReserva->format(\DateTimeInterface::ATOM),
+                        $ocupantes,
+                        $idCliente,
+                        $motivo,
+                        (int) $user['id']
+                    );
                     ActivityLogger::record((int) $user['id'], 'Mesas #' . implode(',', $numeros) . ' reservadas para ' . $dtReserva->format('Y-m-d H:i'), 'MESAS', $request);
 
                     return response()->json(['success' => true]);
@@ -140,14 +140,12 @@ class OperacionApiController extends Controller
 
             if ($estado === 'OCUPADA') {
                 $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
-                if ($idCliente === null && !empty($input['cliente_correo'])) {
-                    $cli = (new Cliente())->findOrCreateByEmail(
-                        DtoValidator::optionalString($input, 'cliente_nombre', 100) ?? '',
-                        DtoValidator::requireEmail($input, 'cliente_correo'),
-                        DtoValidator::optionalString($input, 'cliente_telefono', 20)
-                    );
+                $tieneDatosClientePayload = !empty($input['cliente_nombre']) || !empty($input['cliente_correo']) || !empty($input['cliente_telefono']);
+                if ($idCliente === null && ($tieneDatosClientePayload || empty($mesaExistente['id_cliente_actual']))) {
+                    $contacto = DtoValidator::validateClientContact($input, 'cliente_nombre', 'cliente_correo', 'cliente_telefono');
+                    $cli = (new Cliente())->findOrCreateByContact($contacto['nombre'], $contacto['correo'], $contacto['telefono']);
                     $idCliente = (int) $cli['id_cliente'];
-                } elseif ($idCliente === null && $mesaExistente && !empty($mesaExistente['id_cliente_actual'])) {
+                } elseif ($idCliente === null && !empty($mesaExistente['id_cliente_actual'])) {
                     $idCliente = (int) $mesaExistente['id_cliente_actual'];
                 }
                 $capacidadNueva = DtoValidator::optionalInt($input, 'capacidad', 1, 12);
@@ -183,19 +181,24 @@ class OperacionApiController extends Controller
                 }
 
                 $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
-                if ($idCliente === null && !empty($input['cliente_correo'])) {
-                    $cli = (new Cliente())->findOrCreateByEmail(
-                        DtoValidator::optionalString($input, 'cliente_nombre', 100) ?? '',
-                        DtoValidator::requireEmail($input, 'cliente_correo'),
-                        DtoValidator::optionalString($input, 'cliente_telefono', 20)
-                    );
+                if ($idCliente === null) {
+                    $contacto = DtoValidator::validateClientContact($input, 'cliente_nombre', 'cliente_correo', 'cliente_telefono');
+                    $cli = (new Cliente())->findOrCreateByContact($contacto['nombre'], $contacto['correo'], $contacto['telefono']);
                     $idCliente = (int) $cli['id_cliente'];
                 }
                 $ocupantes = DtoValidator::optionalInt($input, 'ocupantes', 1, 50) ?? 1;
-                $mesa = $mesaModel->reserve($num, $dtReserva->format(\DateTimeInterface::ATOM), $ocupantes, $idCliente);
+                $motivo = DtoValidator::requireString($input, 'motivo_reserva', 3, 500);
+                $reservas = (new ReservaMesa())->crear(
+                    [$num],
+                    $dtReserva->format(\DateTimeInterface::ATOM),
+                    $ocupantes,
+                    $idCliente,
+                    $motivo,
+                    (int) $user['id']
+                );
                 ActivityLogger::record((int) $user['id'], "Mesa #{$num} reservada para " . $dtReserva->format('Y-m-d H:i'), 'MESAS', $request);
 
-                return response()->json(['success' => true, 'mesa' => $mesa]);
+                return response()->json(['success' => true, 'reservas' => $reservas]);
             }
 
             if ($estado === 'INACTIVA' && ($motivoInactiva === null || mb_strlen(trim($motivoInactiva)) < 3)) {
@@ -212,9 +215,14 @@ class OperacionApiController extends Controller
         $mesas = $mesaModel->getAll();
         if ($user['rol'] === 'CLIENTE') {
             $correo = strtolower(trim((string) ($user['correo'] ?? '')));
+            $cli = (new Cliente())->findByEmail($correo);
+            $idCli = $cli ? (int) $cli['id_cliente'] : 0;
             $mesas = array_values(array_filter(
                 $mesas,
-                static fn ($m) => $m['estado'] === 'OCUPADA' && strtolower(trim((string) ($m['cliente_correo'] ?? ''))) === $correo
+                static fn ($m) => $m['estado'] === 'OCUPADA' && (
+                    ($idCli > 0 && (int) ($m['id_cliente_actual'] ?? 0) === $idCli)
+                    || strtolower(trim((string) ($m['cliente_correo'] ?? ''))) === $correo
+                )
             ));
         }
 
@@ -282,18 +290,16 @@ class OperacionApiController extends Controller
             }
             $input = DtoValidator::parseJsonInput($request, [
                 'id_cliente', 'id_mesa', 'numero_mesa', 'observaciones', 'items',
-                'cliente_nombre', 'cliente_correo',
+                'cliente_nombre', 'cliente_correo', 'cliente_telefono',
             ]);
             if (empty($input['items']) || !is_array($input['items'])) {
                 throw new DomainValidationException('El pedido debe incluir al menos un item.');
             }
 
             $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
-            if ($idCliente === null && !empty($input['cliente_correo'])) {
-                $cli = (new Cliente())->findOrCreateByEmail(
-                    DtoValidator::optionalString($input, 'cliente_nombre', 100) ?? '',
-                    DtoValidator::requireEmail($input, 'cliente_correo')
-                );
+            if ($idCliente === null) {
+                $contacto = DtoValidator::validateClientContact($input, 'cliente_nombre', 'cliente_correo', 'cliente_telefono');
+                $cli = (new Cliente())->findOrCreateByContact($contacto['nombre'], $contacto['correo'], $contacto['telefono']);
                 $idCliente = (int) $cli['id_cliente'];
             }
 
@@ -334,7 +340,10 @@ class OperacionApiController extends Controller
             if (!in_array($user['rol'], ['ADMIN', 'CAJERO', 'MESERO'], true)) {
                 throw new ForbiddenException('Acceso denegado: privilegios insuficientes.');
             }
-            $input = DtoValidator::parseJsonInput($request, ['id_pedido', 'items', 'observaciones', 'id_mesa', 'id_cliente']);
+            $input = DtoValidator::parseJsonInput($request, [
+                'id_pedido', 'items', 'observaciones', 'id_mesa', 'id_cliente',
+                'cliente_nombre', 'cliente_correo', 'cliente_telefono',
+            ]);
             $idPedido = DtoValidator::requireInt($input, 'id_pedido');
             $pedido = $pedidoModel->getById($idPedido);
             if (!$pedido) {
@@ -346,12 +355,21 @@ class OperacionApiController extends Controller
             if (empty($input['items']) || !is_array($input['items'])) {
                 throw new DomainValidationException('El pedido debe incluir al menos un item.');
             }
+            $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
+            $tieneContactoCliente = array_key_exists('cliente_nombre', $input)
+                || array_key_exists('cliente_correo', $input)
+                || array_key_exists('cliente_telefono', $input);
+            if ($tieneContactoCliente) {
+                $contacto = DtoValidator::validateClientContact($input, 'cliente_nombre', 'cliente_correo', 'cliente_telefono');
+                $cliente = (new Cliente())->findOrCreateByContact($contacto['nombre'], $contacto['correo'], $contacto['telefono']);
+                $idCliente = (int) $cliente['id_cliente'];
+            }
             $updated = $pedidoModel->updateItems(
                 $idPedido,
                 $input['items'],
                 DtoValidator::optionalString($input, 'observaciones', 500),
                 DtoValidator::optionalInt($input, 'id_mesa'),
-                DtoValidator::optionalInt($input, 'id_cliente')
+                $idCliente
             );
             ActivityLogger::record((int) $user['id'], "Edicion items pedido #{$idPedido}", 'PEDIDOS', $request);
 

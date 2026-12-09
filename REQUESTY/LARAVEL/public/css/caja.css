@@ -128,10 +128,10 @@
     justify-content: center;
     gap: 2px;
     padding: 10px 14px;
-    border: 1px solid #CBD5E1;
+    border: 1.5px solid #94A3B8;
     border-radius: 10px;
-    background: #F1F5F9;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    background: transparent;
+    box-shadow: none;
 }
 
 .caja-stat::after {
@@ -140,18 +140,18 @@
 }
 
 .caja-stat-gold {
-    background: #FFFBEB;
-    border-color: #FCD34D;
+    background: transparent;
+    border-color: #D97706;
 }
 
 .caja-stat-red {
-    background: #FEF2F2;
-    border-color: #FCA5A5;
+    background: transparent;
+    border-color: #C83742;
 }
 
 .caja-stat-green {
-    background: #ECFDF5;
-    border-color: #86EFAC;
+    background: transparent;
+    border-color: #16A34A;
 }
 
 .caja-stat-label {
@@ -381,7 +381,11 @@
 .caja-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
+}
+
+.caja-client-grid > .caja-field:first-child {
+    grid-column: 1 / -1;
 }
 
 .caja-field {
@@ -913,9 +917,9 @@
 }
 
 :root[data-theme="dark"] .caja-stat {
-    background: rgba(100, 116, 139, 0.22);
-    border-color: rgba(203, 213, 225, 0.32);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    background: transparent;
+    border: 1.5px solid #94A3B8;
+    box-shadow: none;
 }
 
 :root[data-theme="dark"] .caja-stat .caja-stat-label {
@@ -923,8 +927,8 @@
 }
 
 :root[data-theme="dark"] .caja-stat-gold {
-    background: rgba(217, 119, 6, 0.2);
-    border-color: rgba(252, 211, 77, 0.38);
+    background: transparent;
+    border-color: #E4B353;
 }
 
 :root[data-theme="dark"] .caja-stat-gold .caja-stat-label {
@@ -932,8 +936,8 @@
 }
 
 :root[data-theme="dark"] .caja-stat-red {
-    background: rgba(185, 28, 28, 0.22);
-    border-color: rgba(252, 165, 165, 0.38);
+    background: transparent;
+    border-color: #E14B56;
 }
 
 :root[data-theme="dark"] .caja-stat-red .caja-stat-label {
@@ -941,8 +945,8 @@
 }
 
 :root[data-theme="dark"] .caja-stat-green {
-    background: rgba(22, 163, 74, 0.18);
-    border-color: rgba(134, 239, 172, 0.38);
+    background: transparent;
+    border-color: #22C55E;
 }
 
 :root[data-theme="dark"] .caja-stat-green .caja-stat-label {

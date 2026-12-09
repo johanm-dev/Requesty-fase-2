@@ -45,29 +45,106 @@ class Cliente extends BasePgModel
         return $this->fetchOne($sql, [':correo' => $correo]);
     }
 
-    public function findOrCreateByEmail(string $nombre, string $correo, ?string $telefono = null): array
+    public function findByPhone(string $telefono): ?array
     {
-        $correoNorm = strtolower(trim($correo));
-        $existente = $this->findByEmail($correoNorm);
+        $telNorm = preg_replace('/[\s\-().]+/', '', trim($telefono)) ?? '';
+        if ($telNorm === '') {
+            return null;
+        }
+        $sql = "SELECT id_cliente, tipo_documento, documento_hash, nombre, telefono, correo, fecha_registro, activo
+                FROM vw_clientes_publico
+                WHERE regexp_replace(COALESCE(telefono, ''), '[\s\-().]+', '', 'g') = :tel
+                ORDER BY id_cliente DESC
+                LIMIT 1";
+
+        return $this->fetchOne($sql, [':tel' => $telNorm]);
+    }
+
+    public function findOrCreateByContact(string $nombre, ?string $correo = null, ?string $telefono = null): array
+    {
+        $nombreNorm = trim($nombre);
+        $correoNorm = ($correo !== null && trim($correo) !== '') ? strtolower(trim($correo)) : null;
+        $telNorm = ($telefono !== null && trim($telefono) !== '')
+            ? (preg_replace('/[\s\-().]+/', '', trim($telefono)) ?: null)
+            : null;
+
+        if ($correoNorm === null && $telNorm === null) {
+            throw new \App\Exceptions\DomainValidationException('El cliente requiere al menos correo electrónico o teléfono.');
+        }
+
+        $existente = null;
+        if ($correoNorm !== null) {
+            $existente = $this->findByEmail($correoNorm);
+        }
+        if (!$existente && $telNorm !== null) {
+            $porTel = $this->findByPhone($telNorm);
+            if ($porTel) {
+                $correoExistente = !empty($porTel['correo']) ? strtolower(trim((string) $porTel['correo'])) : null;
+                if ($correoNorm === null || $correoExistente === null || $correoExistente === $correoNorm) {
+                    $existente = $porTel;
+                }
+            }
+        }
+
         if ($existente) {
-            if ($nombre !== '' && $nombre !== $existente['nombre']) {
-                $this->execute(
-                    'UPDATE cliente SET nombre = :n WHERE id_cliente = :id',
-                    [':n' => $nombre, ':id' => (int) $existente['id_cliente']]
-                );
-                $existente['nombre'] = $nombre;
+            $idCli = (int) $existente['id_cliente'];
+            $nuevoNombre = ($nombreNorm !== '') ? $nombreNorm : (string) $existente['nombre'];
+            $nuevoTel = $telNorm ?? ($existente['telefono'] ?? null);
+            $nuevoCorreo = $existente['correo'] ?? null;
+
+            if ($correoNorm !== null && strtolower((string) ($existente['correo'] ?? '')) !== $correoNorm) {
+                $otroConCorreo = $this->findByEmail($correoNorm);
+                if (!$otroConCorreo || (int) $otroConCorreo['id_cliente'] === $idCli) {
+                    $nuevoCorreo = $correoNorm;
+                }
             }
 
-            return $existente;
+            if (
+                $nuevoNombre !== (string) ($existente['nombre'] ?? '')
+                || $nuevoTel !== ($existente['telefono'] ?? null)
+                || $nuevoCorreo !== ($existente['correo'] ?? null)
+            ) {
+                $this->execute(
+                    'UPDATE cliente SET nombre = :n, telefono = :t, correo = :c WHERE id_cliente = :id',
+                    [
+                        ':n' => $nuevoNombre,
+                        ':t' => $nuevoTel,
+                        ':c' => $nuevoCorreo,
+                        ':id' => $idCli,
+                    ]
+                );
+            }
+
+            return $this->findById($idCli) ?? [
+                'id_cliente' => $idCli,
+                'nombre' => $nuevoNombre,
+                'telefono' => $nuevoTel,
+                'correo' => $nuevoCorreo,
+            ];
         }
+
+        $nombreFinal = $nombreNorm !== ''
+            ? $nombreNorm
+            : ($correoNorm !== null ? explode('@', $correoNorm)[0] : 'Cliente');
+
         $id = $this->create([
             'tipo_documento' => 'CC',
-            'nombre' => $nombre !== '' ? $nombre : explode('@', $correoNorm)[0],
-            'telefono' => $telefono,
+            'nombre' => $nombreFinal,
+            'telefono' => $telNorm,
             'correo' => $correoNorm,
         ]);
 
-        return $this->findById($id) ?? ['id_cliente' => $id, 'nombre' => $nombre, 'correo' => $correoNorm];
+        return $this->findById($id) ?? [
+            'id_cliente' => $id,
+            'nombre' => $nombreFinal,
+            'telefono' => $telNorm,
+            'correo' => $correoNorm,
+        ];
+    }
+
+    public function findOrCreateByEmail(string $nombre, string $correo, ?string $telefono = null): array
+    {
+        return $this->findOrCreateByContact($nombre, $correo, $telefono);
     }
 
     public function create(array $data): int

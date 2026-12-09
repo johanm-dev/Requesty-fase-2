@@ -15,7 +15,7 @@ class Pedido extends BasePgModel
         $sql = 'SELECT p.id_pedido, p.fecha_hora, p.estado, p.observaciones,
                        p.subtotal, p.descuento_total, p.impuesto_total, p.total,
                        p.id_cliente, p.id_mesa, p.id_mesero,
-                       m.numero_mesa, c.nombre AS cliente_nombre, c.correo AS cliente_correo,
+                       m.numero_mesa, c.nombre AS cliente_nombre, c.correo AS cliente_correo, c.telefono AS cliente_telefono,
                        u.nombre AS mesero_nombre, u.correo AS mesero_correo,
                        vc.total_pagado, vc.saldo_pendiente, vc.total_propinas,
                        vc.id_factura_activa, vc.numero_factura, vc.estado_dian
@@ -47,7 +47,7 @@ class Pedido extends BasePgModel
 
     public function getById(int $id): ?array
     {
-        $sql = 'SELECT p.*, m.numero_mesa, c.nombre AS cliente_nombre, c.correo AS cliente_correo,
+        $sql = 'SELECT p.*, m.numero_mesa, c.nombre AS cliente_nombre, c.correo AS cliente_correo, c.telefono AS cliente_telefono,
                        u.nombre AS mesero_nombre, u.correo AS mesero_correo,
                        vc.total_pagado, vc.saldo_pendiente, vc.total_propinas,
                        vc.id_factura_activa, vc.numero_factura, vc.estado_dian

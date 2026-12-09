@@ -113,7 +113,10 @@ class CajaApiController extends Controller
         }
 
         FileRateLimiter::check($request, 'api_write:' . (int) $user['id'], 60, 60);
-        $input = DtoValidator::parseJsonInput($request, ['id_pedido', 'id_caja', 'metodo_pago', 'valor', 'estado', 'referencia', 'propina', 'distribuir_mesero']);
+        $input = DtoValidator::parseJsonInput($request, [
+            'id_pedido', 'id_caja', 'metodo_pago', 'valor', 'estado', 'referencia',
+            'propina', 'distribuir_mesero', 'cliente_nombre', 'cliente_correo', 'cliente_telefono',
+        ]);
 
         $idCaja = DtoValidator::requireInt($input, 'id_caja');
         $caja = $cajaModel->findHeaderById($idCaja);
@@ -140,6 +143,17 @@ class CajaApiController extends Controller
         $saldoPendiente = max(0.0, round((float) $pedidoInfo['total'] - (float) $pedidoInfo['pagado'], 2));
         if ($valor > ($saldoPendiente + 0.01)) {
             throw new DomainValidationException('El monto del pago excede el saldo pendiente del pedido.');
+        }
+
+        $tieneContactoCobro = array_key_exists('cliente_nombre', $input)
+            || array_key_exists('cliente_correo', $input)
+            || array_key_exists('cliente_telefono', $input);
+        if ($tieneContactoCobro || empty($pedidoInfo['id_cliente'])) {
+            $contacto = DtoValidator::validateClientContact($input, 'cliente_nombre', 'cliente_correo', 'cliente_telefono');
+            $cli = (new Cliente())->findOrCreateByContact($contacto['nombre'], $contacto['correo'], $contacto['telefono']);
+            $pdo = PgEncryptionContext::getPdo();
+            $stmtCli = $pdo->prepare('UPDATE pedido SET id_cliente = :cli WHERE id_pedido = :id');
+            $stmtCli->execute([':cli' => (int) $cli['id_cliente'], ':id' => $idPedido]);
         }
 
         $pago = $cajaModel->registrarPago([

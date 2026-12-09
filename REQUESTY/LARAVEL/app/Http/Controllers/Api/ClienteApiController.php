@@ -8,6 +8,7 @@ use App\Models\Cliente;
 use App\Models\Notificacion;
 use App\Models\Pedido;
 use App\Models\Pqrs;
+use App\Models\ReservaMesa;
 use App\Services\ActivityLogger;
 use App\Services\DtoValidator;
 use App\Services\FileRateLimiter;
@@ -16,6 +17,24 @@ use Illuminate\Http\Request;
 
 class ClienteApiController extends Controller
 {
+    public function historialCliente(Request $request, int $idCliente): JsonResponse
+    {
+        $user = $request->attributes->get('requesty_user');
+        if (!in_array($user['rol'] ?? '', ['ADMIN', 'CAJERO', 'MESERO'], true)) {
+            throw new ForbiddenException('Acceso denegado: privilegios insuficientes.');
+        }
+        $cliente = (new Cliente())->findById($idCliente);
+        if (!$cliente) {
+            throw new \App\Exceptions\DomainValidationException('Cliente no encontrado.');
+        }
+
+        return response()->json([
+            'success' => true,
+            'cliente' => $cliente,
+            'historial' => (new ReservaMesa())->historialCliente($idCliente),
+        ]);
+    }
+
     public function clientes(Request $request): JsonResponse
     {
         $user = $request->attributes->get('requesty_user');
@@ -24,12 +43,13 @@ class ClienteApiController extends Controller
         if (strtoupper($request->getMethod()) === 'POST') {
             FileRateLimiter::check($request, 'api_write:' . (int) $user['id'], 60, 60);
             $input = DtoValidator::parseJsonInput($request, ['tipo_documento', 'documento', 'nombre', 'telefono', 'correo']);
+            $contacto = DtoValidator::validateClientContact($input, 'nombre', 'correo', 'telefono');
             $id = $clienteModel->create([
                 'tipo_documento' => DtoValidator::optionalString($input, 'tipo_documento', 10) ?? 'CC',
                 'documento' => DtoValidator::optionalString($input, 'documento', 30),
-                'nombre' => DtoValidator::requireString($input, 'nombre', 2, 100),
-                'telefono' => DtoValidator::optionalString($input, 'telefono', 20),
-                'correo' => !empty($input['correo']) ? DtoValidator::requireEmail($input, 'correo') : null,
+                'nombre' => $contacto['nombre'],
+                'telefono' => $contacto['telefono'],
+                'correo' => $contacto['correo'],
             ]);
             ActivityLogger::record((int) $user['id'], "Registro cliente #{$id}", 'CLIENTES', $request);
 
@@ -56,16 +76,28 @@ class ClienteApiController extends Controller
         $method = strtoupper($request->getMethod());
 
         if ($method === 'POST') {
-            $input = DtoValidator::parseJsonInput($request, ['tipo', 'descripcion', 'id_cliente', 'id_pedido', 'cliente_nombre']);
+            $input = DtoValidator::parseJsonInput($request, [
+                'tipo', 'descripcion', 'id_cliente', 'id_pedido',
+                'cliente_nombre', 'cliente_correo', 'cliente_telefono',
+            ]);
             $rol = strtoupper((string) ($user['rol'] ?? ''));
             $idCliente = DtoValidator::optionalInt($input, 'id_cliente');
             if ($rol === 'CLIENTE') {
-                $nombreCliente = DtoValidator::requireString($input, 'cliente_nombre', 2, 100);
-                $cli = (new Cliente())->findOrCreateByEmail($nombreCliente, (string) $user['correo']);
+                if (empty($input['cliente_correo']) && empty($input['cliente_telefono']) && !empty($user['correo'])) {
+                    $input['cliente_correo'] = (string) $user['correo'];
+                }
+                $contacto = DtoValidator::validateClientContact($input, 'cliente_nombre', 'cliente_correo', 'cliente_telefono');
+                $cli = (new Cliente())->findOrCreateByContact($contacto['nombre'], $contacto['correo'], $contacto['telefono']);
                 $idCliente = (int) $cli['id_cliente'];
             } elseif ($idCliente === null) {
-                $cli = (new Cliente())->findOrCreateByEmail((string) $user['nombre'], (string) $user['correo']);
-                $idCliente = (int) $cli['id_cliente'];
+                if (!empty($input['cliente_nombre']) || !empty($input['cliente_correo']) || !empty($input['cliente_telefono'])) {
+                    $contacto = DtoValidator::validateClientContact($input, 'cliente_nombre', 'cliente_correo', 'cliente_telefono');
+                    $cli = (new Cliente())->findOrCreateByContact($contacto['nombre'], $contacto['correo'], $contacto['telefono']);
+                    $idCliente = (int) $cli['id_cliente'];
+                } else {
+                    $cli = (new Cliente())->findOrCreateByContact((string) $user['nombre'], (string) $user['correo'], null);
+                    $idCliente = (int) $cli['id_cliente'];
+                }
             }
             $idPedido = DtoValidator::optionalInt($input, 'id_pedido');
             if ($rol === 'CLIENTE' && $idPedido !== null) {

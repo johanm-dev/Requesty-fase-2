@@ -39,6 +39,14 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Abre `http://127.0.0.1:8000/login` en el navegador.
 
+### Actualización de reservas y mesas existentes
+En bases de datos ya instaladas, aplicar una sola vez el script como propietario o administrador de PostgreSQL (no con el rol de aplicación, ya que incluye cambios de esquema):
+```bash
+psql -h 127.0.0.1 -U postgres -d restaurante_db -v ON_ERROR_STOP=1 -f database/upgrades/2026_12_02_reservas_mesas.sql
+```
+
+La aplicación marca las reservas vencidas como inasistencia en el scheduler de Laravel. En producción, ejecutar `php artisan schedule:run` cada minuto (por ejemplo, con el Programador de tareas de Windows o cron).
+
 ---
 
 ## 3. Cuentas Demo (`database/seed_demo.sql`)

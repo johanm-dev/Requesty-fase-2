@@ -50,4 +50,21 @@ class Notificacion extends BasePgModel
 
         return (int) ($row['id_notificacion'] ?? 0);
     }
+
+    public function notificarAdmins(string $mensaje, string $tipo = 'SISTEMA', ?int $idPedido = null, ?int $idIngrediente = null): int
+    {
+        $admins = $this->fetchAll(
+            "SELECT id_usuario FROM vw_usuarios_publico WHERE upper(rol_nombre) = 'ADMIN' AND estado = 'ACTIVO'"
+        );
+        $creadas = 0;
+        foreach ($admins as $admin) {
+            $idAdmin = (int) ($admin['id_usuario'] ?? 0);
+            if ($idAdmin > 0) {
+                $this->crear($mensaje, $tipo, $idAdmin, $idPedido, $idIngrediente);
+                $creadas++;
+            }
+        }
+
+        return $creadas;
+    }
 }

@@ -137,9 +137,53 @@ CREATE TABLE mesa (
     estado             estado_mesa NOT NULL DEFAULT 'DISPONIBLE',
     ocupantes_actuales INTEGER NOT NULL DEFAULT 0 CHECK (ocupantes_actuales >= 0),
     hora_ocupacion     TIMESTAMPTZ,
+    motivo_inactiva    VARCHAR(300),
     id_cliente_actual  INTEGER REFERENCES cliente(id_cliente)
                        ON UPDATE CASCADE ON DELETE SET NULL
 );
+
+CREATE TABLE reserva_mesa (
+    id_reserva_mesa BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_mesa         INTEGER NOT NULL REFERENCES mesa(id_mesa)
+                    ON UPDATE CASCADE ON DELETE RESTRICT,
+    id_cliente      INTEGER NOT NULL REFERENCES cliente(id_cliente)
+                    ON UPDATE CASCADE ON DELETE RESTRICT,
+    id_usuario      INTEGER REFERENCES usuario(id_usuario)
+                    ON UPDATE CASCADE ON DELETE SET NULL,
+    fecha_reserva   TIMESTAMPTZ NOT NULL,
+    ocupantes       INTEGER NOT NULL CHECK (ocupantes > 0),
+    motivo_reserva  VARCHAR(500) NOT NULL CHECK (char_length(trim(motivo_reserva)) >= 3),
+    estado          VARCHAR(20) NOT NULL DEFAULT 'RESERVADA'
+                    CHECK (estado IN ('RESERVADA', 'ATENDIDA', 'CANCELADA', 'NO_ASISTIO')),
+    motivo_cierre   VARCHAR(300),
+    fecha_creacion  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    fecha_cierre    TIMESTAMPTZ,
+    CONSTRAINT chk_reserva_mesa_cierre CHECK (
+        (estado = 'RESERVADA' AND fecha_cierre IS NULL)
+        OR (estado <> 'RESERVADA' AND fecha_cierre IS NOT NULL)
+    )
+);
+
+CREATE INDEX idx_reserva_mesa_horario_activo
+    ON reserva_mesa (id_mesa, fecha_reserva)
+    WHERE estado = 'RESERVADA';
+
+CREATE TABLE historial_cliente (
+    id_historial_cliente BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_cliente           INTEGER NOT NULL REFERENCES cliente(id_cliente)
+                         ON UPDATE CASCADE ON DELETE RESTRICT,
+    id_reserva_mesa      BIGINT REFERENCES reserva_mesa(id_reserva_mesa)
+                         ON UPDATE CASCADE ON DELETE RESTRICT,
+    id_usuario           INTEGER REFERENCES usuario(id_usuario)
+                         ON UPDATE CASCADE ON DELETE SET NULL,
+    tipo                 VARCHAR(30) NOT NULL
+                         CHECK (tipo IN ('RESERVA_CREADA', 'RESERVA_ATENDIDA', 'RESERVA_CANCELADA', 'RESERVA_NO_ASISTIO')),
+    descripcion          VARCHAR(500) NOT NULL,
+    fecha_hora           TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_historial_cliente_fecha
+    ON historial_cliente (id_cliente, fecha_hora DESC);
 
 CREATE TABLE categoria (
     id_categoria INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -395,6 +439,14 @@ CREATE TABLE reporte (
                      ON UPDATE CASCADE ON DELETE RESTRICT,
     fecha_generacion TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT chk_reporte_rango CHECK (fecha_fin >= fecha_inicio)
+);
+
+CREATE TABLE configuracion_restaurante (
+    clave           VARCHAR(64) PRIMARY KEY,
+    valor           VARCHAR(255) NOT NULL,
+    actualizado_por INTEGER REFERENCES usuario(id_usuario)
+                    ON UPDATE CASCADE ON DELETE SET NULL,
+    actualizado_en  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ============================================================================
@@ -679,6 +731,11 @@ EXECUTE FUNCTION fn_bloquear_mutacion_inmutable();
 
 CREATE TRIGGER trg_actividad_inmutable
 BEFORE UPDATE OR DELETE ON actividad
+FOR EACH ROW
+EXECUTE FUNCTION fn_bloquear_mutacion_inmutable();
+
+CREATE TRIGGER trg_historial_cliente_inmutable
+BEFORE UPDATE OR DELETE ON historial_cliente
 FOR EACH ROW
 EXECUTE FUNCTION fn_bloquear_mutacion_inmutable();
 
@@ -1646,13 +1703,13 @@ GRANT UPDATE (
 ) ON usuario TO app_restaurante_rw;
 
 -- Tablas append-only / inmutables (sin UPDATE, sin DELETE, sin TRUNCATE)
-GRANT SELECT, INSERT ON actividad, inventario TO app_restaurante_rw;
+GRANT SELECT, INSERT ON actividad, inventario, historial_cliente TO app_restaurante_rw;
 
 -- Tablas operativas sin DELETE fisico (baja logica o anulacion por estado)
 GRANT SELECT, INSERT, UPDATE ON
-    rol, asistencia, cliente, mesa, categoria, producto, ingrediente,
+    rol, asistencia, cliente, mesa, reserva_mesa, categoria, producto, ingrediente,
     pedido, descuento, pedido_descuento, caja, pago, propina,
-    propina_distribucion, factura, pqrs, reporte
+    propina_distribucion, factura, pqrs, reporte, configuracion_restaurante
 TO app_restaurante_rw;
 
 -- Tablas detalle/puente editables dentro de las reglas de estado de los triggers

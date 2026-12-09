@@ -70,7 +70,7 @@ class Reporte extends BasePgModel
         $facturas = $this->fetchAll(
             "SELECT f.id_factura, f.id_pedido, f.numero_factura, f.fecha, f.total,
                     f.estado_dian, f.cufe,
-                    c.nombre AS cliente_nombre, c.correo AS cliente_correo,
+                    c.nombre AS cliente_nombre, c.correo AS cliente_correo, c.telefono AS cliente_telefono,
                     m.numero_mesa, u.nombre AS mesero_nombre,
                     (SELECT STRING_AGG(pg.metodo_pago::TEXT, ', ' ORDER BY pg.id_pago)
                        FROM pago pg WHERE pg.id_pedido = f.id_pedido AND pg.estado = 'COMPLETADO') AS metodo_pago

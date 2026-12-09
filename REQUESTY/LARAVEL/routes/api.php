@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\CajaApiController;
 use App\Http\Controllers\Api\ClienteApiController;
 use App\Http\Controllers\Api\MenuApiController;
+use App\Http\Controllers\Api\MesasApiController;
 use App\Http\Controllers\Api\OperacionApiController;
 use App\Http\Controllers\Api\UsuarioApiController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,9 @@ Route::get('/actividad', [UsuarioApiController::class, 'actividad'])
 Route::match(['get', 'post'], '/clientes', [ClienteApiController::class, 'clientes'])
     ->middleware('api.auth:ADMIN,CAJERO,MESERO');
 
+Route::get('/clientes/{idCliente}/historial', [ClienteApiController::class, 'historialCliente'])
+    ->middleware('api.auth:ADMIN,CAJERO,MESERO');
+
 Route::match(['get', 'post', 'put', 'patch'], '/pqrs', [ClienteApiController::class, 'pqrs'])
     ->middleware('api.auth');
 
@@ -48,7 +52,16 @@ Route::match(['get', 'post', 'put', 'patch'], '/ingredientes', [MenuApiControlle
 Route::post('/mesas/crear', [OperacionApiController::class, 'crearMesa'])
     ->middleware('api.auth:ADMIN');
 
-Route::match(['get', 'post', 'put'], '/mesas', [OperacionApiController::class, 'mesas'])
+Route::post('/mesas/horario', [MesasApiController::class, 'actualizarHorario'])
+    ->middleware('api.auth:ADMIN');
+
+Route::post('/mesas/contacto', [MesasApiController::class, 'actualizarContacto'])
+    ->middleware('api.auth:ADMIN,CAJERO,MESERO');
+
+Route::post('/mesas/reservas/accion', [MesasApiController::class, 'accionReserva'])
+    ->middleware('api.auth:ADMIN,CAJERO,MESERO');
+
+Route::match(['get', 'post', 'put'], '/mesas', [MesasApiController::class, 'mesas'])
     ->middleware('api.auth');
 
 Route::match(['get', 'post', 'put', 'patch', 'delete'], '/pedidos', [OperacionApiController::class, 'pedidos'])

@@ -44,6 +44,23 @@
     grid-column: 1 / -1;
 }
 
+.pqrs-contact-grid[hidden] {
+    display: none !important;
+}
+
+.pqrs-contact-grid:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm) var(--space-lg);
+}
+
+@media (max-width: 560px) {
+    .form-grid,
+    .pqrs-contact-grid:not([hidden]) {
+        grid-template-columns: 1fr;
+    }
+}
+
 .form-group {
     margin-bottom: var(--space-sm);
     display: flex;

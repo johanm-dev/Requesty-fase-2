@@ -337,11 +337,105 @@
         });
     }
 
+    function initAdminNotifications() {
+        const wrap = document.getElementById("adminNotifWrap");
+        const btn = document.getElementById("btnAdminNotif");
+        const badge = document.getElementById("badgeAdminNotif");
+        const panel = document.getElementById("panelAdminNotif");
+        const list = document.getElementById("listaAdminNotif");
+        const btnClear = document.getElementById("btnMarcarNotifLeidas");
+        if (!wrap || !btn || !panel || !list) return;
+
+        let ultimoMaxId = 0;
+        let cargaInicialHecha = false;
+
+        function escHtml(v) {
+            return String(v ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        async function consultarNotificaciones() {
+            if (!window.RequestyAPI || document.hidden) return;
+            try {
+                const res = await window.RequestyAPI.get("api/notificaciones", { no_leidas: 1 }, { silent: true });
+                const items = Array.isArray(res?.notificaciones) ? res.notificaciones : [];
+                const count = items.length;
+                if (badge) {
+                    badge.textContent = count > 99 ? "99+" : String(count);
+                    badge.hidden = count === 0;
+                }
+                btn.classList.toggle("has-unread", count > 0);
+
+                if (!count) {
+                    list.innerHTML = '<li class="admin-notif-empty">Sin avisos pendientes.</li>';
+                } else {
+                    list.innerHTML = items.slice(0, 15).map(function (n) {
+                        const tipo = String(n.tipo || "").toUpperCase();
+                        const esAlerta = tipo.includes("ALERTA") || tipo.includes("INACTIVA");
+                        const fechaStr = n.fecha ? new Date(n.fecha).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" }) : "";
+                        return '<li class="admin-notif-item ' + (esAlerta ? "is-alert" : "is-info") + '">'
+                            + '<span class="admin-notif-msg">' + escHtml(n.mensaje) + '</span>'
+                            + (fechaStr ? '<small class="admin-notif-time">' + escHtml(fechaStr) + '</small>' : '')
+                            + '</li>';
+                    }).join("");
+                }
+
+                const maxActual = items.reduce(function (m, n) {
+                    return Math.max(m, Number(n.id_notificacion || 0));
+                }, 0);
+                if (cargaInicialHecha && maxActual > ultimoMaxId) {
+                    btn.classList.add("notif-pulse");
+                    setTimeout(function () { btn.classList.remove("notif-pulse"); }, 1800);
+                }
+                if (maxActual > ultimoMaxId) ultimoMaxId = maxActual;
+                cargaInicialHecha = true;
+            } catch {
+                // Silencioso en segundo plano
+            }
+        }
+
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const abrir = panel.hidden;
+            panel.hidden = !abrir;
+            btn.setAttribute("aria-expanded", String(abrir));
+            if (abrir) consultarNotificaciones();
+        });
+
+        btnClear?.addEventListener("click", async function (e) {
+            e.stopPropagation();
+            if (!window.RequestyAPI) return;
+            try {
+                await window.RequestyAPI.put("api/notificaciones", { todas: true });
+                if (badge) badge.hidden = true;
+                btn.classList.remove("has-unread");
+                list.innerHTML = '<li class="admin-notif-empty">Sin avisos pendientes.</li>';
+            } catch {
+                // Ignorar error
+            }
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!panel.hidden && !wrap.contains(e.target)) {
+                panel.hidden = true;
+                btn.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        window.addEventListener("requesty-notif-refresh", consultarNotificaciones);
+        setTimeout(consultarNotificaciones, 250);
+        setInterval(consultarNotificaciones, 15000);
+    }
+
     function initAll() {
         initNavWave();
         initNavToggle();
         initLogoutModal();
         initModuleTransition();
+        initAdminNotifications();
     }
 
     if (document.readyState === "loading") {

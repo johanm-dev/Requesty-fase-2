@@ -1399,10 +1399,11 @@ html.nav-expanded .top-nav-profile-name {
 .app-page-header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     flex: 0 0 62px;
     height: 62px;
     min-width: 0;
-    padding: 0 clamp(20px, 3vw, 32px);
+    padding: 0 12px 0 clamp(20px, 3vw, 32px);
     background: var(--palette-dark);
     border-bottom: 1px solid rgba(234, 234, 234, 0.15);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);

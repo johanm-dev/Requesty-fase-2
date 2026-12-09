@@ -452,10 +452,16 @@
 
 #modalMesa .info-item[hidden],
 #modalMesa #editarCapacidadWrap[hidden],
+#modalMesa #clientesInputWrap[hidden],
+#modalMesa #otroMotivoInactivaWrap[hidden],
+#modalMesa #apartadoReservasMesa[hidden],
+#modalMesa #cuentaRegresoReserva[hidden],
 #modalMesa .mesa-reserva-aviso[hidden],
 #modalMesa #btnAccion[hidden],
 #modalMesa #btnEditarOcupada[hidden],
+#modalMesa #btnNuevaReservaAdicional[hidden],
 #modalMesa #btnCancelarEdicionOcupada[hidden],
+#modalMesa #btnActivarInactiva[hidden],
 #modalMesa #btnLiberarMesa[hidden] {
     display: none !important;
 }
@@ -966,18 +972,20 @@
 }
 
 #modalMesa:not([hidden]),
-#modalNuevaMesa:not([hidden]) {
+#modalNuevaMesa:not([hidden]),
+#modalHorarioRestaurante:not([hidden]) {
     display: block;
 }
 
 #modalMesa,
-#modalNuevaMesa {
+#modalNuevaMesa,
+#modalHorarioRestaurante {
     position: fixed;
     z-index: 1002;
     top: 50%;
     left: 50%;
     width: min(540px, calc(100% - 32px));
-    max-height: min(90vh, 760px);
+    max-height: min(90vh, 780px);
     overflow: hidden;
     border: 1px solid rgba(155,60,64,.3);
     border-radius: 16px;
@@ -986,23 +994,28 @@
     transform: translate(-50%, -50%);
 }
 
+#modalHorarioRestaurante {
+    width: min(440px, calc(100% - 32px));
+}
+
 #modalMesa .mesa-modal-content {
     display: flex;
-    max-height: min(90vh, 760px);
+    max-height: min(90vh, 780px);
     flex-direction: column;
 }
 
 #modalMesa .modal-header,
-#modalNuevaMesa .modal-header {
+#modalNuevaMesa .modal-header,
+#modalHorarioRestaurante .modal-header {
     flex: 0 0 auto;
-    padding: 18px 22px;
+    padding: 16px 20px;
     border-bottom: 1px solid rgba(155,60,64,.22);
     background: linear-gradient(120deg, #F7EEEE, #FFFFFF 78%);
 }
 
 .mesa-modal-heading span {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     color: var(--color-accent-dark);
     font-size: 11px;
     font-weight: 700;
@@ -1011,17 +1024,19 @@
 }
 
 #modalMesa .modal-header h2,
-#modalNuevaMesa .modal-header h2 {
+#modalNuevaMesa .modal-header h2,
+#modalHorarioRestaurante .modal-header h2 {
     margin: 0;
     color: var(--palette-ink);
-    font-size: 23px;
+    font-size: 21px;
 }
 
 #modalMesa .modal-close,
-#modalNuevaMesa .modal-close {
+#modalNuevaMesa .modal-close,
+#modalHorarioRestaurante .modal-close {
     display: grid;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     place-items: center;
     border-radius: 50%;
     background: rgba(155,60,64,.12);
@@ -1029,43 +1044,49 @@
 }
 
 #modalMesa .modal-close:hover,
-#modalNuevaMesa .modal-close:hover {
+#modalNuevaMesa .modal-close:hover,
+#modalHorarioRestaurante .modal-close:hover {
     background: rgba(155,60,64,.24);
     transform: rotate(90deg);
 }
 
 #modalMesa .modal-body,
-#modalNuevaMesa .modal-body {
+#modalNuevaMesa .modal-body,
+#modalHorarioRestaurante .modal-body {
     display: grid;
     min-height: 0;
     flex: 1 1 auto;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    padding: 16px 22px;
+    padding: 14px 18px;
     overflow-y: auto;
 }
 
 #modalMesa .info-item {
     display: flex;
+    width: 100%;
     min-width: 0;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 5px;
     padding: 10px 12px;
-    border: 1px solid rgba(78,105,120,.1);
+    border: 1px solid rgba(78,105,120,.14);
     border-radius: 11px;
     background: #F7F9FA;
 }
 
-#modalMesa .info-item:nth-child(6) {
-    grid-column: 1 / -1;
+#modalMesa .mesa-info-span-full,
+#modalMesa .mesa-info-wide,
+#modalHorarioRestaurante .mesa-info-wide {
+    grid-column: 1 / -1 !important;
 }
 
 #modalMesa .info-label,
-#modalNuevaMesa .info-label {
+#modalNuevaMesa .info-label,
+#modalHorarioRestaurante .info-label {
     color: #64737B;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 #modalMesa .info-value {
@@ -1090,21 +1111,18 @@
 #modalMesa .mesa-asignacion:not([hidden]) {
     display: grid;
     grid-column: 1 / -1;
-    gap: 7px;
+    gap: 8px;
     border-color: rgba(155,60,64,.3);
     background: #F7EEEE;
 }
 
-#modalMesa .mesa-info-wide {
-    grid-column: 1 / -1;
-}
-
 #modalMesa input,
 #modalNuevaMesa input,
+#modalHorarioRestaurante input,
 #modalMesa select {
     width: 100%;
-    min-height: 42px;
-    padding: 9px 12px;
+    min-height: 40px;
+    padding: 8px 11px;
     border: 1px solid #D6DFE3;
     border-radius: 9px;
     background: #FFFFFF;
@@ -1114,6 +1132,7 @@
 
 #modalMesa input:focus,
 #modalNuevaMesa input:focus,
+#modalHorarioRestaurante input:focus,
 #modalMesa select:focus {
     border-color: var(--color-primary);
     outline: none;
@@ -1130,26 +1149,31 @@
 }
 
 #modalMesa .modal-actions,
-#modalNuevaMesa .modal-actions {
+#modalNuevaMesa .modal-actions,
+#modalHorarioRestaurante .modal-actions {
     flex: 0 0 auto;
-    padding: 14px 22px 18px;
+    padding: 12px 18px 16px;
     border-top: 1px solid rgba(78,105,120,.12);
+    flex-wrap: wrap;
 }
 
 #modalMesa .modal-actions button,
-#modalNuevaMesa .modal-actions button {
-    min-height: 44px;
+#modalNuevaMesa .modal-actions button,
+#modalHorarioRestaurante .modal-actions button {
+    min-height: 42px;
     border-radius: 10px;
     transition: filter .18s ease, transform .18s ease;
 }
 
 #modalMesa .modal-actions button:hover:not(:disabled),
-#modalNuevaMesa .modal-actions button:hover:not(:disabled) {
+#modalNuevaMesa .modal-actions button:hover:not(:disabled),
+#modalHorarioRestaurante .modal-actions button:hover:not(:disabled) {
     filter: brightness(.96);
     transform: translateY(-1px);
 }
 
-#modalNuevaMesaOverlay {
+#modalNuevaMesaOverlay,
+#modalHorarioOverlay {
     z-index: 1001;
 }
 
