@@ -205,27 +205,52 @@
         </form>
       </section>
 
-      <!-- SECCIÓN INFERIOR: PEDIDOS EN FORMA DE CUADROS COMPACTOS Y DESPLEGABLES -->
+      <!-- SECCIÓN INFERIOR: PEDIDOS ACTIVOS ESTRUCTURADOS CON RESUMEN Y FILTROS -->
       <section class="orders-cards-section" id="ordersHistorySection">
-        <div class="toolbar">
-          <div class="toolbar-title-group">
-            <h2>Pedidos Activos</h2>
+        <div class="orders-active-header">
+          <div class="toolbar">
+            <div class="toolbar-title-group">
+              <h2>Pedidos Activos</h2>
+              <span class="orders-total-pill" id="activeCountAllBadge">0 activos</span>
+            </div>
+
+            <div class="toolbar-controls-group">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="searchInput" placeholder="Buscar por #pedido, mesa, cliente o plato...">
+              </div>
+
+              <div class="filter-tabs" aria-label="Filtrar por canal">
+                <button class="tab-btn active" type="button" data-filter="all">Todos</button>
+                <button class="tab-btn" type="button" data-filter="Mesa">Mesa</button>
+                <button class="tab-btn" type="button" data-filter="Domicilio">Domicilio</button>
+                <button class="tab-btn" type="button" data-filter="Para Llevar">Para Llevar</button>
+              </div>
+            </div>
           </div>
 
-          <div class="search-box">
-            <i class="fa-solid fa-magnifying-glass search-icon"></i>
-            <input type="text" id="searchInput" placeholder="Buscar pedido o mesa...">
-          </div>
-
-          <div class="filter-tabs">
-            <button class="tab-btn active" type="button" data-filter="all">Todos</button>
-            <button class="tab-btn" type="button" data-filter="Mesa">Mesa</button>
-            <button class="tab-btn" type="button" data-filter="Domicilio">Domicilio</button>
-            <button class="tab-btn" type="button" data-filter="Para Llevar">Para Llevar</button>
+          <!-- Resumen minimalista por estado (clic para filtrar por estado) -->
+          <div class="orders-status-stats" id="ordersStatusStats" aria-label="Resumen de estados de pedidos activos">
+            <button type="button" class="order-stat-card stat-listo" data-status-filter="LISTO" title="Filtrar listos para entregar">
+              <span class="order-stat-label">Listos para entregar</span>
+              <strong class="order-stat-value" id="countStatusListo">0</strong>
+            </button>
+            <button type="button" class="order-stat-card stat-preparando" data-status-filter="EN_PREPARACION" title="Filtrar en preparación">
+              <span class="order-stat-label">En preparación</span>
+              <strong class="order-stat-value" id="countStatusPreparando">0</strong>
+            </button>
+            <button type="button" class="order-stat-card stat-pendiente" data-status-filter="PENDIENTE" title="Filtrar pendientes">
+              <span class="order-stat-label">Pendientes</span>
+              <strong class="order-stat-value" id="countStatusPendiente">0</strong>
+            </button>
+            <button type="button" class="order-stat-card stat-entregado" data-status-filter="ENTREGADO" title="Filtrar entregados por cobrar">
+              <span class="order-stat-label">Por cobrar en caja</span>
+              <strong class="order-stat-value" id="countStatusEntregado">0</strong>
+            </button>
           </div>
         </div>
 
-        <!-- Cuadrícula de Cuadros de Pedidos Compactos (se despliegan al hacer clic) -->
+        <!-- Cuadrícula estructurada de Pedidos Activos -->
         <div id="ordersCardsGrid" class="orders-cards-grid" aria-live="polite"></div>
 
         <!-- Tabla oculta de respaldo por compatibilidad -->
@@ -237,8 +262,8 @@
   </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}?v=12"></script>
-<script src="{{ asset('js/inventario.js') }}?v=12"></script>
-<script src="{{ asset('js/pedidos.js') }}?v=12"></script>
+<script src="{{ asset('js/auth.js') }}?v=14"></script>
+<script src="{{ asset('js/inventario.js') }}?v=14"></script>
+<script src="{{ asset('js/pedidos.js') }}?v=14"></script>
 </body>
 </html>

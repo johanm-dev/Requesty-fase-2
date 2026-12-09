@@ -49,7 +49,6 @@
         if (cat.includes("cena")) return "fa-plate-wheat";
         if (cat.includes("bebida") || cat.includes("jugo") || cat.includes("juice")) return "fa-glass-water";
         if (cat.includes("postre") || cat.includes("dulce")) return "fa-cake-candles";
-        if (cat.includes("hamburguesa") || cat.includes("burger")) return "fa-burger";
         if (cat.includes("sopa") || cat.includes("caldo") || cat.includes("entrada")) return "fa-mug-hot";
         if (cat.includes("carne") || cat.includes("asado")) return "fa-drumstick-bite";
         return "fa-kitchen-set";

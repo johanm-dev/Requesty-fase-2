@@ -85,7 +85,7 @@
   </div>
 </div>
 
-<script src="{{ asset('js/auth.js') }}?v=12"></script>
-<script src="{{ asset('js/pqrs.js') }}?v=12"></script>
+<script src="{{ asset('js/auth.js') }}?v=14"></script>
+<script src="{{ asset('js/pqrs.js') }}?v=14"></script>
 </body>
 </html>

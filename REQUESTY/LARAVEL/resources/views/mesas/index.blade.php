@@ -283,7 +283,7 @@
      data-mesas="{{ json_encode(array_values($mesas ?? []), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}"
      data-horario="{{ json_encode($horarioRestaurante ?? ['apertura' => '08:00', 'cierre' => '18:00', 'apertura_min' => 480, 'cierre_min' => 1080], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}"
      data-puede-crear="{{ !empty($puedeCrearMesas) ? '1' : '0' }}"></div>
-<script src="{{ asset('js/auth.js') }}?v=12"></script>
-<script src="{{ asset('js/mesas.js') }}?v=12"></script>
+<script src="{{ asset('js/auth.js') }}?v=14"></script>
+<script src="{{ asset('js/mesas.js') }}?v=14"></script>
 </body>
 </html>

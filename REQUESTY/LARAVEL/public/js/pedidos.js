@@ -40,6 +40,8 @@
     const menuCatalogCategories = document.getElementById("menuCatalogCategories");
     const menuCategorySelect = document.getElementById("menuCategorySelect");
     const menuCatalogSearch = document.getElementById("menuCatalogSearch");
+    const ordersStatusStats = document.getElementById("ordersStatusStats");
+    const activeCountAllBadge = document.getElementById("activeCountAllBadge");
 
     if (!ordersTbody && !ordersCardsGrid) return;
 
@@ -49,6 +51,7 @@
     let inventarioCache = [];
     let draftItems = [];
     let activeFilter = "all";
+    let activeStatusFilter = "all";
     let searchQuery = "";
     let currentWizardStep = 1;
     let menuCategoryFilter = "Todas";
@@ -245,19 +248,77 @@
         }).join(", ") || "—";
     }
 
-    function renderOrders() {
-        const filtered = ordersData.filter((order) => {
-            const st = String(order.estado || "").toUpperCase();
-            if (st === "PAGADO" || st === "CANCELADO") return false;
-            const canal = detectarCanal(order);
-            const destino = order.numero_mesa ? `Mesa ${order.numero_mesa}` : (order.observaciones || "Mostrador");
-            const searchable = `#${order.id_pedido} ${destino} ${order.cliente_nombre || ""} ${formatOrderItems(order.items)}`.toLocaleLowerCase("es");
-            return (activeFilter === "all" || canal === activeFilter) && searchable.includes(searchQuery.toLocaleLowerCase("es"));
+    function prioridadEstadoPedido(st) {
+        const orden = {
+            LISTO: 1,
+            EN_PREPARACION: 2,
+            PENDIENTE: 3,
+            ENTREGADO: 4
+        };
+        return orden[String(st || "").toUpperCase()] || 5;
+    }
+
+    function actualizarContadoresActivos(activosBase) {
+        const conteo = {
+            LISTO: 0,
+            EN_PREPARACION: 0,
+            PENDIENTE: 0,
+            ENTREGADO: 0
+        };
+        activosBase.forEach((o) => {
+            const st = String(o.estado || "PENDIENTE").toUpperCase();
+            if (Object.prototype.hasOwnProperty.call(conteo, st)) {
+                conteo[st] += 1;
+            }
         });
+
+        const totalActivos = activosBase.length;
+        if (activeCountAllBadge) {
+            activeCountAllBadge.textContent = `${totalActivos} ${totalActivos === 1 ? "activo" : "activos"}`;
+        }
+        const elListo = document.getElementById("countStatusListo");
+        const elPrep = document.getElementById("countStatusPreparando");
+        const elPend = document.getElementById("countStatusPendiente");
+        const elEnt = document.getElementById("countStatusEntregado");
+        if (elListo) elListo.textContent = String(conteo.LISTO);
+        if (elPrep) elPrep.textContent = String(conteo.EN_PREPARACION);
+        if (elPend) elPend.textContent = String(conteo.PENDIENTE);
+        if (elEnt) elEnt.textContent = String(conteo.ENTREGADO);
+
+        ordersStatusStats?.querySelectorAll("[data-status-filter]").forEach((btn) => {
+            const isSelected = activeStatusFilter === btn.dataset.statusFilter;
+            btn.classList.toggle("active", isSelected);
+            btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        });
+    }
+
+    function renderOrders() {
+        const activosBase = ordersData.filter((order) => {
+            const st = String(order.estado || "").toUpperCase();
+            return st !== "PAGADO" && st !== "CANCELADO";
+        });
+
+        actualizarContadoresActivos(activosBase);
+
+        const filtered = activosBase
+            .filter((order) => {
+                const st = String(order.estado || "PENDIENTE").toUpperCase();
+                const canal = detectarCanal(order);
+                const destino = order.numero_mesa ? `Mesa ${order.numero_mesa}` : (order.observaciones || "Mostrador");
+                const searchable = `#${order.id_pedido} ${destino} ${order.cliente_nombre || ""} ${formatOrderItems(order.items)}`.toLocaleLowerCase("es");
+                const matchCanal = activeFilter === "all" || canal === activeFilter;
+                const matchEstado = activeStatusFilter === "all" || st === activeStatusFilter;
+                return matchCanal && matchEstado && searchable.includes(searchQuery.toLocaleLowerCase("es"));
+            })
+            .sort((a, b) => {
+                const prioDiff = prioridadEstadoPedido(a.estado) - prioridadEstadoPedido(b.estado);
+                if (prioDiff !== 0) return prioDiff;
+                return Number(b.id_pedido) - Number(a.id_pedido);
+            });
 
         if (!filtered.length) {
             if (ordersCardsGrid) {
-                ordersCardsGrid.innerHTML = '<div class="orders-empty-box">No hay pedidos que coincidan con el filtro.</div>';
+                ordersCardsGrid.innerHTML = '<div class="orders-empty-box">No hay pedidos activos que coincidan con el filtro seleccionado.</div>';
             }
             if (ordersTbody) {
                 ordersTbody.innerHTML = '<tr><td colspan="8" class="orders-empty">No se encontraron pedidos.</td></tr>';
@@ -275,20 +336,41 @@
                 const isExpanded = expandedOrderIds.has(String(idPed));
                 const canal = detectarCanal(order);
                 const st = String(order.estado || "PENDIENTE").toUpperCase();
+                const stClass = claseEstado(st);
                 const tituloDestino = order.numero_mesa
                     ? `Mesa ${order.numero_mesa}`
                     : (canal === "Domicilio" ? "Domicilio" : "Para Llevar");
-                const subCliente = order.cliente_nombre || (order.observaciones ? String(order.observaciones).replace(/^Domicilio:\s*/i, "") : "Cliente");
-                const hora = new Date(order.fecha_hora).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
-                const totalUnidades = (order.items || []).reduce((acc, it) => acc + Number(it.cantidad || 1), 0);
+                const mesaRef = order.id_mesa
+                    ? mesasCache.find((m) => Number(m.id_mesa) === Number(order.id_mesa))
+                    : null;
+                const nombreClienteReal = String(order.cliente_nombre || mesaRef?.cliente_nombre || "").trim();
+                const subCliente = nombreClienteReal || "Cliente sin nombre";
+                const fechaObj = order.fecha_hora ? new Date(order.fecha_hora) : null;
+                const hora = (fechaObj && !Number.isNaN(fechaObj.getTime()))
+                    ? fechaObj.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })
+                    : "Reciente";
+                const itemsArr = Array.isArray(order.items) ? order.items : [];
+                const totalUnidades = itemsArr.reduce((acc, it) => acc + Number(it.cantidad || 1), 0);
+
+                const previewPlatos = itemsArr.slice(0, 2).map((it) => {
+                    const nom = it.producto_nombre || it.nombre || "Producto";
+                    return `${Number(it.cantidad || 1)}× ${nom}`;
+                });
+                const restantes = itemsArr.length - previewPlatos.length;
+                const resumenPlatosTexto = previewPlatos.length
+                    ? `${previewPlatos.join(" · ")}${restantes > 0 ? ` (+${restantes} más)` : ""}`
+                    : "Sin productos registrados";
 
                 const editable = st === "PENDIENTE";
                 const cancelable = !["PAGADO", "CANCELADO"].includes(st);
+                const btnEntregarRapido = (puedeEntregar && st === "LISTO")
+                    ? `<button class="order-box-quick-deliver" type="button" data-order-deliver="${idPed}" title="Marcar pedido como entregado"><i class="fa-solid fa-check"></i> Entregar</button>`
+                    : "";
                 const btnEntregar = (puedeEntregar && st === "LISTO")
-                    ? `<button class="order-box-action deliver" type="button" data-order-deliver="${idPed}"><i class="fa-solid fa-check"></i> Entregado</button>`
+                    ? `<button class="order-box-action deliver" type="button" data-order-deliver="${idPed}"><i class="fa-solid fa-check"></i> Marcar entregado</button>`
                     : "";
 
-                const itemsDetalleHtml = (order.items || []).map((it) => {
+                const itemsDetalleHtml = itemsArr.map((it) => {
                     const nombre = it.producto_nombre || it.nombre || "Producto";
                     const mods = [];
                     if (it.termino_coccion) mods.push(`Término: ${it.termino_coccion}`);
@@ -301,37 +383,54 @@
                     if (it.observaciones) mods.push(`Indicación: ${it.observaciones}`);
                     return `<li class="order-box-item-line">
                         <div class="order-box-item-head">
-                            <span><strong>${Number(it.cantidad)}x</strong> ${esc(nombre)}</span>
-                            <span>${formatCurrency(Number(it.precio_unitario || 0) * Number(it.cantidad || 1))}</span>
+                            <span><strong>${Number(it.cantidad)}×</strong> ${esc(nombre)}</span>
+                            <strong>${formatCurrency(Number(it.precio_unitario || 0) * Number(it.cantidad || 1))}</strong>
                         </div>
                         ${mods.length ? `<small class="order-box-item-mods">${esc(mods.join(" · "))}</small>` : ""}
                     </li>`;
                 }).join("");
 
-                return `<article class="order-box-card ${isExpanded ? "expanded" : ""} ${claseEstado(st)}" data-order-card="${idPed}">
+                return `<article class="order-box-card ${isExpanded ? "expanded" : ""} ${stClass}" data-order-card="${idPed}">
                     <div class="order-box-summary" data-toggle-order="${idPed}" role="button" tabindex="0" aria-expanded="${isExpanded}">
                         <div class="order-box-top">
-                            <span class="order-box-id">#${idPed}</span>
-                            <span class="badge-status ${claseEstado(st)}">${esc(etiquetaEstado(st))}</span>
+                            <div class="order-box-id-group">
+                                <span class="order-box-id">#${idPed}</span>
+                                <span class="order-box-time"><i class="fa-regular fa-clock"></i> ${esc(hora)}</span>
+                            </div>
+                            <span class="badge-status ${stClass}">${esc(etiquetaEstado(st))}</span>
                         </div>
+
                         <div class="order-box-mid">
-                            <strong class="order-box-dest"><i class="fa-solid ${iconCanal(canal)}"></i> ${esc(tituloDestino)}</strong>
-                            <span class="order-box-client">${esc(subCliente)}</span>
+                            <div class="order-box-dest-row">
+                                <strong class="order-box-dest">
+                                    <span class="order-box-channel-icon"><i class="fa-solid ${iconCanal(canal)}"></i></span>
+                                    <span>${esc(tituloDestino)}</span>
+                                </strong>
+                                <span class="order-box-channel-tag">${esc(canal)}</span>
+                            </div>
+                            <div class="order-box-client-row">
+                                <i class="fa-regular fa-user"></i>
+                                <span class="order-box-client">${esc(subCliente)}</span>
+                            </div>
+                            <p class="order-box-preview">${esc(resumenPlatosTexto)}</p>
                         </div>
+
                         <div class="order-box-bottom">
-                            <strong class="order-box-total">${formatCurrency(order.total)}</strong>
-                            <span class="order-box-expand-lbl">
-                                ${totalUnidades} ${totalUnidades === 1 ? "ítem" : "ítems"}
-                                <i class="fa-solid fa-chevron-${isExpanded ? "up" : "down"}"></i>
-                            </span>
+                            <div class="order-box-total-wrap">
+                                <span class="order-box-total-lbl">Total</span>
+                                <strong class="order-box-total">${formatCurrency(order.total)}</strong>
+                            </div>
+                            <div class="order-box-bottom-right">
+                                ${btnEntregarRapido}
+                                <span class="order-box-expand-lbl">
+                                    ${totalUnidades} ${totalUnidades === 1 ? "ítem" : "ítems"}
+                                    <i class="fa-solid fa-chevron-${isExpanded ? "up" : "down"}"></i>
+                                </span>
+                            </div>
                         </div>
                     </div>
 
                     ${isExpanded ? `<div class="order-box-details">
-                        <div class="order-box-meta-row">
-                            <span><i class="fa-regular fa-clock"></i> ${esc(hora)}</span>
-                            <span><i class="fa-solid ${iconCanal(canal)}"></i> ${esc(canal)}</span>
-                        </div>
                         ${order.observaciones && canal === "Domicilio" ? `<p class="order-box-address"><i class="fa-solid fa-location-dot"></i> ${esc(order.observaciones)}</p>` : ""}
                         <ul class="order-box-items-list">
                             ${itemsDetalleHtml || "<li>Sin productos</li>"}
@@ -1274,8 +1373,19 @@
         filterBtns.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         activeFilter = btn.dataset.filter || "all";
+        if (activeFilter === "all") {
+            activeStatusFilter = "all";
+        }
         renderOrders();
     }));
+
+    ordersStatusStats?.addEventListener("click", (e) => {
+        const statBtn = e.target.closest("[data-status-filter]");
+        if (!statBtn) return;
+        const targetSt = statBtn.dataset.statusFilter || "all";
+        activeStatusFilter = activeStatusFilter === targetSt ? "all" : targetSt;
+        renderOrders();
+    });
 
     searchInput?.addEventListener("input", () => {
         searchQuery = searchInput.value;
